@@ -59,7 +59,7 @@ export function AppSidebar() {
             <GraduationCap className="size-4" />
           </div>
           <div className="grid group-data-[collapsible=icon]:hidden">
-            <span className="font-display font-semibold leading-tight">StudyForge</span>
+            <span className="font-display font-semibold leading-tight">Parho Likho</span>
             <span className="text-[10px] uppercase tracking-wider text-muted-foreground">{isTeacher ? "Teacher" : "Student"}</span>
           </div>
         </Link>

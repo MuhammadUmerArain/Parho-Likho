@@ -22,7 +22,7 @@ function AuthedLayout() {
         <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-border bg-background/80 px-4 backdrop-blur">
           <SidebarTrigger />
           <Separator orientation="vertical" className="h-5" />
-          <span className="font-display font-semibold">StudyForge</span>
+          <span className="font-display font-semibold">Parho Likho</span>
         </header>
         <div className="p-6"><Outlet /></div>
       </SidebarInset>

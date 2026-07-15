@@ -6,7 +6,7 @@ import { Card } from "@/components/ui/card";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "StudyForge — AI-powered exam prep for students & teachers" },
+      { title: "Parho Likho — AI-powered exam prep for students & teachers" },
       { name: "description", content: "Share study materials, take AI-generated mock tests with personalized analysis and study plans, join live lectures, and connect with mentors." },
     ],
   }),
@@ -34,7 +34,7 @@ function LandingPage() {
             <div className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground shadow-[var(--shadow-soft)]">
               <GraduationCap className="size-5" />
             </div>
-            <span className="font-display text-lg font-semibold">StudyForge</span>
+            <span className="font-display text-lg font-semibold">Parho Likho</span>
           </Link>
           <nav className="hidden md:flex items-center gap-6 text-sm text-muted-foreground">
             <a href="#features" className="hover:text-foreground">Features</a>
@@ -62,8 +62,13 @@ function LandingPage() {
               <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">Score higher.</span>
             </h1>
             <p className="mt-6 max-w-2xl text-lg text-muted-foreground">
-              A single platform for students and teachers: share study materials, take AI-generated mock tests with instant analysis, get personalized study plans, and connect with mentors.
+              Built for NED, NUST, GIKI, UET, MDCAT, SAT, FAST and MEHRAN aspirants. Share study materials, take AI-generated mock tests with instant analysis, get personalized study plans, and connect with mentors.
             </p>
+            <div className="mt-6 flex flex-wrap gap-2">
+              {["NED","NUST","GIKI","UET","MDCAT","SAT","FAST","MEHRAN"].map((e) => (
+                <span key={e} className="rounded-full border border-border bg-card/60 px-3 py-1 text-xs font-medium text-muted-foreground">{e}</span>
+              ))}
+            </div>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild size="lg"><Link to="/auth" search={{ mode: "signup" }}>Start free</Link></Button>
               <Button asChild size="lg" variant="outline"><Link to="/auth">I already have an account</Link></Button>
@@ -124,7 +129,7 @@ function LandingPage() {
       </section>
 
       <footer className="border-t border-border py-8 text-center text-sm text-muted-foreground">
-        © {new Date().getFullYear()} StudyForge
+        © {new Date().getFullYear()} Parho Likho
       </footer>
     </div>
   );
