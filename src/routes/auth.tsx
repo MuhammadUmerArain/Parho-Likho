@@ -1,0 +1,169 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { z } from "zod";
+import { GraduationCap } from "lucide-react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { lovable } from "@/integrations/lovable";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card } from "@/components/ui/card";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+
+const search = z.object({
+  mode: z.enum(["signin", "signup"]).optional(),
+  role: z.enum(["student", "teacher"]).optional(),
+});
+
+export const Route = createFileRoute("/auth")({
+  validateSearch: search,
+  head: () => ({ meta: [{ title: "Sign in — StudyForge" }, { name: "description", content: "Sign in to StudyForge to access AI-powered exam prep." }] }),
+  component: AuthPage,
+});
+
+function AuthPage() {
+  const { mode, role } = Route.useSearch();
+  const navigate = useNavigate();
+  const [tab, setTab] = useState<"signin" | "signup">(mode ?? "signin");
+  const [loading, setLoading] = useState(false);
+  const [checking, setChecking] = useState(true);
+  const [selectedRole, setSelectedRole] = useState<"student" | "teacher">(role ?? "student");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [fullName, setFullName] = useState("");
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session) navigate({ to: "/dashboard", replace: true });
+      else setChecking(false);
+    });
+  }, [navigate]);
+
+  const handleGoogle = async () => {
+    setLoading(true);
+    const res = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
+    if (res.error) { toast.error(res.error.message || "Google sign-in failed"); setLoading(false); return; }
+    if (res.redirected) return;
+    navigate({ to: "/dashboard", replace: true });
+  };
+
+  const handleSignIn = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    setLoading(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Welcome back!");
+    navigate({ to: "/dashboard", replace: true });
+  };
+
+  const handleSignUp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (password.length < 6) { toast.error("Password must be at least 6 characters"); return; }
+    setLoading(true);
+    const { error } = await supabase.auth.signUp({
+      email, password,
+      options: {
+        emailRedirectTo: window.location.origin,
+        data: { full_name: fullName, role: selectedRole },
+      },
+    });
+    setLoading(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Account created — you're in!");
+    navigate({ to: "/dashboard", replace: true });
+  };
+
+  if (checking) return null;
+
+  return (
+    <div className="min-h-screen grid md:grid-cols-2 bg-background">
+      {/* Left brand panel */}
+      <div className="hidden md:flex flex-col justify-between p-10 text-primary-foreground relative overflow-hidden" style={{ background: "var(--gradient-hero)" }}>
+        <Link to="/" className="flex items-center gap-2 relative z-10">
+          <div className="grid size-9 place-items-center rounded-lg bg-white/15 backdrop-blur">
+            <GraduationCap className="size-5" />
+          </div>
+          <span className="font-display text-xl font-semibold">StudyForge</span>
+        </Link>
+        <div className="relative z-10">
+          <h2 className="font-display text-4xl font-semibold leading-tight">Every study session, sharper than the last.</h2>
+          <p className="mt-4 text-white/80 max-w-md">AI-generated mock tests, personalized plans, and mentorship — the complete prep loop.</p>
+        </div>
+        <div className="text-xs text-white/60 relative z-10">© {new Date().getFullYear()} StudyForge</div>
+      </div>
+
+      {/* Right form */}
+      <div className="flex items-center justify-center p-6 md:p-10">
+        <Card className="w-full max-w-md p-6 md:p-8">
+          <div className="md:hidden mb-6 flex items-center gap-2">
+            <div className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground"><GraduationCap className="size-4" /></div>
+            <span className="font-display text-lg font-semibold">StudyForge</span>
+          </div>
+          <h1 className="font-display text-2xl font-semibold">{tab === "signin" ? "Welcome back" : "Create your account"}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{tab === "signin" ? "Sign in to continue your prep." : "Start prepping in under a minute."}</p>
+
+          <Tabs value={tab} onValueChange={(v) => setTab(v as "signin" | "signup")} className="mt-6">
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="signin">Sign in</TabsTrigger>
+              <TabsTrigger value="signup">Sign up</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="signin" className="mt-6">
+              <Button type="button" variant="outline" className="w-full" disabled={loading} onClick={handleGoogle}>
+                <GoogleIcon /> Continue with Google
+              </Button>
+              <Divider />
+              <form onSubmit={handleSignIn} className="space-y-4">
+                <div><Label htmlFor="si-email">Email</Label><Input id="si-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></div>
+                <div><Label htmlFor="si-password">Password</Label><Input id="si-password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} /></div>
+                <Button type="submit" className="w-full" disabled={loading}>{loading ? "Signing in…" : "Sign in"}</Button>
+              </form>
+            </TabsContent>
+
+            <TabsContent value="signup" className="mt-6">
+              <Button type="button" variant="outline" className="w-full" disabled={loading} onClick={handleGoogle}>
+                <GoogleIcon /> Continue with Google
+              </Button>
+              <Divider />
+              <form onSubmit={handleSignUp} className="space-y-4">
+                <div><Label htmlFor="su-name">Full name</Label><Input id="su-name" required value={fullName} onChange={(e) => setFullName(e.target.value)} /></div>
+                <div><Label htmlFor="su-email">Email</Label><Input id="su-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></div>
+                <div><Label htmlFor="su-password">Password</Label><Input id="su-password" type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} /></div>
+                <div>
+                  <Label>I am a…</Label>
+                  <RadioGroup value={selectedRole} onValueChange={(v) => setSelectedRole(v as "student" | "teacher")} className="mt-2 grid grid-cols-2 gap-2">
+                    <label className={`flex items-center gap-2 rounded-lg border p-3 cursor-pointer transition ${selectedRole === "student" ? "border-primary bg-primary/5" : "border-border"}`}>
+                      <RadioGroupItem value="student" /><span>Student</span>
+                    </label>
+                    <label className={`flex items-center gap-2 rounded-lg border p-3 cursor-pointer transition ${selectedRole === "teacher" ? "border-primary bg-primary/5" : "border-border"}`}>
+                      <RadioGroupItem value="teacher" /><span>Teacher</span>
+                    </label>
+                  </RadioGroup>
+                </div>
+                <Button type="submit" className="w-full" disabled={loading}>{loading ? "Creating account…" : "Create account"}</Button>
+              </form>
+            </TabsContent>
+          </Tabs>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+function Divider() {
+  return (
+    <div className="relative my-6"><div className="absolute inset-0 flex items-center"><span className="w-full border-t border-border" /></div>
+      <div className="relative flex justify-center text-xs uppercase"><span className="bg-card px-2 text-muted-foreground">or</span></div></div>
+  );
+}
+
+function GoogleIcon() {
+  return (
+    <svg className="mr-2 size-4" viewBox="0 0 24 24" aria-hidden="true">
+      <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.24 1.5-1.7 4.4-5.5 4.4-3.3 0-6-2.7-6-6.1s2.7-6.1 6-6.1c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.9 3.7 14.7 2.8 12 2.8 6.9 2.8 2.8 6.9 2.8 12S6.9 21.2 12 21.2c6.9 0 9.2-4.9 9.2-7.4 0-.5-.1-.9-.1-1.3H12z"/>
+    </svg>
+  );
+}

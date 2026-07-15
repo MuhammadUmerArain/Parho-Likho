@@ -1,0 +1,111 @@
+import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
+import {
+  BookOpen, Brain, Calendar, GraduationCap, LayoutDashboard, LibraryBig,
+  LineChart, ListChecks, LogOut, MessageSquareHeart, Presentation, Sparkles, Video,
+} from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import {
+  Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent,
+  SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem,
+} from "@/components/ui/sidebar";
+import { supabase } from "@/integrations/supabase/client";
+import { useIsTeacher, useProfile } from "@/hooks/use-auth";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+
+const studentNav = [
+  { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
+  { title: "Study Materials", url: "/materials", icon: LibraryBig },
+  { title: "Courses", url: "/courses", icon: BookOpen },
+  { title: "Lectures", url: "/lectures", icon: Video },
+  { title: "AI Mock Tests", url: "/mock-tests", icon: Brain },
+  { title: "Analysis", url: "/analysis", icon: LineChart },
+  { title: "Study Plan", url: "/study-plan", icon: Sparkles },
+  { title: "Mentorship", url: "/mentorship", icon: MessageSquareHeart },
+  { title: "Calendar", url: "/calendar", icon: Calendar },
+  { title: "Tasks", url: "/tasks", icon: ListChecks },
+];
+
+const teacherNav = [
+  { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
+  { title: "My Courses", url: "/teach/courses", icon: BookOpen },
+  { title: "My Lectures", url: "/teach/lectures", icon: Presentation },
+  { title: "Materials", url: "/materials", icon: LibraryBig },
+  { title: "Mentorship", url: "/mentorship", icon: MessageSquareHeart },
+  { title: "Calendar", url: "/calendar", icon: Calendar },
+];
+
+export function AppSidebar() {
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const isTeacher = useIsTeacher();
+  const { data: profile } = useProfile();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const items = isTeacher ? teacherNav : studentNav;
+
+  const signOut = async () => {
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    await supabase.auth.signOut();
+    navigate({ to: "/auth", replace: true });
+  };
+
+  const initials = (profile?.full_name ?? "?").split(" ").map((s) => s[0]).slice(0, 2).join("").toUpperCase();
+
+  return (
+    <Sidebar collapsible="icon">
+      <SidebarHeader className="p-3">
+        <Link to="/dashboard" className="flex items-center gap-2">
+          <div className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground">
+            <GraduationCap className="size-4" />
+          </div>
+          <div className="grid group-data-[collapsible=icon]:hidden">
+            <span className="font-display font-semibold leading-tight">StudyForge</span>
+            <span className="text-[10px] uppercase tracking-wider text-muted-foreground">{isTeacher ? "Teacher" : "Student"}</span>
+          </div>
+        </Link>
+      </SidebarHeader>
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupLabel>{isTeacher ? "Teaching" : "Learning"}</SidebarGroupLabel>
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {items.map((item) => (
+                <SidebarMenuItem key={item.url}>
+                  <SidebarMenuButton asChild isActive={pathname === item.url || (item.url !== "/dashboard" && pathname.startsWith(item.url))}>
+                    <Link to={item.url}>
+                      <item.icon />
+                      <span>{item.title}</span>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+      <SidebarFooter className="p-2">
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton asChild size="lg">
+              <Link to="/settings">
+                <Avatar className="size-7">
+                  {profile?.avatar_url ? <AvatarImage src={profile.avatar_url} /> : null}
+                  <AvatarFallback className="text-xs">{initials}</AvatarFallback>
+                </Avatar>
+                <div className="grid text-left leading-tight group-data-[collapsible=icon]:hidden">
+                  <span className="text-sm font-medium truncate">{profile?.full_name ?? "Account"}</span>
+                  <span className="text-xs text-muted-foreground truncate">{isTeacher ? "Teacher" : "Student"}</span>
+                </div>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton onClick={signOut}>
+              <LogOut /><span>Sign out</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
+    </Sidebar>
+  );
+}
