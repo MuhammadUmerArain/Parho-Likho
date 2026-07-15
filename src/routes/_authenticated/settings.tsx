@@ -47,7 +47,14 @@ function SettingsPage() {
         <form onSubmit={save} className="space-y-4">
           <div><Label htmlFor="email">Email</Label><Input id="email" value={user?.email ?? ""} disabled /></div>
           <div><Label htmlFor="name">Full name</Label><Input id="name" value={fullName} onChange={(e) => setFullName(e.target.value)} /></div>
-          <div><Label htmlFor="target">Exam target</Label><Input id="target" placeholder="e.g. JEE, NEET, UPSC, SAT" value={examTarget} onChange={(e) => setExamTarget(e.target.value)} /></div>
+          <div><Label htmlFor="target">Exam target</Label>
+            <Select value={examTarget} onValueChange={setExamTarget}>
+              <SelectTrigger id="target"><SelectValue placeholder="Choose an exam" /></SelectTrigger>
+              <SelectContent>
+                {EXAMS.map((e) => <SelectItem key={e} value={e}>{e}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
           <div><Label htmlFor="bio">Bio</Label><Textarea id="bio" rows={4} value={bio} onChange={(e) => setBio(e.target.value)} /></div>
           <Button type="submit" disabled={saving}>{saving ? "Saving…" : "Save changes"}</Button>
         </form>
