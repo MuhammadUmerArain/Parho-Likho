@@ -6,7 +6,7 @@ import { Card } from "@/components/ui/card";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "StudyForge — AI-powered exam prep for students & teachers" },
+      { title: "Parho Likho — AI-powered exam prep for students & teachers" },
       { name: "description", content: "Share study materials, take AI-generated mock tests with personalized analysis and study plans, join live lectures, and connect with mentors." },
     ],
   }),
@@ -34,7 +34,7 @@ function LandingPage() {
             <div className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground shadow-[var(--shadow-soft)]">
               <GraduationCap className="size-5" />
             </div>
-            <span className="font-display text-lg font-semibold">StudyForge</span>
+            <span className="font-display text-lg font-semibold">Parho Likho</span>
           </Link>
           <nav className="hidden md:flex items-center gap-6 text-sm text-muted-foreground">
             <a href="#features" className="hover:text-foreground">Features</a>
@@ -124,7 +124,7 @@ function LandingPage() {
       </section>
 
       <footer className="border-t border-border py-8 text-center text-sm text-muted-foreground">
-        © {new Date().getFullYear()} StudyForge
+        © {new Date().getFullYear()} Parho Likho
       </footer>
     </div>
   );

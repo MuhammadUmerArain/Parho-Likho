@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useIsTeacher, useProfile, useCurrentUser } from "@/hooks/use-auth";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
-  head: () => ({ meta: [{ title: "Dashboard — StudyForge" }] }),
+  head: () => ({ meta: [{ title: "Dashboard — Parho Likho" }] }),
   component: Dashboard,
 });
 

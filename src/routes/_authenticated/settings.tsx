@@ -11,7 +11,7 @@ import { useProfile, useCurrentUser } from "@/hooks/use-auth";
 import { useQueryClient } from "@tanstack/react-query";
 
 export const Route = createFileRoute("/_authenticated/settings")({
-  head: () => ({ meta: [{ title: "Settings — StudyForge" }] }),
+  head: () => ({ meta: [{ title: "Settings — Parho Likho" }] }),
   component: SettingsPage,
 });
 
