@@ -62,8 +62,13 @@ function LandingPage() {
               <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">Score higher.</span>
             </h1>
             <p className="mt-6 max-w-2xl text-lg text-muted-foreground">
-              A single platform for students and teachers: share study materials, take AI-generated mock tests with instant analysis, get personalized study plans, and connect with mentors.
+              Built for NED, NUST, GIKI, UET, MDCAT, SAT, FAST and MEHRAN aspirants. Share study materials, take AI-generated mock tests with instant analysis, get personalized study plans, and connect with mentors.
             </p>
+            <div className="mt-6 flex flex-wrap gap-2">
+              {["NED","NUST","GIKI","UET","MDCAT","SAT","FAST","MEHRAN"].map((e) => (
+                <span key={e} className="rounded-full border border-border bg-card/60 px-3 py-1 text-xs font-medium text-muted-foreground">{e}</span>
+              ))}
+            </div>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild size="lg"><Link to="/auth" search={{ mode: "signup" }}>Start free</Link></Button>
               <Button asChild size="lg" variant="outline"><Link to="/auth">I already have an account</Link></Button>
