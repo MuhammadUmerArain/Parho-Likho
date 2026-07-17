@@ -2,7 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useRef, useState, useEffect } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { Sparkles, Send, Loader2, RotateCcw, Bot, User } from "lucide-react";
+import {
+  Sparkles, Send, Loader2, RotateCcw, Bot, User, ImagePlus, X, Camera,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card } from "@/components/ui/card";
@@ -13,9 +15,15 @@ export const Route = createFileRoute("/_authenticated/doubts")({
   component: DoubtsPage,
 });
 
-type Msg = { id: string; role: "user" | "assistant"; content: string };
+type Msg = {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  image?: { url: string; mediaType: string } | null;
+};
 
 const STORAGE_KEY = "pl-doubts";
+const MAX_IMAGE_BYTES = 6 * 1024 * 1024; // 6 MB
 const SUGGESTIONS = [
   "Explain projectile motion with an example",
   "How do I solve quadratic inequalities?",
@@ -23,35 +31,82 @@ const SUGGESTIONS = [
   "Balance: KMnO₄ + HCl → KCl + MnCl₂ + Cl₂ + H₂O",
 ];
 
+function fileToDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+}
+
 function DoubtsPage() {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
+  const [pendingImage, setPendingImage] = useState<{ url: string; mediaType: string } | null>(null);
   const [streaming, setStreaming] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const cameraRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) setMessages(JSON.parse(raw));
-    } catch {}
+    } catch {
+      /* noop */
+    }
     inputRef.current?.focus();
   }, []);
 
   useEffect(() => {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(messages)); } catch {}
+    try {
+      // Strip images before persisting to avoid blowing the localStorage quota.
+      const slim = messages.map((m) => ({ ...m, image: m.image ? { url: "", mediaType: m.image.mediaType } : null }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(slim));
+    } catch {
+      /* noop */
+    }
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
   }, [messages]);
 
+  const attach = async (file: File | null | undefined) => {
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please pick an image file");
+      return;
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+      toast.error("Image is too large", { description: "Please keep it under 6 MB." });
+      return;
+    }
+    try {
+      const url = await fileToDataUrl(file);
+      setPendingImage({ url, mediaType: file.type });
+    } catch {
+      toast.error("Couldn't read that image");
+    }
+  };
+
   const send = async (text: string) => {
     const q = text.trim();
-    if (!q || streaming) return;
-    const userMsg: Msg = { id: crypto.randomUUID(), role: "user", content: q };
+    if ((!q && !pendingImage) || streaming) return;
+
+    const image = pendingImage;
+    const userText = q || (image ? "Please read the question in this image and solve it step-by-step." : "");
+    const userMsg: Msg = {
+      id: crypto.randomUUID(),
+      role: "user",
+      content: userText,
+      image,
+    };
     const asstId = crypto.randomUUID();
     const next = [...messages, userMsg];
     setMessages([...next, { id: asstId, role: "assistant", content: "" }]);
     setInput("");
+    setPendingImage(null);
     setStreaming(true);
     abortRef.current = new AbortController();
 
@@ -61,11 +116,14 @@ function DoubtsPage() {
         headers: { "Content-Type": "application/json" },
         signal: abortRef.current.signal,
         body: JSON.stringify({
-          messages: next.map((m) => ({
-            id: m.id,
-            role: m.role,
-            parts: [{ type: "text", text: m.content }],
-          })),
+          messages: next.map((m) => {
+            const parts: Array<Record<string, unknown>> = [];
+            if (m.image?.url) {
+              parts.push({ type: "file", mediaType: m.image.mediaType, url: m.image.url });
+            }
+            if (m.content) parts.push({ type: "text", text: m.content });
+            return { id: m.id, role: m.role, parts };
+          }),
         }),
       });
       if (!res.ok || !res.body) {
@@ -96,8 +154,11 @@ function DoubtsPage() {
   const reset = () => {
     if (streaming) stop();
     setMessages([]);
-    try { localStorage.removeItem(STORAGE_KEY); } catch {}
+    setPendingImage(null);
+    try { localStorage.removeItem(STORAGE_KEY); } catch { /* noop */ }
   };
+
+  const canSend = (!!input.trim() || !!pendingImage) && !streaming;
 
   return (
     <div className="mx-auto flex h-[calc(100vh-8rem)] max-w-3xl flex-col gap-4 animate-fade-in">
@@ -107,7 +168,9 @@ function DoubtsPage() {
             <Sparkles className="size-5 text-primary" />
             Instant Doubt Solver
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">Ask any subject question — get a worked, step-by-step answer.</p>
+          <p className="text-sm text-muted-foreground mt-1">
+            Ask any subject question — or snap a photo of it — and get a worked, step-by-step answer.
+          </p>
         </div>
         {messages.length > 0 && (
           <Button variant="ghost" size="sm" onClick={reset} disabled={streaming}>
@@ -125,7 +188,9 @@ function DoubtsPage() {
               </div>
               <div>
                 <p className="font-display text-lg font-semibold">Stuck on something?</p>
-                <p className="text-sm text-muted-foreground mt-1">Try one of these, or type your own question below.</p>
+                <p className="text-sm text-muted-foreground mt-1">
+                  Type a question, upload a screenshot, or snap a photo of your problem.
+                </p>
               </div>
               <div className="grid gap-2 w-full max-w-md">
                 {SUGGESTIONS.map((s) => (
@@ -149,11 +214,18 @@ function DoubtsPage() {
                   {m.role === "user" ? <User className="size-4" /> : <Bot className="size-4" />}
                 </div>
                 <div className={cn(
-                  "max-w-[85%] rounded-2xl px-4 py-2.5 text-sm",
+                  "max-w-[85%] rounded-2xl px-4 py-2.5 text-sm space-y-2",
                   m.role === "user"
                     ? "bg-primary text-primary-foreground rounded-tr-sm"
                     : "bg-muted/60 text-foreground rounded-tl-sm",
                 )}>
+                  {m.role === "user" && m.image?.url && (
+                    <img
+                      src={m.image.url}
+                      alt="Attached question"
+                      className="max-h-64 rounded-lg border border-primary-foreground/20"
+                    />
+                  )}
                   {m.role === "assistant" ? (
                     m.content ? (
                       <div className="prose prose-sm dark:prose-invert max-w-none prose-p:my-2 prose-pre:my-2 prose-headings:mt-3 prose-headings:mb-1">
@@ -163,7 +235,7 @@ function DoubtsPage() {
                       <Loader2 className="size-4 animate-spin text-muted-foreground" />
                     )
                   ) : (
-                    <div className="whitespace-pre-wrap">{m.content}</div>
+                    m.content && <div className="whitespace-pre-wrap">{m.content}</div>
                   )}
                 </div>
               </div>
@@ -172,10 +244,61 @@ function DoubtsPage() {
         </div>
       </Card>
 
+      {pendingImage && (
+        <div className="flex items-center gap-3 rounded-xl border border-border/70 bg-card/60 px-3 py-2 animate-fade-in">
+          <img src={pendingImage.url} alt="Preview" className="size-14 rounded-lg object-cover border border-border/60" />
+          <div className="flex-1 text-sm">
+            <p className="font-medium">Image attached</p>
+            <p className="text-xs text-muted-foreground">The tutor will read the question from this image.</p>
+          </div>
+          <Button type="button" variant="ghost" size="icon" onClick={() => setPendingImage(null)} aria-label="Remove image">
+            <X className="size-4" />
+          </Button>
+        </div>
+      )}
+
       <form
         onSubmit={(e) => { e.preventDefault(); send(input); }}
         className="flex items-end gap-2"
       >
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={(e) => { void attach(e.target.files?.[0]); e.target.value = ""; }}
+        />
+        <input
+          ref={cameraRef}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          className="hidden"
+          onChange={(e) => { void attach(e.target.files?.[0]); e.target.value = ""; }}
+        />
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          onClick={() => fileRef.current?.click()}
+          disabled={streaming}
+          aria-label="Attach image"
+          title="Attach image"
+        >
+          <ImagePlus className="size-4" />
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          onClick={() => cameraRef.current?.click()}
+          disabled={streaming}
+          aria-label="Take photo"
+          title="Take photo"
+          className="sm:hidden"
+        >
+          <Camera className="size-4" />
+        </Button>
         <Textarea
           ref={inputRef}
           value={input}
@@ -186,14 +309,14 @@ function DoubtsPage() {
               send(input);
             }
           }}
-          placeholder="Ask your doubt… (Shift + Enter for a new line)"
+          placeholder={pendingImage ? "Add a note (optional)…" : "Ask your doubt… (Shift + Enter for a new line)"}
           rows={1}
           className="min-h-11 resize-none bg-card/70 backdrop-blur"
         />
         {streaming ? (
           <Button type="button" variant="secondary" onClick={stop}>Stop</Button>
         ) : (
-          <Button type="submit" disabled={!input.trim()}>
+          <Button type="submit" disabled={!canSend}>
             <Send className="size-4" />
           </Button>
         )}
