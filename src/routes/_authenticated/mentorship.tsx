@@ -43,7 +43,7 @@ type Mentorship = {
   student?: Profile | null;
   teacher?: Profile | null;
 };
-type Msg = { id: string; mentorship_id: string; sender_id: string; body: string; created_at: string };
+type Msg = { id: string; mentorship_id: string; sender_id: string; body: string; created_at: string; read_at?: string | null; edited_at?: string | null; deleted_at?: string | null };
 
 function initials(name?: string | null) {
   if (!name) return "?";
