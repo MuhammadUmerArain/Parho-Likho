@@ -176,7 +176,7 @@ function UploadDialog({ userId, onDone }: { userId: string | undefined; onDone: 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [subject, setSubject] = useState<string>("");
-  const [type, setType] = useState<string>("Notes");
+  const [type, setType] = useState<string>("notes");
   const [busy, setBusy] = useState(false);
 
   async function submit(e: React.FormEvent) {
