@@ -470,6 +470,7 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
               );
             })
           )}
+          <div ref={bottomRef} />
         </div>
       </ScrollArea>
       <div className="border-t p-3 flex gap-2">
