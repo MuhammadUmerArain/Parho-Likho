@@ -461,26 +461,6 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
           setMessages((prev) => prev.map((x) => (x.id === m.id ? { ...x, ...m } : x)));
         },
       )
-      .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "mentorship_message_reactions" },
-        (payload) => {
-          const r = payload.new as Reaction;
-          setReactions((prev) => {
-            if (prev.some((x) => x.id === r.id)) return prev;
-            // Only keep reactions for messages in this chat
-            return [...prev, r];
-          });
-        },
-      )
-      .on(
-        "postgres_changes",
-        { event: "DELETE", schema: "public", table: "mentorship_message_reactions" },
-        (payload) => {
-          const r = payload.old as Partial<Reaction>;
-          setReactions((prev) => prev.filter((x) => x.id !== r.id));
-        },
-      )
       .subscribe();
 
     return () => {
