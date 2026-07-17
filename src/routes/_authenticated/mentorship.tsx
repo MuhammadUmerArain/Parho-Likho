@@ -88,7 +88,7 @@ function MyMentorships({ userId, isTeacher, onOpen }: { userId: string; isTeache
       const { data, error } = await supabase
         .from("mentorships")
         .select("*")
-        .eq("status", "accepted")
+        .eq("status", "active")
         .order("created_at", { ascending: false });
       if (error) throw error;
       const rows = (data ?? []) as Mentorship[];
