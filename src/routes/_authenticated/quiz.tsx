@@ -30,6 +30,8 @@ type Phase = "setup" | "loading" | "playing" | "done";
 
 function QuizGame() {
   const runGen = useServerFn(generateQuizGame);
+  const { data: user } = useCurrentUser();
+  const qc = useQueryClient();
   const [phase, setPhase] = useState<Phase>("setup");
   const [subject, setSubject] = useState<string>("Maths");
   const [difficulty, setDifficulty] = useState<string>("Intermediate");
@@ -43,7 +45,9 @@ function QuizGame() {
   const [bestStreak, setBestStreak] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
   const [lastGain, setLastGain] = useState<number | null>(null);
+  const [submitted, setSubmitted] = useState(false);
   const tickRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
 
   const q = questions[qi];
 
