@@ -4,6 +4,8 @@ import { Brain, BookOpen, LineChart, MessageSquareHeart, Sparkles, Video, Librar
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
+void Button;
+
 import { supabase } from "@/integrations/supabase/client";
 import { useIsTeacher, useProfile, useCurrentUser } from "@/hooks/use-auth";
 
