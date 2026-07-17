@@ -41,8 +41,11 @@ export function MessageNotifier() {
             if (!ids.includes(m.mentorship_id)) return;
             if (m.sender_id === user.id) return;
 
-            // Skip toast if user is already on the mentorship page.
-            if (typeof window !== "undefined" && window.location.pathname.startsWith("/mentorship")) return;
+            // Skip toast if the user is already viewing THIS conversation.
+            if (typeof window !== "undefined" && window.location.pathname.startsWith("/mentorship")) {
+              const params = new URLSearchParams(window.location.search);
+              if (params.get("open") === m.mentorship_id) return;
+            }
 
             let name = senderCache.current.get(m.sender_id);
             if (!name) {
@@ -61,7 +64,8 @@ export function MessageNotifier() {
               icon: <MessageSquare className="h-4 w-4" />,
               action: {
                 label: "Open",
-                onClick: () => router.navigate({ to: "/mentorship" }),
+                onClick: () =>
+                  router.navigate({ to: "/mentorship", search: { open: m.mentorship_id } }),
               },
             });
 
