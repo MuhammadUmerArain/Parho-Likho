@@ -1,7 +1,7 @@
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
 import {
   BookOpen, Brain, Calendar, GraduationCap, LayoutDashboard, LibraryBig,
-  LineChart, ListChecks, LogOut, MessageSquareHeart, Presentation, Sparkles, Video,
+  LineChart, ListChecks, LogOut, MessageCircleQuestion, MessageSquareHeart, Presentation, Sparkles, Video,
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -18,6 +18,7 @@ const studentNav = [
   { title: "Courses", url: "/courses", icon: BookOpen },
   { title: "Lectures", url: "/lectures", icon: Video },
   { title: "AI Mock Tests", url: "/mock-tests", icon: Brain },
+  { title: "Doubt Solver", url: "/doubts", icon: MessageCircleQuestion },
   { title: "Analysis", url: "/analysis", icon: LineChart },
   { title: "Study Plan", url: "/study-plan", icon: Sparkles },
   { title: "Mentorship", url: "/mentorship", icon: MessageSquareHeart },
