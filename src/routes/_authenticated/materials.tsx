@@ -231,6 +231,29 @@ function UploadDialog({ userId, onDone }: { userId: string | undefined; onDone: 
     setBusy(true);
     setStatus("uploading");
     try {
+      // Hash file contents for duplicate detection
+      const buf = await file.arrayBuffer();
+      const hashBuf = await crypto.subtle.digest("SHA-256", buf);
+      const fileHash = Array.from(new Uint8Array(hashBuf))
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("");
+
+      const dup = await supabase
+        .from("materials")
+        .select("id, title, uploader_id")
+        .eq("file_hash", fileHash)
+        .maybeSingle();
+      if (dup.error) throw dup.error;
+      if (dup.data) {
+        toast.error("This file has already been uploaded", {
+          description:
+            dup.data.uploader_id === userId
+              ? `You already uploaded this as "${dup.data.title}".`
+              : `Someone already shared this exact file as "${dup.data.title}".`,
+        });
+        return;
+      }
+
       const ext = file.name.split(".").pop() ?? "bin";
       const path = `${userId}/${crypto.randomUUID()}.${ext}`;
       const up = await supabase.storage.from("materials").upload(path, file, { contentType: file.type });
@@ -242,8 +265,16 @@ function UploadDialog({ userId, onDone }: { userId: string | undefined; onDone: 
         subject: subject || null,
         type,
         file_path: path,
+        file_hash: fileHash,
       }).select("id").single();
-      if (ins.error) throw ins.error;
+      if (ins.error) {
+        await supabase.storage.from("materials").remove([path]);
+        if (ins.error.code === "23505") {
+          toast.error("This file has already been uploaded");
+          return;
+        }
+        throw ins.error;
+      }
 
       setStatus("verifying");
       let res: { status: string; note?: string } | null = null;
