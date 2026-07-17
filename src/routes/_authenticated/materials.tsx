@@ -226,22 +226,33 @@ function UploadDialog({ userId, onDone }: { userId: string | undefined; onDone: 
       if (ins.error) throw ins.error;
 
       setStatus("verifying");
+      let res: { status: string; note?: string } | null = null;
       try {
-        const res = await verify({ data: { materialId: ins.data.id } });
-        if (res.status === "verified") {
-          toast.success("Uploaded and content verified");
-        } else {
-          toast.warning("Uploaded — but content may not match", {
-            description: res.note || "The AI check flagged a mismatch. You can edit or delete it.",
-            duration: 8000,
-          });
-        }
+        res = await verify({ data: { materialId: ins.data.id } });
       } catch (verr) {
-        toast.success("Uploaded", {
-          description: `Content check unavailable: ${verr instanceof Error ? verr.message : "failed"}`,
+        // Verification failed to run — reject the upload to be safe.
+        await supabase.from("materials").delete().eq("id", ins.data.id);
+        await supabase.storage.from("materials").remove([path]);
+        toast.error("Upload blocked", {
+          description: `Content check unavailable: ${verr instanceof Error ? verr.message : "failed"}. Please try again.`,
         });
+        return;
       }
+
+      if (res.status !== "verified") {
+        // Reject: delete the row and stored file so mismatched material never lands in the library.
+        await supabase.from("materials").delete().eq("id", ins.data.id);
+        await supabase.storage.from("materials").remove([path]);
+        toast.error("Upload rejected — content doesn't match", {
+          description: res.note || "The file's contents don't match the declared title, subject, or type.",
+          duration: 10000,
+        });
+        return;
+      }
+
+      toast.success("Uploaded and content verified");
       onDone();
+
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Upload failed");
     } finally {
