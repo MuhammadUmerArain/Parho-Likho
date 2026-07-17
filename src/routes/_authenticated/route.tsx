@@ -18,14 +18,16 @@ function AuthedLayout() {
   return (
     <SidebarProvider>
       <AppSidebar />
-      <SidebarInset>
-        <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-border bg-background/80 px-4 backdrop-blur">
+      <SidebarInset className="bg-[radial-gradient(ellipse_at_top_left,_oklch(0.42_0.11_165_/_0.06),transparent_55%)]">
+        <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-border/60 bg-background/70 px-4 backdrop-blur-xl">
           <SidebarTrigger />
           <Separator orientation="vertical" className="h-5" />
-          <span className="font-display font-semibold">Parho Likho</span>
+          <span className="font-display text-sm font-semibold tracking-tight">Parho Likho</span>
         </header>
-        <div className="p-6"><Outlet /></div>
+        <div className="p-4 sm:p-6 lg:p-8"><Outlet /></div>
+
       </SidebarInset>
     </SidebarProvider>
   );
 }
+
