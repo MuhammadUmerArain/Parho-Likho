@@ -2,7 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { FileText, Download, Trash2, Upload, Search, X } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { FileText, Download, Trash2, Upload, Search, X, ShieldCheck, ShieldAlert, Loader2 } from "lucide-react";
+import { verifyMaterial } from "@/lib/materials.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentUser } from "@/hooks/use-auth";
 import { Card, CardContent } from "@/components/ui/card";
@@ -160,7 +162,10 @@ function MaterialsPage() {
                   <FileText className="size-5" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="font-medium truncate">{m.title}</div>
+                  <div className="flex items-center gap-2">
+                    <div className="font-medium truncate">{m.title}</div>
+                    <VerificationBadge status={m.verification_status} note={m.verification_note} />
+                  </div>
                   <div className="flex flex-wrap gap-1.5 mt-1">
                     {m.subject && <Badge variant="outline">{m.subject}</Badge>}
                     <Badge variant="secondary">{TYPE_LABEL[m.type] ?? m.type}</Badge>
@@ -193,6 +198,8 @@ function UploadDialog({ userId, onDone }: { userId: string | undefined; onDone: 
   const [subject, setSubject] = useState<string>("");
   const [type, setType] = useState<string>("notes");
   const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState<"idle" | "uploading" | "verifying">("idle");
+  const verify = useServerFn(verifyMaterial);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -202,28 +209,47 @@ function UploadDialog({ userId, onDone }: { userId: string | undefined; onDone: 
     if (!file) return toast.error("Please choose a file");
     if (file.size > 25 * 1024 * 1024) return toast.error("File must be under 25 MB");
     setBusy(true);
+    setStatus("uploading");
     try {
       const ext = file.name.split(".").pop() ?? "bin";
       const path = `${userId}/${crypto.randomUUID()}.${ext}`;
       const up = await supabase.storage.from("materials").upload(path, file, { contentType: file.type });
       if (up.error) throw up.error;
-      const { error } = await supabase.from("materials").insert({
+      const ins = await supabase.from("materials").insert({
         uploader_id: userId,
         title: title.trim(),
         description: description.trim() || null,
         subject: subject || null,
         type,
         file_path: path,
-      });
-      if (error) throw error;
-      toast.success("Uploaded");
+      }).select("id").single();
+      if (ins.error) throw ins.error;
+
+      setStatus("verifying");
+      try {
+        const res = await verify({ data: { materialId: ins.data.id } });
+        if (res.status === "verified") {
+          toast.success("Uploaded and content verified");
+        } else {
+          toast.warning("Uploaded — but content may not match", {
+            description: res.note || "The AI check flagged a mismatch. You can edit or delete it.",
+            duration: 8000,
+          });
+        }
+      } catch (verr) {
+        toast.success("Uploaded", {
+          description: `Content check unavailable: ${verr instanceof Error ? verr.message : "failed"}`,
+        });
+      }
       onDone();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Upload failed");
     } finally {
       setBusy(false);
+      setStatus("idle");
     }
   }
+
 
   return (
     <DialogContent>
@@ -262,9 +288,33 @@ function UploadDialog({ userId, onDone }: { userId: string | undefined; onDone: 
           <Input id="m-file" ref={fileRef} type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,image/*" required />
         </div>
         <DialogFooter>
-          <Button type="submit" disabled={busy}>{busy ? "Uploading…" : "Upload"}</Button>
+          <Button type="submit" disabled={busy}>
+            {status === "uploading" ? "Uploading…" : status === "verifying" ? "Verifying content…" : "Upload"}
+          </Button>
         </DialogFooter>
       </form>
     </DialogContent>
   );
+}
+
+function VerificationBadge({ status, note }: { status?: string | null; note?: string | null }) {
+  if (!status || status === "unverified") return null;
+  if (status === "verifying") {
+    return <Badge variant="outline" className="gap-1"><Loader2 className="size-3 animate-spin" /> Checking</Badge>;
+  }
+  if (status === "verified") {
+    return (
+      <Badge variant="outline" className="gap-1 border-emerald-500/40 text-emerald-600 dark:text-emerald-400" title={note ?? undefined}>
+        <ShieldCheck className="size-3" /> Verified
+      </Badge>
+    );
+  }
+  if (status === "mismatch") {
+    return (
+      <Badge variant="outline" className="gap-1 border-amber-500/40 text-amber-600 dark:text-amber-400" title={note ?? undefined}>
+        <ShieldAlert className="size-3" /> May not match
+      </Badge>
+    );
+  }
+  return null;
 }

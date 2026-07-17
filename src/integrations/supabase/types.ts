@@ -241,6 +241,9 @@ export type Database = {
           title: string
           type: string
           uploader_id: string
+          verification_confidence: number | null
+          verification_note: string | null
+          verification_status: string
         }
         Insert: {
           created_at?: string
@@ -252,6 +255,9 @@ export type Database = {
           title: string
           type: string
           uploader_id: string
+          verification_confidence?: number | null
+          verification_note?: string | null
+          verification_status?: string
         }
         Update: {
           created_at?: string
@@ -263,6 +269,9 @@ export type Database = {
           title?: string
           type?: string
           uploader_id?: string
+          verification_confidence?: number | null
+          verification_note?: string | null
+          verification_status?: string
         }
         Relationships: []
       }
