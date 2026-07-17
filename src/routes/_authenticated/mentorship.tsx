@@ -67,7 +67,7 @@ function MentorshipPage() {
       </div>
 
       {selectedId ? (
-        <ChatView mentorshipId={selectedId} userId={user.id} onBack={() => setSelectedId(null)} />
+        <ChatView mentorshipId={selectedId} userId={user.id} onBack={() => handleSelect(null)} />
       ) : (
         <Tabs defaultValue={isTeacher ? "requests" : "mine"}>
           <TabsList>
@@ -79,11 +79,11 @@ function MentorshipPage() {
             )}
           </TabsList>
           <TabsContent value="mine" className="mt-4">
-            <MyMentorships userId={user.id} isTeacher={isTeacher} onOpen={setSelectedId} />
+            <MyMentorships userId={user.id} isTeacher={isTeacher} onOpen={handleSelect} />
           </TabsContent>
           {isTeacher ? (
             <TabsContent value="requests" className="mt-4">
-              <TeacherRequests userId={user.id} onOpen={setSelectedId} />
+              <TeacherRequests userId={user.id} onOpen={handleSelect} />
             </TabsContent>
           ) : (
             <TabsContent value="find" className="mt-4">
