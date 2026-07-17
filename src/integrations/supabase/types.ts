@@ -122,7 +122,9 @@ export type Database = {
           cover_url: string | null
           created_at: string
           description: string | null
+          exam: string | null
           id: string
+          level: string | null
           published: boolean
           subject: string | null
           teacher_id: string
@@ -133,7 +135,9 @@ export type Database = {
           cover_url?: string | null
           created_at?: string
           description?: string | null
+          exam?: string | null
           id?: string
+          level?: string | null
           published?: boolean
           subject?: string | null
           teacher_id: string
@@ -144,7 +148,9 @@ export type Database = {
           cover_url?: string | null
           created_at?: string
           description?: string | null
+          exam?: string | null
           id?: string
+          level?: string | null
           published?: boolean
           subject?: string | null
           teacher_id?: string
