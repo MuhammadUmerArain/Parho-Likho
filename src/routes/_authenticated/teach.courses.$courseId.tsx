@@ -120,12 +120,27 @@ function EditCoursePage() {
           <div className="space-y-1.5"><Label>Title</Label>
             <Input defaultValue={course.title} onBlur={(e) => e.target.value !== course.title && updateCourse.mutate({ title: e.target.value })} />
           </div>
-          <div className="space-y-1.5"><Label>Subject</Label>
-            <Select defaultValue={course.subject ?? undefined} onValueChange={(v) => updateCourse.mutate({ subject: v })}>
-              <SelectTrigger><SelectValue placeholder="Choose subject" /></SelectTrigger>
-              <SelectContent>{SUBJECTS.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
-            </Select>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div className="space-y-1.5"><Label>Subject</Label>
+              <Select defaultValue={course.subject ?? undefined} onValueChange={(v) => updateCourse.mutate({ subject: v })}>
+                <SelectTrigger><SelectValue placeholder="Subject" /></SelectTrigger>
+                <SelectContent>{SUBJECTS.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5"><Label>Exam</Label>
+              <Select defaultValue={course.exam ?? undefined} onValueChange={(v) => updateCourse.mutate({ exam: v })}>
+                <SelectTrigger><SelectValue placeholder="Exam" /></SelectTrigger>
+                <SelectContent>{EXAMS.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5"><Label>Level</Label>
+              <Select defaultValue={course.level ?? undefined} onValueChange={(v) => updateCourse.mutate({ level: v })}>
+                <SelectTrigger><SelectValue placeholder="Level" /></SelectTrigger>
+                <SelectContent>{LEVELS.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
           </div>
+
           <div className="space-y-1.5"><Label>Description</Label>
             <Textarea rows={3} defaultValue={course.description ?? ""} onBlur={(e) => e.target.value !== (course.description ?? "") && updateCourse.mutate({ description: e.target.value || null })} />
           </div>
