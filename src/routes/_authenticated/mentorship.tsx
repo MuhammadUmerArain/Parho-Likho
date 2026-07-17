@@ -11,7 +11,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "sonner";
-import { Send, UserPlus, Check, CheckCheck, X, MessageSquare, Search, ArrowLeft, Pencil, Trash2 } from "lucide-react";
+import { Send, UserPlus, Check, CheckCheck, X, MessageSquare, Search, ArrowLeft, Pencil, Trash2, Paperclip, FileText, Loader2, Download } from "lucide-react";
 import { markMentorshipRead, useUnreadPerMentorship } from "@/hooks/use-unread-mentorships";
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from "@/components/ui/context-menu";
 
@@ -44,7 +44,7 @@ type Mentorship = {
   student?: Profile | null;
   teacher?: Profile | null;
 };
-type Msg = { id: string; mentorship_id: string; sender_id: string; body: string; created_at: string; read_at?: string | null; edited_at?: string | null; deleted_at?: string | null };
+type Msg = { id: string; mentorship_id: string; sender_id: string; body: string; created_at: string; read_at?: string | null; edited_at?: string | null; deleted_at?: string | null; attachment_path?: string | null; attachment_name?: string | null; attachment_type?: string | null; attachment_size?: number | null };
 
 function initials(name?: string | null) {
   if (!name) return "?";
@@ -357,6 +357,8 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
   const [other, setOther] = useState<Profile | null>(null);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [loaded, setLoaded] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editValue, setEditValue] = useState("");
@@ -499,6 +501,39 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
     setInput("");
   };
 
+  const handleFilePick = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (file.size > 25 * 1024 * 1024) {
+      toast.error("File is too large (max 25 MB).");
+      return;
+    }
+    setUploading(true);
+    try {
+      const safe = file.name.replace(/[^\w.\-]+/g, "_");
+      const path = `${mentorshipId}/${userId}-${Date.now()}-${safe}`;
+      const { error: upErr } = await supabase.storage
+        .from("mentorship-attachments")
+        .upload(path, file, { contentType: file.type || "application/octet-stream", upsert: false });
+      if (upErr) throw upErr;
+      const { error: insErr } = await supabase.from("mentorship_messages").insert({
+        mentorship_id: mentorshipId,
+        sender_id: userId,
+        body: "",
+        attachment_path: path,
+        attachment_name: file.name,
+        attachment_type: file.type || "application/octet-stream",
+        attachment_size: file.size,
+      });
+      if (insErr) throw insErr;
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to upload file");
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const beginEdit = (m: Msg) => {
     setEditingId(m.id);
     setEditValue(m.body);
@@ -586,9 +621,14 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
                             </div>
                           ) : (
                             <>
-                              <p className="whitespace-pre-wrap break-words">
-                                {deleted ? "This message was deleted" : m.body}
-                              </p>
+                              {m.attachment_path && !deleted && (
+                                <AttachmentView path={m.attachment_path} name={m.attachment_name} type={m.attachment_type} size={m.attachment_size} mine={mine} />
+                              )}
+                              {(deleted || m.body) && (
+                                <p className="whitespace-pre-wrap break-words">
+                                  {deleted ? "This message was deleted" : m.body}
+                                </p>
+                              )}
                               <div className={`flex items-center gap-1 mt-1 text-[10px] ${mine ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
                                 <span>{new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
                                 {m.edited_at && !deleted && <span>· edited</span>}
@@ -621,7 +661,23 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
           <div ref={bottomRef} />
         </div>
       </ScrollArea>
-      <div className="border-t p-3 flex gap-2">
+      <div className="border-t p-3 flex gap-2 items-center">
+        <input
+          ref={fileInputRef}
+          type="file"
+          className="hidden"
+          accept="image/*,application/pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.zip"
+          onChange={handleFilePick}
+        />
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => fileInputRef.current?.click()}
+          disabled={uploading}
+          aria-label="Attach file"
+        >
+          {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Paperclip className="h-4 w-4" />}
+        </Button>
         <Input
           placeholder="Type a message…"
           value={input}
@@ -653,5 +709,70 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
         </AlertDialogContent>
       </AlertDialog>
     </Card>
+  );
+}
+
+function formatBytes(n?: number | null) {
+  if (!n && n !== 0) return "";
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+  return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function AttachmentView({ path, name, type, size, mine }: { path: string; name?: string | null; type?: string | null; size?: number | null; mine: boolean }) {
+  const [url, setUrl] = useState<string | null>(null);
+  const [err, setErr] = useState(false);
+  const isImage = (type ?? "").startsWith("image/");
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const { data, error } = await supabase.storage
+        .from("mentorship-attachments")
+        .createSignedUrl(path, 3600);
+      if (cancelled) return;
+      if (error || !data) setErr(true);
+      else setUrl(data.signedUrl);
+    })();
+    return () => { cancelled = true; };
+  }, [path]);
+
+  if (err) {
+    return <div className="text-xs italic opacity-70">Attachment unavailable</div>;
+  }
+
+  if (isImage) {
+    return (
+      <a href={url ?? "#"} target="_blank" rel="noreferrer" className="block mb-1 -mx-1">
+        {url ? (
+          <img
+            src={url}
+            alt={name ?? "image"}
+            className="rounded-lg max-h-64 max-w-full object-cover"
+          />
+        ) : (
+          <div className="rounded-lg bg-black/10 dark:bg-white/10 w-48 h-32 flex items-center justify-center">
+            <Loader2 className="h-4 w-4 animate-spin opacity-60" />
+          </div>
+        )}
+      </a>
+    );
+  }
+
+  return (
+    <a
+      href={url ?? "#"}
+      target="_blank"
+      rel="noreferrer"
+      download={name ?? undefined}
+      className={`mb-1 flex items-center gap-2 rounded-lg px-2 py-2 text-xs ${mine ? "bg-primary-foreground/15 hover:bg-primary-foreground/20" : "bg-background/60 hover:bg-background"}`}
+    >
+      <FileText className="h-5 w-5 shrink-0" />
+      <div className="min-w-0 flex-1">
+        <div className="truncate font-medium">{name ?? "Attachment"}</div>
+        <div className="opacity-70">{formatBytes(size)}</div>
+      </div>
+      {url ? <Download className="h-4 w-4 opacity-70" /> : <Loader2 className="h-4 w-4 animate-spin opacity-60" />}
+    </a>
   );
 }
