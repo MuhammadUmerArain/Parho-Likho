@@ -274,7 +274,7 @@ function FindTeachers({ studentId }: { studentId: string }) {
                     <p className="font-medium truncate">{t.full_name ?? "Teacher"}</p>
                     <p className="text-xs text-muted-foreground line-clamp-2">{t.bio ?? "No bio yet."}</p>
                     <div className="mt-3">
-                      {status === "accepted" ? (
+                      {status === "active" ? (
                         <Badge variant="secondary">Connected</Badge>
                       ) : status === "pending" ? (
                         <Badge variant="outline">Requested</Badge>
