@@ -148,7 +148,7 @@ function MaterialsPage() {
                   <div className="font-medium truncate">{m.title}</div>
                   <div className="flex flex-wrap gap-1.5 mt-1">
                     {m.subject && <Badge variant="outline">{m.subject}</Badge>}
-                    <Badge variant="secondary">{m.type}</Badge>
+                    <Badge variant="secondary">{TYPE_LABEL[m.type] ?? m.type}</Badge>
                   </div>
                   {m.description && <p className="mt-2 text-xs text-muted-foreground line-clamp-2">{m.description}</p>}
                   <div className="mt-3 flex items-center gap-2">
