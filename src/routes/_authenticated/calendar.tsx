@@ -33,6 +33,12 @@ type CEvent = {
   ends_at: string | null;
 };
 
+type DisplayEvent = CEvent & {
+  source: "user" | "public";
+  exam?: string;
+  url?: string;
+};
+
 const KINDS = [
   { value: "study", label: "Study" },
   { value: "exam", label: "Exam" },
