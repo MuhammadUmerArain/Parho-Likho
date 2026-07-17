@@ -141,6 +141,7 @@ function QuizGame() {
   const next = () => {
     if (qi + 1 >= questions.length) {
       setPhase("done");
+      void submitScore(score, correctCount, bestStreak);
       return;
     }
     setQi((i) => i + 1);
@@ -148,6 +149,7 @@ function QuizGame() {
     setLocked(false);
     setLastGain(null);
   };
+
 
   // ---------- SETUP ----------
   if (phase === "setup" || phase === "loading") {
