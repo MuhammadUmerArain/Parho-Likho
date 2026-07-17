@@ -688,7 +688,7 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
                             <button
                               key={e}
                               type="button"
-                              className="text-[20px] leading-none h-9 w-9 flex items-center justify-center rounded-full hover:bg-muted active:scale-90 transition-all duration-150"
+                              className="text-[19px] sm:text-[22px] leading-none h-8 w-8 sm:h-10 sm:w-10 shrink-0 flex items-center justify-center rounded-full hover:bg-muted active:scale-90 transition-transform duration-150"
                               onClick={() => { toggleReaction(m.id, e); setPickerFor(null); }}
                             >
                               {e}
