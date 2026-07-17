@@ -162,7 +162,10 @@ function MaterialsPage() {
                   <FileText className="size-5" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="font-medium truncate">{m.title}</div>
+                  <div className="flex items-center gap-2">
+                    <div className="font-medium truncate">{m.title}</div>
+                    <VerificationBadge status={m.verification_status} note={m.verification_note} />
+                  </div>
                   <div className="flex flex-wrap gap-1.5 mt-1">
                     {m.subject && <Badge variant="outline">{m.subject}</Badge>}
                     <Badge variant="secondary">{TYPE_LABEL[m.type] ?? m.type}</Badge>
