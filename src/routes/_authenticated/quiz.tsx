@@ -109,6 +109,7 @@ function QuizGame() {
     if (error) toast.error("Couldn't post score to leaderboard");
     else {
       qc.invalidateQueries({ queryKey: ["quiz-leaderboard"] });
+      refetchTodayCount();
     }
   };
 
