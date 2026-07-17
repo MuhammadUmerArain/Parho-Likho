@@ -3,8 +3,6 @@ import { useQuery } from "@tanstack/react-query";
 import { Brain, BookOpen, LineChart, MessageSquareHeart, Sparkles, Video, LibraryBig, Calendar as CalIcon, ListChecks, Presentation } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { Button } from "@/components/ui/button";
-void Button;
 
 import { supabase } from "@/integrations/supabase/client";
 import { useIsTeacher, useProfile, useCurrentUser } from "@/hooks/use-auth";
