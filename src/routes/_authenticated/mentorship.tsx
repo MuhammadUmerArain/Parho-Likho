@@ -436,14 +436,37 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
       .in("id", ids);
   };
 
+  const refreshBlock = async (otherId: string) => {
+    const { data } = await supabase
+      .from("user_blocks")
+      .select("blocker_id, blocked_id")
+      .or(`and(blocker_id.eq.${userId},blocked_id.eq.${otherId}),and(blocker_id.eq.${otherId},blocked_id.eq.${userId})`);
+    const rows = (data ?? []) as { blocker_id: string; blocked_id: string }[];
+    if (rows.some((r) => r.blocker_id === userId)) setBlockState("byMe");
+    else if (rows.some((r) => r.blocker_id === otherId)) setBlockState("byThem");
+    else setBlockState("none");
+  };
+
   useEffect(() => {
     let mounted = true;
+    let blocksChannel: ReturnType<typeof supabase.channel> | null = null;
     (async () => {
       const { data: m } = await supabase.from("mentorships").select("*").eq("id", mentorshipId).maybeSingle();
+      let otherId: string | null = null;
       if (m) {
-        const otherId = m.student_id === userId ? m.teacher_id : m.student_id;
+        otherId = m.student_id === userId ? m.teacher_id : m.student_id;
         const { data: p } = await supabase.from("profiles").select("id, full_name, avatar_url, bio, exam_target").eq("id", otherId).maybeSingle();
         if (mounted) setOther((p as Profile) ?? null);
+        if (otherId) {
+          await refreshBlock(otherId);
+          const oid = otherId;
+          blocksChannel = supabase
+            .channel(`blocks-${mentorshipId}`)
+            .on("postgres_changes", { event: "*", schema: "public", table: "user_blocks" }, () => {
+              refreshBlock(oid);
+            })
+            .subscribe();
+        }
       }
       const { data: msgs } = await supabase
         .from("mentorship_messages")
@@ -484,6 +507,7 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
     return () => {
       mounted = false;
       supabase.removeChannel(channel);
+      if (blocksChannel) supabase.removeChannel(blocksChannel);
     };
   }, [mentorshipId, userId]);
 
