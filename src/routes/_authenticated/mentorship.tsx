@@ -548,6 +548,10 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
     if (!editingId) return;
     const body = editValue.trim();
     if (!body) return;
+    if (containsProfanity(body)) {
+      toast.error("Message blocked", { description: "Please avoid inappropriate or offensive language." });
+      return;
+    }
     const id = editingId;
     setEditingId(null);
     const { error } = await supabase
