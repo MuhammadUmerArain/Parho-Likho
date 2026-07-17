@@ -711,3 +711,68 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
     </Card>
   );
 }
+
+function formatBytes(n?: number | null) {
+  if (!n && n !== 0) return "";
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+  return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function AttachmentView({ path, name, type, size, mine }: { path: string; name?: string | null; type?: string | null; size?: number | null; mine: boolean }) {
+  const [url, setUrl] = useState<string | null>(null);
+  const [err, setErr] = useState(false);
+  const isImage = (type ?? "").startsWith("image/");
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const { data, error } = await supabase.storage
+        .from("mentorship-attachments")
+        .createSignedUrl(path, 3600);
+      if (cancelled) return;
+      if (error || !data) setErr(true);
+      else setUrl(data.signedUrl);
+    })();
+    return () => { cancelled = true; };
+  }, [path]);
+
+  if (err) {
+    return <div className="text-xs italic opacity-70">Attachment unavailable</div>;
+  }
+
+  if (isImage) {
+    return (
+      <a href={url ?? "#"} target="_blank" rel="noreferrer" className="block mb-1 -mx-1">
+        {url ? (
+          <img
+            src={url}
+            alt={name ?? "image"}
+            className="rounded-lg max-h-64 max-w-full object-cover"
+          />
+        ) : (
+          <div className="rounded-lg bg-black/10 dark:bg-white/10 w-48 h-32 flex items-center justify-center">
+            <Loader2 className="h-4 w-4 animate-spin opacity-60" />
+          </div>
+        )}
+      </a>
+    );
+  }
+
+  return (
+    <a
+      href={url ?? "#"}
+      target="_blank"
+      rel="noreferrer"
+      download={name ?? undefined}
+      className={`mb-1 flex items-center gap-2 rounded-lg px-2 py-2 text-xs ${mine ? "bg-primary-foreground/15 hover:bg-primary-foreground/20" : "bg-background/60 hover:bg-background"}`}
+    >
+      <FileText className="h-5 w-5 shrink-0" />
+      <div className="min-w-0 flex-1">
+        <div className="truncate font-medium">{name ?? "Attachment"}</div>
+        <div className="opacity-70">{formatBytes(size)}</div>
+      </div>
+      {url ? <Download className="h-4 w-4 opacity-70" /> : <Loader2 className="h-4 w-4 animate-spin opacity-60" />}
+    </a>
+  );
+}
