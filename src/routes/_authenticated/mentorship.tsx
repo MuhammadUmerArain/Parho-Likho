@@ -193,7 +193,7 @@ function TeacherRequests({ userId, onOpen }: { userId: string; onOpen: (id: stri
               <Button size="sm" variant="outline" onClick={() => respond.mutate({ id: m.id, status: "declined" })} disabled={respond.isPending}>
                 <X className="h-4 w-4 mr-1" /> Decline
               </Button>
-              <Button size="sm" onClick={() => respond.mutate({ id: m.id, status: "accepted" })} disabled={respond.isPending}>
+              <Button size="sm" onClick={() => respond.mutate({ id: m.id, status: "active" })} disabled={respond.isPending}>
                 <Check className="h-4 w-4 mr-1" /> Accept
               </Button>
             </div>
