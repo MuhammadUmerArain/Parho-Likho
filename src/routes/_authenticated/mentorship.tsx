@@ -42,7 +42,18 @@ function initials(name?: string | null) {
 function MentorshipPage() {
   const { data: user } = useCurrentUser();
   const isTeacher = useIsTeacher();
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const { open } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const [selectedId, setSelectedId] = useState<string | null>(open ?? null);
+
+  useEffect(() => {
+    if (open && open !== selectedId) setSelectedId(open);
+  }, [open, selectedId]);
+
+  const handleSelect = (id: string | null) => {
+    setSelectedId(id);
+    navigate({ search: { open: id ?? undefined }, replace: true });
+  };
 
   if (!user) return null;
 
