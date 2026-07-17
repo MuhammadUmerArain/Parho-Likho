@@ -374,6 +374,12 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
   const didInitialScrollRef = useRef(false);
   const longPressTimerRef = useRef<number | null>(null);
   const longPressFiredRef = useRef(false);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportReason, setReportReason] = useState("");
+  const [reportDetails, setReportDetails] = useState("");
+  const [reportSubmitting, setReportSubmitting] = useState(false);
+  const [confirmBlockOpen, setConfirmBlockOpen] = useState(false);
+  const [confirmDeleteChatOpen, setConfirmDeleteChatOpen] = useState(false);
 
   const clearLongPress = () => {
     if (longPressTimerRef.current !== null) {
