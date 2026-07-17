@@ -621,9 +621,14 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
                             </div>
                           ) : (
                             <>
-                              <p className="whitespace-pre-wrap break-words">
-                                {deleted ? "This message was deleted" : m.body}
-                              </p>
+                              {m.attachment_path && !deleted && (
+                                <AttachmentView path={m.attachment_path} name={m.attachment_name} type={m.attachment_type} size={m.attachment_size} mine={mine} />
+                              )}
+                              {(deleted || m.body) && (
+                                <p className="whitespace-pre-wrap break-words">
+                                  {deleted ? "This message was deleted" : m.body}
+                                </p>
+                              )}
                               <div className={`flex items-center gap-1 mt-1 text-[10px] ${mine ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
                                 <span>{new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
                                 {m.edited_at && !deleted && <span>· edited</span>}
