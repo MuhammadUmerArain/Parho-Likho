@@ -263,9 +263,12 @@ function QuizGame() {
             </Button>
           </div>
         </Card>
+
+        <QuizLeaderboard currentUserId={user?.id ?? null} />
       </div>
     );
   }
+
 
   // ---------- PLAYING ----------
   const timePct = (timeLeft / PER_Q_SECONDS) * 100;
