@@ -360,8 +360,11 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
   const [loaded, setLoaded] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editValue, setEditValue] = useState("");
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [pressedId, setPressedId] = useState<string | null>(null);
-  const bottomRefLocal = useRef<HTMLDivElement>(null);
+  const scrollRootRef = useRef<HTMLDivElement>(null);
+  const bottomRef = useRef<HTMLDivElement>(null);
+  const didInitialScrollRef = useRef(false);
   const longPressTimerRef = useRef<number | null>(null);
   const longPressFiredRef = useRef(false);
 
