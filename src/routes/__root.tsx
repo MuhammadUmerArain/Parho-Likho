@@ -88,7 +88,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <head><HeadContent /></head>
+      <head>
+        <HeadContent />
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "(function(){try{var t=localStorage.getItem('pl-theme')||'indigo';document.documentElement.classList.add('theme-'+t);}catch(e){document.documentElement.classList.add('theme-indigo');}})();",
+          }}
+        />
+      </head>
       <body>{children}<Scripts /></body>
     </html>
   );
