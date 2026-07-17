@@ -512,7 +512,12 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
     setSending(true);
     const { error } = await supabase.from("mentorship_messages").insert({ mentorship_id: mentorshipId, sender_id: userId, body });
     setSending(false);
-    if (error) return toast.error(error.message);
+    if (error) {
+      const msg = /disabled between these users/i.test(error.message)
+        ? "You can't message this user (blocked)."
+        : error.message;
+      return toast.error(msg);
+    }
     setInput("");
   };
 
