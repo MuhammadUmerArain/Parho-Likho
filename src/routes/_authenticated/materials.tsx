@@ -318,7 +318,3 @@ function VerificationBadge({ status, note }: { status?: string | null; note?: st
   }
   return null;
 }
-      </form>
-    </DialogContent>
-  );
-}
