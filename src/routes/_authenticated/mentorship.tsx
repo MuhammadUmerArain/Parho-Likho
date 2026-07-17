@@ -13,6 +13,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "sonner";
 import { Send, UserPlus, Check, CheckCheck, X, MessageSquare, Search, ArrowLeft, Pencil, Trash2 } from "lucide-react";
 import { markMentorshipRead, useUnreadPerMentorship } from "@/hooks/use-unread-mentorships";
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from "@/components/ui/context-menu";
 
 import {
   AlertDialog,
