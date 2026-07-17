@@ -582,6 +582,43 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
     if (error) toast.error(error.message);
   };
 
+  const doBlockUser = async () => {
+    if (!other) return;
+    setConfirmBlockOpen(false);
+    const { error } = await supabase.from("user_blocks").insert({ blocker_id: userId, blocked_id: other.id });
+    if (error) return toast.error(error.message);
+    // Also end the mentorship so it disappears from active list
+    await supabase.from("mentorships").update({ status: "blocked" }).eq("id", mentorshipId);
+    toast.success(`${other.full_name ?? "User"} blocked`);
+    onBack();
+  };
+
+  const submitReport = async () => {
+    if (!other || !reportReason) return;
+    setReportSubmitting(true);
+    const { error } = await supabase.from("user_reports").insert({
+      reporter_id: userId,
+      reported_id: other.id,
+      mentorship_id: mentorshipId,
+      reason: reportReason,
+      details: reportDetails.trim() || null,
+    });
+    setReportSubmitting(false);
+    if (error) return toast.error(error.message);
+    setReportOpen(false);
+    setReportReason("");
+    setReportDetails("");
+    toast.success("Report submitted. Our team will review it.");
+  };
+
+  const doDeleteChat = async () => {
+    setConfirmDeleteChatOpen(false);
+    const { error } = await supabase.from("mentorship_messages").delete().eq("mentorship_id", mentorshipId);
+    if (error) return toast.error(error.message);
+    toast.success("Chat deleted");
+    setMessages([]);
+    onBack();
+  };
 
   return (
     <Card className="flex flex-col h-[calc(100vh-12rem)]">
@@ -593,6 +630,25 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
             <CardTitle className="text-base truncate">{other?.full_name ?? "Chat"}</CardTitle>
             <p className="text-xs text-muted-foreground truncate">{other?.bio ?? ""}</p>
           </div>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" aria-label="More options">
+                <MoreVertical className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="min-w-[180px]">
+              <DropdownMenuItem onSelect={() => setReportOpen(true)}>
+                <Flag className="h-4 w-4 mr-2" /> Report user
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => setConfirmBlockOpen(true)} className="text-destructive focus:text-destructive">
+                <Ban className="h-4 w-4 mr-2" /> Block user
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={() => setConfirmDeleteChatOpen(true)} className="text-destructive focus:text-destructive">
+                <Trash2 className="h-4 w-4 mr-2" /> Delete chat
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </CardHeader>
       <ScrollArea className="flex-1" ref={scrollRootRef as never}>
