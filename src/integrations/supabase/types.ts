@@ -234,6 +234,7 @@ export type Database = {
         Row: {
           created_at: string
           description: string | null
+          file_hash: string | null
           file_path: string | null
           file_url: string | null
           id: string
@@ -248,6 +249,7 @@ export type Database = {
         Insert: {
           created_at?: string
           description?: string | null
+          file_hash?: string | null
           file_path?: string | null
           file_url?: string | null
           id?: string
@@ -262,6 +264,7 @@ export type Database = {
         Update: {
           created_at?: string
           description?: string | null
+          file_hash?: string | null
           file_path?: string | null
           file_url?: string | null
           id?: string
