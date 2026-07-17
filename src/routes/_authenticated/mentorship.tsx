@@ -1,6 +1,408 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ComingSoon } from "@/components/coming-soon";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useCurrentUser, useIsTeacher } from "@/hooks/use-auth";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { toast } from "sonner";
+import { Send, UserPlus, Check, X, MessageSquare, Search, ArrowLeft } from "lucide-react";
+
 export const Route = createFileRoute("/_authenticated/mentorship")({
   head: () => ({ meta: [{ title: "Mentorship — Parho Likho" }] }),
-  component: () => <ComingSoon title="Mentorship" body="Request a mentor, get accepted, and chat 1:1 in realtime." />,
+  component: MentorshipPage,
 });
+
+type Profile = { id: string; full_name: string | null; avatar_url: string | null; bio: string | null; exam_target: string | null };
+type Mentorship = {
+  id: string;
+  student_id: string;
+  teacher_id: string;
+  status: string;
+  created_at: string;
+  student?: Profile | null;
+  teacher?: Profile | null;
+};
+type Msg = { id: string; mentorship_id: string; sender_id: string; body: string; created_at: string };
+
+function initials(name?: string | null) {
+  if (!name) return "?";
+  return name.split(" ").map((s) => s[0]).filter(Boolean).slice(0, 2).join("").toUpperCase();
+}
+
+function MentorshipPage() {
+  const { data: user } = useCurrentUser();
+  const isTeacher = useIsTeacher();
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  if (!user) return null;
+
+  return (
+    <div className="max-w-6xl mx-auto p-4 md:p-6">
+      <div className="mb-4">
+        <h1 className="text-2xl md:text-3xl font-bold">Mentorship</h1>
+        <p className="text-muted-foreground text-sm">
+          {isTeacher ? "Manage requests and chat with your students." : "Find teachers, request guidance, and chat 1:1."}
+        </p>
+      </div>
+
+      {selectedId ? (
+        <ChatView mentorshipId={selectedId} userId={user.id} onBack={() => setSelectedId(null)} />
+      ) : (
+        <Tabs defaultValue={isTeacher ? "requests" : "mine"}>
+          <TabsList>
+            <TabsTrigger value="mine">My mentorships</TabsTrigger>
+            {isTeacher ? (
+              <TabsTrigger value="requests">Requests</TabsTrigger>
+            ) : (
+              <TabsTrigger value="find">Find a teacher</TabsTrigger>
+            )}
+          </TabsList>
+          <TabsContent value="mine" className="mt-4">
+            <MyMentorships userId={user.id} isTeacher={isTeacher} onOpen={setSelectedId} />
+          </TabsContent>
+          {isTeacher ? (
+            <TabsContent value="requests" className="mt-4">
+              <TeacherRequests userId={user.id} onOpen={setSelectedId} />
+            </TabsContent>
+          ) : (
+            <TabsContent value="find" className="mt-4">
+              <FindTeachers studentId={user.id} />
+            </TabsContent>
+          )}
+        </Tabs>
+      )}
+    </div>
+  );
+}
+
+function MyMentorships({ userId, isTeacher, onOpen }: { userId: string; isTeacher: boolean; onOpen: (id: string) => void }) {
+  const { data, isLoading } = useQuery({
+    queryKey: ["mentorships", userId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("mentorships")
+        .select("*")
+        .eq("status", "accepted")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      const rows = (data ?? []) as Mentorship[];
+      const otherIds = Array.from(new Set(rows.map((m) => (m.student_id === userId ? m.teacher_id : m.student_id))));
+      if (otherIds.length === 0) return rows;
+      const { data: profs } = await supabase.from("profiles").select("id, full_name, avatar_url, bio, exam_target").in("id", otherIds);
+      const map = new Map((profs ?? []).map((p) => [p.id, p as Profile]));
+      return rows.map((m) => ({ ...m, student: map.get(m.student_id) ?? null, teacher: map.get(m.teacher_id) ?? null }));
+    },
+  });
+
+  if (isLoading) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (!data?.length) {
+    return (
+      <Card><CardContent className="p-8 text-center text-muted-foreground text-sm">
+        No active mentorships yet. {isTeacher ? "Accept a request to get started." : "Find a teacher to request mentorship."}
+      </CardContent></Card>
+    );
+  }
+
+  return (
+    <div className="grid gap-3 md:grid-cols-2">
+      {data.map((m) => {
+        const other = userId === m.student_id ? m.teacher : m.student;
+        return (
+          <Card key={m.id} className="cursor-pointer hover:border-primary transition-colors" onClick={() => onOpen(m.id)}>
+            <CardContent className="p-4 flex items-center gap-3">
+              <Avatar>
+                <AvatarImage src={other?.avatar_url ?? undefined} />
+                <AvatarFallback>{initials(other?.full_name)}</AvatarFallback>
+              </Avatar>
+              <div className="flex-1 min-w-0">
+                <p className="font-medium truncate">{other?.full_name ?? "Unknown"}</p>
+                <p className="text-xs text-muted-foreground truncate">{other?.bio ?? (userId === m.student_id ? "Teacher" : "Student")}</p>
+              </div>
+              <MessageSquare className="h-4 w-4 text-muted-foreground" />
+            </CardContent>
+          </Card>
+        );
+      })}
+    </div>
+  );
+}
+
+function TeacherRequests({ userId, onOpen }: { userId: string; onOpen: (id: string) => void }) {
+  const qc = useQueryClient();
+  const { data, isLoading } = useQuery({
+    queryKey: ["mentorship-requests", userId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("mentorships")
+        .select("*")
+        .eq("teacher_id", userId)
+        .eq("status", "pending")
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      const rows = (data ?? []) as Mentorship[];
+      const ids = rows.map((r) => r.student_id);
+      if (!ids.length) return rows;
+      const { data: profs } = await supabase.from("profiles").select("id, full_name, avatar_url, bio, exam_target").in("id", ids);
+      const map = new Map((profs ?? []).map((p) => [p.id, p as Profile]));
+      return rows.map((m) => ({ ...m, student: map.get(m.student_id) ?? null }));
+    },
+  });
+
+  const respond = useMutation({
+    mutationFn: async ({ id, status }: { id: string; status: "accepted" | "declined" }) => {
+      const { error } = await supabase.from("mentorships").update({ status }).eq("id", id);
+      if (error) throw error;
+      return { id, status };
+    },
+    onSuccess: ({ status, id }) => {
+      qc.invalidateQueries({ queryKey: ["mentorship-requests", userId] });
+      qc.invalidateQueries({ queryKey: ["mentorships", userId] });
+      toast.success(status === "accepted" ? "Request accepted" : "Request declined");
+      if (status === "accepted") onOpen(id);
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  if (isLoading) return <p className="text-sm text-muted-foreground">Loading…</p>;
+  if (!data?.length) {
+    return <Card><CardContent className="p-8 text-center text-muted-foreground text-sm">No pending requests.</CardContent></Card>;
+  }
+
+  return (
+    <div className="space-y-3">
+      {data.map((m) => (
+        <Card key={m.id}>
+          <CardContent className="p-4 flex items-center gap-3 flex-wrap">
+            <Avatar>
+              <AvatarImage src={m.student?.avatar_url ?? undefined} />
+              <AvatarFallback>{initials(m.student?.full_name)}</AvatarFallback>
+            </Avatar>
+            <div className="flex-1 min-w-0">
+              <p className="font-medium">{m.student?.full_name ?? "Student"}</p>
+              <p className="text-xs text-muted-foreground">
+                {m.student?.exam_target ? `Targeting ${m.student.exam_target}` : "Requested mentorship"}
+              </p>
+            </div>
+            <div className="flex gap-2">
+              <Button size="sm" variant="outline" onClick={() => respond.mutate({ id: m.id, status: "declined" })} disabled={respond.isPending}>
+                <X className="h-4 w-4 mr-1" /> Decline
+              </Button>
+              <Button size="sm" onClick={() => respond.mutate({ id: m.id, status: "accepted" })} disabled={respond.isPending}>
+                <Check className="h-4 w-4 mr-1" /> Accept
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  );
+}
+
+function FindTeachers({ studentId }: { studentId: string }) {
+  const qc = useQueryClient();
+  const [q, setQ] = useState("");
+
+  const { data: teachers, isLoading } = useQuery({
+    queryKey: ["teachers"],
+    queryFn: async () => {
+      const { data: roleRows, error } = await supabase.from("user_roles").select("user_id").eq("role", "teacher");
+      if (error) throw error;
+      const ids = (roleRows ?? []).map((r) => r.user_id);
+      if (!ids.length) return [] as Profile[];
+      const { data: profs, error: pe } = await supabase.from("profiles").select("id, full_name, avatar_url, bio, exam_target").in("id", ids);
+      if (pe) throw pe;
+      return (profs ?? []) as Profile[];
+    },
+  });
+
+  const { data: existing } = useQuery({
+    queryKey: ["my-mentorships-status", studentId],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("mentorships").select("id, teacher_id, status").eq("student_id", studentId);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  const statusFor = useMemo(() => {
+    const map = new Map<string, string>();
+    (existing ?? []).forEach((r) => map.set(r.teacher_id, r.status));
+    return map;
+  }, [existing]);
+
+  const request = useMutation({
+    mutationFn: async (teacherId: string) => {
+      const { error } = await supabase.from("mentorships").insert({ student_id: studentId, teacher_id: teacherId, status: "pending" });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["my-mentorships-status", studentId] });
+      toast.success("Request sent");
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const filtered = (teachers ?? []).filter((t) =>
+    q ? (t.full_name ?? "").toLowerCase().includes(q.toLowerCase()) || (t.bio ?? "").toLowerCase().includes(q.toLowerCase()) : true,
+  );
+
+  return (
+    <div className="space-y-4">
+      <div className="relative">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <Input placeholder="Search teachers…" className="pl-9" value={q} onChange={(e) => setQ(e.target.value)} />
+      </div>
+      {isLoading ? (
+        <p className="text-sm text-muted-foreground">Loading…</p>
+      ) : filtered.length === 0 ? (
+        <Card><CardContent className="p-8 text-center text-muted-foreground text-sm">No teachers found.</CardContent></Card>
+      ) : (
+        <div className="grid gap-3 md:grid-cols-2">
+          {filtered.map((t) => {
+            const status = statusFor.get(t.id);
+            return (
+              <Card key={t.id}>
+                <CardContent className="p-4 flex items-start gap-3">
+                  <Avatar><AvatarImage src={t.avatar_url ?? undefined} /><AvatarFallback>{initials(t.full_name)}</AvatarFallback></Avatar>
+                  <div className="flex-1 min-w-0">
+                    <p className="font-medium truncate">{t.full_name ?? "Teacher"}</p>
+                    <p className="text-xs text-muted-foreground line-clamp-2">{t.bio ?? "No bio yet."}</p>
+                    <div className="mt-3">
+                      {status === "accepted" ? (
+                        <Badge variant="secondary">Connected</Badge>
+                      ) : status === "pending" ? (
+                        <Badge variant="outline">Requested</Badge>
+                      ) : status === "declined" ? (
+                        <Badge variant="destructive">Declined</Badge>
+                      ) : (
+                        <Button size="sm" onClick={() => request.mutate(t.id)} disabled={request.isPending}>
+                          <UserPlus className="h-4 w-4 mr-1" /> Request mentorship
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; userId: string; onBack: () => void }) {
+  const [messages, setMessages] = useState<Msg[]>([]);
+  const [other, setOther] = useState<Profile | null>(null);
+  const [input, setInput] = useState("");
+  const [sending, setSending] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      const { data: m } = await supabase.from("mentorships").select("*").eq("id", mentorshipId).maybeSingle();
+      if (m) {
+        const otherId = m.student_id === userId ? m.teacher_id : m.student_id;
+        const { data: p } = await supabase.from("profiles").select("id, full_name, avatar_url, bio, exam_target").eq("id", otherId).maybeSingle();
+        if (mounted) setOther((p as Profile) ?? null);
+      }
+      const { data: msgs } = await supabase
+        .from("mentorship_messages")
+        .select("*")
+        .eq("mentorship_id", mentorshipId)
+        .order("created_at", { ascending: true });
+      if (mounted) setMessages((msgs ?? []) as Msg[]);
+    })();
+
+    const channel = supabase
+      .channel(`mentorship-${mentorshipId}`)
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "mentorship_messages", filter: `mentorship_id=eq.${mentorshipId}` },
+        (payload) => {
+          setMessages((prev) => {
+            const m = payload.new as Msg;
+            if (prev.some((x) => x.id === m.id)) return prev;
+            return [...prev, m];
+          });
+        },
+      )
+      .subscribe();
+
+    return () => {
+      mounted = false;
+      supabase.removeChannel(channel);
+    };
+  }, [mentorshipId, userId]);
+
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
+  }, [messages.length]);
+
+  const send = async () => {
+    const body = input.trim();
+    if (!body || sending) return;
+    setSending(true);
+    const { error } = await supabase.from("mentorship_messages").insert({ mentorship_id: mentorshipId, sender_id: userId, body });
+    setSending(false);
+    if (error) return toast.error(error.message);
+    setInput("");
+  };
+
+  return (
+    <Card className="flex flex-col h-[calc(100vh-12rem)]">
+      <CardHeader className="border-b py-3">
+        <div className="flex items-center gap-3">
+          <Button variant="ghost" size="icon" onClick={onBack}><ArrowLeft className="h-4 w-4" /></Button>
+          <Avatar className="h-9 w-9"><AvatarImage src={other?.avatar_url ?? undefined} /><AvatarFallback>{initials(other?.full_name)}</AvatarFallback></Avatar>
+          <div className="flex-1 min-w-0">
+            <CardTitle className="text-base truncate">{other?.full_name ?? "Chat"}</CardTitle>
+            <p className="text-xs text-muted-foreground truncate">{other?.bio ?? ""}</p>
+          </div>
+        </div>
+      </CardHeader>
+      <ScrollArea className="flex-1" ref={scrollRef as never}>
+        <div className="p-4 space-y-3">
+          {messages.length === 0 ? (
+            <p className="text-center text-sm text-muted-foreground py-8">Say hi to start the conversation.</p>
+          ) : (
+            messages.map((m) => {
+              const mine = m.sender_id === userId;
+              return (
+                <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
+                  <div className={`rounded-lg px-3 py-2 max-w-[75%] text-sm ${mine ? "bg-primary text-primary-foreground" : "bg-muted"}`}>
+                    <p className="whitespace-pre-wrap break-words">{m.body}</p>
+                    <p className={`text-[10px] mt-1 ${mine ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
+                      {new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                    </p>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+      </ScrollArea>
+      <div className="border-t p-3 flex gap-2">
+        <Input
+          placeholder="Type a message…"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
+              send();
+            }
+          }}
+        />
+        <Button onClick={send} disabled={sending || !input.trim()}><Send className="h-4 w-4" /></Button>
+      </div>
+    </Card>
+  );
+}
