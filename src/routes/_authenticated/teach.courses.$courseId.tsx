@@ -13,7 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { SUBJECTS } from "@/lib/constants";
+import { SUBJECTS, EXAMS, LEVELS } from "@/lib/constants";
 
 export const Route = createFileRoute("/_authenticated/teach/courses/$courseId")({
   head: () => ({ meta: [{ title: "Edit Course — Parho Likho" }] }),
