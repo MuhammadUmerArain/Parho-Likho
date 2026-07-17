@@ -344,7 +344,26 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
   const [other, setOther] = useState<Profile | null>(null);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const [loaded, setLoaded] = useState(false);
+  const scrollRootRef = useRef<HTMLDivElement>(null);
+  const bottomRef = useRef<HTMLDivElement>(null);
+  const didInitialScrollRef = useRef(false);
+
+  const scrollToBottom = (behavior: ScrollBehavior = "auto") => {
+    const root = scrollRootRef.current;
+    const viewport = root?.querySelector<HTMLElement>("[data-radix-scroll-area-viewport]");
+    if (viewport) {
+      viewport.scrollTo({ top: viewport.scrollHeight, behavior });
+    }
+    bottomRef.current?.scrollIntoView({ block: "end", behavior });
+  };
+
+  // Reset when switching conversations.
+  useEffect(() => {
+    didInitialScrollRef.current = false;
+    setLoaded(false);
+    setMessages([]);
+  }, [mentorshipId]);
 
   useEffect(() => {
     let mounted = true;
@@ -360,7 +379,10 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
         .select("*")
         .eq("mentorship_id", mentorshipId)
         .order("created_at", { ascending: true });
-      if (mounted) setMessages((msgs ?? []) as Msg[]);
+      if (mounted) {
+        setMessages((msgs ?? []) as Msg[]);
+        setLoaded(true);
+      }
       markMentorshipRead(mentorshipId);
     })();
 
@@ -386,9 +408,26 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
     };
   }, [mentorshipId, userId]);
 
+  // Initial jump: after messages first load, snap to newest (instant, no animation).
   useEffect(() => {
-    scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
+    if (!loaded || didInitialScrollRef.current) return;
+    // Wait for layout + any lazy content (images/media) to settle.
+    const raf1 = requestAnimationFrame(() => {
+      const raf2 = requestAnimationFrame(() => {
+        scrollToBottom("auto");
+        didInitialScrollRef.current = true;
+      });
+      (scrollToBottom as unknown as { _raf?: number })._raf = raf2;
+    });
+    return () => cancelAnimationFrame(raf1);
+  }, [loaded, messages.length]);
+
+  // Subsequent new messages: smooth scroll.
+  useEffect(() => {
+    if (!didInitialScrollRef.current) return;
+    scrollToBottom("smooth");
   }, [messages.length]);
+
 
   const send = async () => {
     const body = input.trim();
@@ -412,7 +451,7 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
           </div>
         </div>
       </CardHeader>
-      <ScrollArea className="flex-1" ref={scrollRef as never}>
+      <ScrollArea className="flex-1" ref={scrollRootRef as never}>
         <div className="p-4 space-y-3">
           {messages.length === 0 ? (
             <p className="text-center text-sm text-muted-foreground py-8">Say hi to start the conversation.</p>
@@ -431,6 +470,7 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
               );
             })
           )}
+          <div ref={bottomRef} />
         </div>
       </ScrollArea>
       <div className="border-t p-3 flex gap-2">
