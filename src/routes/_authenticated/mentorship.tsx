@@ -16,6 +16,9 @@ import { markMentorshipRead, useUnreadPerMentorship } from "@/hooks/use-unread-m
 
 export const Route = createFileRoute("/_authenticated/mentorship")({
   head: () => ({ meta: [{ title: "Mentorship — Parho Likho" }] }),
+  validateSearch: (s: Record<string, unknown>) => ({
+    open: typeof s.open === "string" ? s.open : undefined,
+  }),
   component: MentorshipPage,
 });
 
@@ -39,7 +42,18 @@ function initials(name?: string | null) {
 function MentorshipPage() {
   const { data: user } = useCurrentUser();
   const isTeacher = useIsTeacher();
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const { open } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const [selectedId, setSelectedId] = useState<string | null>(open ?? null);
+
+  useEffect(() => {
+    if (open && open !== selectedId) setSelectedId(open);
+  }, [open, selectedId]);
+
+  const handleSelect = (id: string | null) => {
+    setSelectedId(id);
+    navigate({ search: { open: id ?? undefined }, replace: true });
+  };
 
   if (!user) return null;
 
@@ -53,7 +67,7 @@ function MentorshipPage() {
       </div>
 
       {selectedId ? (
-        <ChatView mentorshipId={selectedId} userId={user.id} onBack={() => setSelectedId(null)} />
+        <ChatView mentorshipId={selectedId} userId={user.id} onBack={() => handleSelect(null)} />
       ) : (
         <Tabs defaultValue={isTeacher ? "requests" : "mine"}>
           <TabsList>
@@ -65,11 +79,11 @@ function MentorshipPage() {
             )}
           </TabsList>
           <TabsContent value="mine" className="mt-4">
-            <MyMentorships userId={user.id} isTeacher={isTeacher} onOpen={setSelectedId} />
+            <MyMentorships userId={user.id} isTeacher={isTeacher} onOpen={handleSelect} />
           </TabsContent>
           {isTeacher ? (
             <TabsContent value="requests" className="mt-4">
-              <TeacherRequests userId={user.id} onOpen={setSelectedId} />
+              <TeacherRequests userId={user.id} onOpen={handleSelect} />
             </TabsContent>
           ) : (
             <TabsContent value="find" className="mt-4">
