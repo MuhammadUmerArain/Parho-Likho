@@ -56,7 +56,28 @@ function QuizGame() {
 
   useEffect(() => () => clearTick(), []);
 
+  const { data: todayCount = 0, refetch: refetchTodayCount } = useQuery({
+    queryKey: ["quiz-today-count", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const start = new Date(); start.setHours(0, 0, 0, 0);
+      const { count, error } = await supabase
+        .from("quiz_scores")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user!.id)
+        .gte("created_at", start.toISOString());
+      if (error) throw error;
+      return count ?? 0;
+    },
+  });
+  const remaining = Math.max(0, DAILY_LIMIT - todayCount);
+  const limitReached = remaining === 0;
+
   const start = async () => {
+    if (limitReached) {
+      toast.error(`Daily limit reached (${DAILY_LIMIT}/day). Come back tomorrow!`);
+      return;
+    }
     setPhase("loading");
     try {
       const { questions: qs } = await runGen({ data: { subject, difficulty, count: 10 } });
