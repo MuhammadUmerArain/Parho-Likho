@@ -21,7 +21,12 @@ export const Route = createFileRoute("/_authenticated/materials")({
 });
 
 const ANY = "__any__";
-const TYPES = ["Past Paper", "Notes", "Guide"] as const;
+const TYPES = [
+  { value: "past_paper", label: "Past Paper" },
+  { value: "notes", label: "Notes" },
+  { value: "guide", label: "Guide" },
+] as const;
+const TYPE_LABEL: Record<string, string> = Object.fromEntries(TYPES.map((t) => [t.value, t.label]));
 
 function MaterialsPage() {
   const { data: user } = useCurrentUser();
@@ -107,7 +112,7 @@ function MaterialsPage() {
               <SelectTrigger><SelectValue placeholder="Type" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value={ANY}>All types</SelectItem>
-                {TYPES.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}
+                {TYPES.map((t) => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>
@@ -143,7 +148,7 @@ function MaterialsPage() {
                   <div className="font-medium truncate">{m.title}</div>
                   <div className="flex flex-wrap gap-1.5 mt-1">
                     {m.subject && <Badge variant="outline">{m.subject}</Badge>}
-                    <Badge variant="secondary">{m.type}</Badge>
+                    <Badge variant="secondary">{TYPE_LABEL[m.type] ?? m.type}</Badge>
                   </div>
                   {m.description && <p className="mt-2 text-xs text-muted-foreground line-clamp-2">{m.description}</p>}
                   <div className="mt-3 flex items-center gap-2">
@@ -171,7 +176,7 @@ function UploadDialog({ userId, onDone }: { userId: string | undefined; onDone: 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [subject, setSubject] = useState<string>("");
-  const [type, setType] = useState<string>("Notes");
+  const [type, setType] = useState<string>("notes");
   const [busy, setBusy] = useState(false);
 
   async function submit(e: React.FormEvent) {
@@ -232,7 +237,7 @@ function UploadDialog({ userId, onDone }: { userId: string | undefined; onDone: 
             <Select value={type} onValueChange={setType}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
-                {TYPES.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}
+                {TYPES.map((t) => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>
