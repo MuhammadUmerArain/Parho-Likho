@@ -198,6 +198,8 @@ function UploadDialog({ userId, onDone }: { userId: string | undefined; onDone: 
   const [subject, setSubject] = useState<string>("");
   const [type, setType] = useState<string>("notes");
   const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState<"idle" | "uploading" | "verifying">("idle");
+  const verify = useServerFn(verifyMaterial);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -207,28 +209,47 @@ function UploadDialog({ userId, onDone }: { userId: string | undefined; onDone: 
     if (!file) return toast.error("Please choose a file");
     if (file.size > 25 * 1024 * 1024) return toast.error("File must be under 25 MB");
     setBusy(true);
+    setStatus("uploading");
     try {
       const ext = file.name.split(".").pop() ?? "bin";
       const path = `${userId}/${crypto.randomUUID()}.${ext}`;
       const up = await supabase.storage.from("materials").upload(path, file, { contentType: file.type });
       if (up.error) throw up.error;
-      const { error } = await supabase.from("materials").insert({
+      const ins = await supabase.from("materials").insert({
         uploader_id: userId,
         title: title.trim(),
         description: description.trim() || null,
         subject: subject || null,
         type,
         file_path: path,
-      });
-      if (error) throw error;
-      toast.success("Uploaded");
+      }).select("id").single();
+      if (ins.error) throw ins.error;
+
+      setStatus("verifying");
+      try {
+        const res = await verify({ data: { materialId: ins.data.id } });
+        if (res.status === "verified") {
+          toast.success("Uploaded and content verified");
+        } else {
+          toast.warning("Uploaded — but content may not match", {
+            description: res.note || "The AI check flagged a mismatch. You can edit or delete it.",
+            duration: 8000,
+          });
+        }
+      } catch (verr) {
+        toast.success("Uploaded", {
+          description: `Content check unavailable: ${verr instanceof Error ? verr.message : "failed"}`,
+        });
+      }
       onDone();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Upload failed");
     } finally {
       setBusy(false);
+      setStatus("idle");
     }
   }
+
 
   return (
     <DialogContent>
