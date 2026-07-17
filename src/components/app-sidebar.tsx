@@ -18,6 +18,7 @@ const studentNav = [
   { title: "Courses", url: "/courses", icon: BookOpen },
   { title: "Lectures", url: "/lectures", icon: Video },
   { title: "AI Mock Tests", url: "/mock-tests", icon: Brain },
+  { title: "Doubt Solver", url: "/doubts", icon: MessageCircleQuestion },
   { title: "Analysis", url: "/analysis", icon: LineChart },
   { title: "Study Plan", url: "/study-plan", icon: Sparkles },
   { title: "Mentorship", url: "/mentorship", icon: MessageSquareHeart },
