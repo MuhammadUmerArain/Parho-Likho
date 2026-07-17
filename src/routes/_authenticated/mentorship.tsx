@@ -382,6 +382,8 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
 
   const startLongPress = (id: string, disabled: boolean) => {
     if (disabled) return;
+    // Close any currently-open popup so only one exists at a time.
+    setPickerFor((prev) => (prev && prev !== id ? null : prev));
     longPressFiredRef.current = false;
     setPressedId(id);
     longPressTimerRef.current = window.setTimeout(() => {
