@@ -118,19 +118,17 @@ Rules:
     // Chunk large requests to avoid output-token truncation.
     const CHUNK = 10;
     let questions: Question[] = [];
-    let produced = 0;
     let failures = 0;
-    while (produced < data.count && failures < 2) {
-      const remaining = data.count - produced;
+    while (questions.length < data.count && failures < 3) {
+      const remaining = data.count - questions.length;
       const n = Math.min(CHUNK, remaining);
-      const batch = await generateBatch(n, produced);
+      const batch = await generateBatch(n, questions.length);
       if (!batch.length) {
         failures += 1;
         continue;
       }
-      questions = questions.concat(batch);
-      produced = questions.length;
-      if (batch.length < n) break;
+      failures = 0;
+      questions = questions.concat(batch).slice(0, data.count);
     }
 
 
