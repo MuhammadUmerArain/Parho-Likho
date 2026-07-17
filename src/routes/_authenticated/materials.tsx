@@ -147,9 +147,26 @@ function MaterialsPage() {
       </Card>
 
       {isLoading ? (
-        <p className="text-sm text-muted-foreground">Loading…</p>
+        <div className="grid gap-3 md:grid-cols-2">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Card key={i}>
+              <CardContent className="p-4 flex gap-3">
+                <Skeleton className="size-10 rounded-md shrink-0" />
+                <div className="flex-1 min-w-0 space-y-2">
+                  <Skeleton className="h-4 w-3/4" />
+                  <div className="flex gap-1.5">
+                    <Skeleton className="h-5 w-16 rounded-full" />
+                    <Skeleton className="h-5 w-14 rounded-full" />
+                  </div>
+                  <Skeleton className="h-3 w-full" />
+                  <Skeleton className="h-8 w-28 rounded-md" />
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
       ) : !filtered.length ? (
-        <Card className="p-10 text-center">
+        <Card className="p-10 text-center animate-fade-in">
           <FileText className="mx-auto size-8 text-muted-foreground" />
           <p className="mt-3 text-sm text-muted-foreground">
             {hasFilters ? "No materials match your filters." : "No materials yet. Be the first to upload!"}
@@ -158,7 +175,7 @@ function MaterialsPage() {
       ) : (
         <div className="grid gap-3 md:grid-cols-2">
           {filtered.map((m) => (
-            <Card key={m.id}>
+            <Card key={m.id} className="animate-fade-in transition duration-200 hover:-translate-y-0.5 hover:shadow-elegant">
               <CardContent className="p-4 flex gap-3">
                 <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
                   <FileText className="size-5" />
@@ -189,6 +206,7 @@ function MaterialsPage() {
           ))}
         </div>
       )}
+
     </div>
   );
 }
