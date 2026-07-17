@@ -288,8 +288,36 @@ function UploadDialog({ userId, onDone }: { userId: string | undefined; onDone: 
           <Input id="m-file" ref={fileRef} type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,image/*" required />
         </div>
         <DialogFooter>
-          <Button type="submit" disabled={busy}>{busy ? "Uploading…" : "Upload"}</Button>
+          <Button type="submit" disabled={busy}>
+            {status === "uploading" ? "Uploading…" : status === "verifying" ? "Verifying content…" : "Upload"}
+          </Button>
         </DialogFooter>
+      </form>
+    </DialogContent>
+  );
+}
+
+function VerificationBadge({ status, note }: { status?: string | null; note?: string | null }) {
+  if (!status || status === "unverified") return null;
+  if (status === "verifying") {
+    return <Badge variant="outline" className="gap-1"><Loader2 className="size-3 animate-spin" /> Checking</Badge>;
+  }
+  if (status === "verified") {
+    return (
+      <Badge variant="outline" className="gap-1 border-emerald-500/40 text-emerald-600 dark:text-emerald-400" title={note ?? undefined}>
+        <ShieldCheck className="size-3" /> Verified
+      </Badge>
+    );
+  }
+  if (status === "mismatch") {
+    return (
+      <Badge variant="outline" className="gap-1 border-amber-500/40 text-amber-600 dark:text-amber-400" title={note ?? undefined}>
+        <ShieldAlert className="size-3" /> May not match
+      </Badge>
+    );
+  }
+  return null;
+}
       </form>
     </DialogContent>
   );
