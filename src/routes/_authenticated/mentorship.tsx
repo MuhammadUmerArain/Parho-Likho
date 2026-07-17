@@ -661,7 +661,23 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
           <div ref={bottomRef} />
         </div>
       </ScrollArea>
-      <div className="border-t p-3 flex gap-2">
+      <div className="border-t p-3 flex gap-2 items-center">
+        <input
+          ref={fileInputRef}
+          type="file"
+          className="hidden"
+          accept="image/*,application/pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.zip"
+          onChange={handleFilePick}
+        />
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => fileInputRef.current?.click()}
+          disabled={uploading}
+          aria-label="Attach file"
+        >
+          {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Paperclip className="h-4 w-4" />}
+        </Button>
         <Input
           placeholder="Type a message…"
           value={input}
