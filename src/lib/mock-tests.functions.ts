@@ -56,11 +56,12 @@ export const generateMockTest = createServerFn({ method: "POST" })
     const gateway = createLovableAiGatewayProvider(key);
     const model = gateway("google/gemini-2.5-flash");
 
-    const prompt = `You are an expert setter for competitive exams${
-      data.exam ? ` (target exam: ${data.exam})` : ""
-    }. Generate ${data.count} multiple-choice questions on the subject "${data.subject}"${
-      data.topic ? ` focused on the topic "${data.topic}"` : ""
-    } at ${data.difficulty} difficulty.
+    const buildPrompt = (n: number, startIndex: number) =>
+      `You are an expert setter for competitive exams${
+        data.exam ? ` (target exam: ${data.exam})` : ""
+      }. Generate ${n} multiple-choice questions on the subject "${data.subject}"${
+        data.topic ? ` focused on the topic "${data.topic}"` : ""
+      } at ${data.difficulty} difficulty. These are questions ${startIndex + 1} through ${startIndex + n} of a ${data.count}-question test — make them distinct from typical earlier questions and cover varied subtopics.
 
 Return ONLY valid JSON in this exact shape (no markdown, no commentary):
 {
@@ -79,19 +80,38 @@ Rules:
 - correct_index is 0-based index into options.
 - Keep questions concise and unambiguous.`;
 
-    let questions: Question[] = [];
-    try {
-      const { text } = await generateText({ model, prompt });
-      const parsed = safeParseJson(text) as { questions?: Question[] } | null;
-      if (parsed?.questions?.length) questions = parsed.questions;
-    } catch (error) {
-      if (NoObjectGeneratedError.isInstance(error)) {
-        const parsed = safeParseJson(error.text ?? "") as { questions?: Question[] } | null;
-        if (parsed?.questions?.length) questions = parsed.questions;
-      } else {
+    async function generateBatch(n: number, startIndex: number): Promise<Question[]> {
+      try {
+        const { text } = await generateText({
+          model,
+          prompt: buildPrompt(n, startIndex),
+          providerOptions: { lovable: { max_tokens: 8192 } },
+        });
+        const parsed = safeParseJson(text) as { questions?: Question[] } | null;
+        return parsed?.questions ?? [];
+      } catch (error) {
+        if (NoObjectGeneratedError.isInstance(error)) {
+          const parsed = safeParseJson(error.text ?? "") as { questions?: Question[] } | null;
+          return parsed?.questions ?? [];
+        }
         throw error;
       }
     }
+
+    // Chunk large requests to avoid output-token truncation.
+    const CHUNK = 20;
+    let questions: Question[] = [];
+    let produced = 0;
+    while (produced < data.count) {
+      const remaining = data.count - produced;
+      const n = Math.min(CHUNK, remaining);
+      const batch = await generateBatch(n, produced);
+      if (!batch.length) break;
+      questions = questions.concat(batch);
+      produced = questions.length;
+      if (batch.length < n) break; // model refused/truncated; stop early with what we have
+    }
+
 
     questions = questions
       .filter(
