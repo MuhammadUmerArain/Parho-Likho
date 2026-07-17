@@ -97,7 +97,7 @@ type LectureRow = {
   is_live: boolean;
   meeting_url: string | null;
   recording_url: string | null;
-  profiles: { full_name: string | null } | null;
+  teacher_name: string | null;
 };
 
 function LectureList({ items, mode, empty }: { items: LectureRow[]; mode: "upcoming" | "recorded"; empty: string }) {
