@@ -368,6 +368,13 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
   const longPressFiredRef = useRef(false);
   const [pressedId, setPressedId] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (!pickerFor) return;
+    const close = () => setPickerFor(null);
+    document.addEventListener("pointerdown", close);
+    return () => document.removeEventListener("pointerdown", close);
+  }, [pickerFor]);
+
   const clearLongPress = () => {
     if (longPressTimerRef.current !== null) {
       window.clearTimeout(longPressTimerRef.current);
