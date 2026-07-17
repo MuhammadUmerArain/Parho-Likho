@@ -1,6 +1,220 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ComingSoon } from "@/components/coming-soon";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { toast } from "sonner";
+import { Video, Plus, Trash2, Pencil } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useCurrentUser } from "@/hooks/use-auth";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { SUBJECTS } from "@/lib/constants";
+
 export const Route = createFileRoute("/_authenticated/teach/lectures")({
   head: () => ({ meta: [{ title: "My Lectures — Parho Likho" }] }),
-  component: () => <ComingSoon title="My Lectures" body="Schedule live sessions or upload recordings." />,
+  component: TeachLecturesPage,
 });
+
+type Lecture = {
+  id: string;
+  title: string;
+  description: string | null;
+  subject: string | null;
+  scheduled_at: string | null;
+  is_live: boolean;
+  meeting_url: string | null;
+  recording_url: string | null;
+};
+
+function TeachLecturesPage() {
+  const { data: user } = useCurrentUser();
+  const qc = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState<Lecture | null>(null);
+
+  const { data: lectures, isLoading } = useQuery({
+    queryKey: ["teach-lectures", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("lectures")
+        .select("*")
+        .eq("teacher_id", user!.id)
+        .order("scheduled_at", { ascending: false, nullsFirst: false });
+      if (error) throw error;
+      return data as Lecture[];
+    },
+  });
+
+  const del = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("lectures").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => { toast.success("Deleted"); qc.invalidateQueries({ queryKey: ["teach-lectures"] }); },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  function openNew() { setEditing(null); setOpen(true); }
+  function openEdit(l: Lecture) { setEditing(l); setOpen(true); }
+
+  return (
+    <div className="mx-auto max-w-5xl space-y-6">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h1 className="font-display text-2xl font-semibold">My Lectures</h1>
+          <p className="text-sm text-muted-foreground">Schedule live sessions and share recordings with students.</p>
+        </div>
+        <Button onClick={openNew}><Plus className="size-4" /> New lecture</Button>
+      </div>
+
+      {isLoading ? (
+        <p className="text-sm text-muted-foreground">Loading…</p>
+      ) : !lectures?.length ? (
+        <Card className="p-10 text-center">
+          <Video className="mx-auto size-8 text-muted-foreground" />
+          <p className="mt-3 text-sm text-muted-foreground">No lectures yet. Create your first one.</p>
+        </Card>
+      ) : (
+        <div className="grid gap-3 md:grid-cols-2">
+          {lectures.map((l) => {
+            const scheduled = l.scheduled_at ? new Date(l.scheduled_at) : null;
+            return (
+              <Card key={l.id}>
+                <CardContent className="p-4 space-y-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="font-medium truncate">{l.title}</div>
+                    {l.is_live && <Badge className="bg-red-500 hover:bg-red-500 text-white">Live</Badge>}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {l.subject && <Badge variant="outline">{l.subject}</Badge>}
+                    {scheduled && <Badge variant="secondary">{scheduled.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}</Badge>}
+                    {l.recording_url && <Badge variant="outline">Recording</Badge>}
+                  </div>
+                  {l.description && <p className="text-xs text-muted-foreground line-clamp-2">{l.description}</p>}
+                  <div className="flex items-center gap-2 pt-1">
+                    <Button size="sm" variant="outline" onClick={() => openEdit(l)}><Pencil className="size-3.5" /> Edit</Button>
+                    <Button size="sm" variant="ghost" onClick={() => del.mutate(l.id)}><Trash2 className="size-3.5" /></Button>
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger asChild><span className="hidden" /></DialogTrigger>
+        <LectureForm
+          key={editing?.id ?? "new"}
+          initial={editing}
+          userId={user?.id}
+          onDone={() => { setOpen(false); qc.invalidateQueries({ queryKey: ["teach-lectures"] }); }}
+        />
+      </Dialog>
+    </div>
+  );
+}
+
+function toLocalInput(iso: string | null): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+function LectureForm({ initial, userId, onDone }: { initial: Lecture | null; userId: string | undefined; onDone: () => void }) {
+  const [title, setTitle] = useState(initial?.title ?? "");
+  const [description, setDescription] = useState(initial?.description ?? "");
+  const [subject, setSubject] = useState(initial?.subject ?? "");
+  const [scheduled, setScheduled] = useState(toLocalInput(initial?.scheduled_at ?? null));
+  const [meetingUrl, setMeetingUrl] = useState(initial?.meeting_url ?? "");
+  const [recordingUrl, setRecordingUrl] = useState(initial?.recording_url ?? "");
+  const [isLive, setIsLive] = useState(initial?.is_live ?? false);
+  const [busy, setBusy] = useState(false);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!userId) return;
+    if (!title.trim()) return toast.error("Title is required");
+    setBusy(true);
+    try {
+      const payload = {
+        teacher_id: userId,
+        title: title.trim(),
+        description: description.trim() || null,
+        subject: subject || null,
+        scheduled_at: scheduled ? new Date(scheduled).toISOString() : null,
+        meeting_url: meetingUrl.trim() || null,
+        recording_url: recordingUrl.trim() || null,
+        is_live: isLive,
+      };
+      const q = initial
+        ? supabase.from("lectures").update(payload).eq("id", initial.id)
+        : supabase.from("lectures").insert(payload);
+      const { error } = await q;
+      if (error) throw error;
+      toast.success(initial ? "Updated" : "Created");
+      onDone();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Save failed");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <DialogContent>
+      <DialogHeader><DialogTitle>{initial ? "Edit lecture" : "New lecture"}</DialogTitle></DialogHeader>
+      <form onSubmit={submit} className="space-y-3">
+        <div className="space-y-1.5">
+          <Label htmlFor="l-title">Title</Label>
+          <Input id="l-title" value={title} onChange={(e) => setTitle(e.target.value)} required />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="l-desc">Description</Label>
+          <Textarea id="l-desc" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} />
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <Label>Subject</Label>
+            <Select value={subject} onValueChange={setSubject}>
+              <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
+              <SelectContent>
+                {SUBJECTS.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="l-time">Scheduled at</Label>
+            <Input id="l-time" type="datetime-local" value={scheduled} onChange={(e) => setScheduled(e.target.value)} />
+          </div>
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="l-meet">Meeting URL (Zoom / Meet / etc.)</Label>
+          <Input id="l-meet" type="url" placeholder="https://…" value={meetingUrl} onChange={(e) => setMeetingUrl(e.target.value)} />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="l-rec">Recording URL</Label>
+          <Input id="l-rec" type="url" placeholder="https://… (YouTube, Drive, etc.)" value={recordingUrl} onChange={(e) => setRecordingUrl(e.target.value)} />
+        </div>
+        <div className="flex items-center justify-between rounded-md border p-3">
+          <div>
+            <div className="text-sm font-medium">Mark as live now</div>
+            <div className="text-xs text-muted-foreground">Highlights this lecture as currently streaming.</div>
+          </div>
+          <Switch checked={isLive} onCheckedChange={setIsLive} />
+        </div>
+        <DialogFooter>
+          <Button type="submit" disabled={busy}>{busy ? "Saving…" : initial ? "Save changes" : "Create lecture"}</Button>
+        </DialogFooter>
+      </form>
+    </DialogContent>
+  );
+}
