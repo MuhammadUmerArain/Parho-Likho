@@ -215,9 +215,9 @@ function MockTestsPage() {
               <Input
                 type="number"
                 min={3}
-                max={20}
+                max={100}
                 value={count}
-                onChange={(e) => setCount(Math.max(3, Math.min(20, Number(e.target.value) || 8)))}
+                onChange={(e) => setCount(Math.max(3, Math.min(100, Number(e.target.value) || 10)))}
               />
             </div>
             <div className="space-y-2 md:col-span-2">
