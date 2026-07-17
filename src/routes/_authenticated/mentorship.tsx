@@ -678,8 +678,10 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
                     </div>
                   )}
                 </div>
-
+              );
+            })
           )}
+
           <div ref={bottomRef} />
         </div>
       </ScrollArea>
