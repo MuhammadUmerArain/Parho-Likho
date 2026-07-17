@@ -495,6 +495,10 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
   const send = async () => {
     const body = input.trim();
     if (!body || sending) return;
+    if (containsProfanity(body)) {
+      toast.error("Message blocked", { description: "Please avoid inappropriate or offensive language." });
+      return;
+    }
     setSending(true);
     const { error } = await supabase.from("mentorship_messages").insert({ mentorship_id: mentorshipId, sender_id: userId, body });
     setSending(false);
