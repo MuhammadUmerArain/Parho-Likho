@@ -683,7 +683,44 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
                         side="top"
                         sideOffset={10}
                       >
-                        <div className="flex items-center gap-0.5 px-1.5 py-1 rounded-full bg-popover border border-border/60 shadow-lg backdrop-blur">
+                        <div
+                          className="flex items-center gap-0.5 px-1.5 py-1 rounded-full bg-popover border border-border/60 shadow-lg backdrop-blur touch-none will-change-transform transition-transform duration-200 ease-out"
+                          onPointerDown={(e) => {
+                            const el = e.currentTarget;
+                            el.dataset.startY = String(e.clientY);
+                            el.dataset.dragging = "1";
+                            el.style.transition = "none";
+                            el.setPointerCapture?.(e.pointerId);
+                          }}
+                          onPointerMove={(e) => {
+                            const el = e.currentTarget;
+                            if (el.dataset.dragging !== "1") return;
+                            const dy = e.clientY - Number(el.dataset.startY || 0);
+                            if (dy > 0) {
+                              el.style.transform = `translateY(${dy}px)`;
+                              el.style.opacity = String(Math.max(0.2, 1 - dy / 160));
+                            }
+                          }}
+                          onPointerUp={(e) => {
+                            const el = e.currentTarget;
+                            const dy = e.clientY - Number(el.dataset.startY || 0);
+                            el.dataset.dragging = "0";
+                            el.style.transition = "";
+                            if (dy > 48) {
+                              setPickerFor(null);
+                            } else {
+                              el.style.transform = "";
+                              el.style.opacity = "";
+                            }
+                          }}
+                          onPointerCancel={(e) => {
+                            const el = e.currentTarget;
+                            el.dataset.dragging = "0";
+                            el.style.transition = "";
+                            el.style.transform = "";
+                            el.style.opacity = "";
+                          }}
+                        >
                           {REACTION_EMOJIS.map((e) => (
                             <button
                               key={e}
