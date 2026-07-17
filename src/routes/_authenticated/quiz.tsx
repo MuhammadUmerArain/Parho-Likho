@@ -184,6 +184,9 @@ function QuizGame() {
           </div>
           <h1 className="font-display text-3xl font-bold tracking-tight">Quiz Rush</h1>
           <p className="text-muted-foreground">10 rapid-fire questions · 15s each · streak bonuses</p>
+          <Badge variant={limitReached ? "destructive" : "outline"} className="mt-1">
+            {remaining} / {DAILY_LIMIT} quizzes left today
+          </Badge>
         </div>
 
         <Card className="shadow-elegant">
