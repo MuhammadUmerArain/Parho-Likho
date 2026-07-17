@@ -3,6 +3,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
 import { Separator } from "@/components/ui/separator";
+import { RouteProgress } from "@/components/route-progress";
+
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -17,8 +19,10 @@ export const Route = createFileRoute("/_authenticated")({
 function AuthedLayout() {
   return (
     <SidebarProvider>
+      <RouteProgress />
       <AppSidebar />
       <SidebarInset className="bg-[radial-gradient(ellipse_at_top_left,_oklch(0.42_0.11_165_/_0.06),transparent_55%)]">
+
         <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-border/60 bg-background/70 px-4 backdrop-blur-xl">
           <SidebarTrigger />
           <Separator orientation="vertical" className="h-5" />
