@@ -19,7 +19,7 @@ function Dashboard() {
   const { data: profile } = useProfile();
   const { data: user } = useCurrentUser();
 
-  const { data: stats } = useQuery({
+  const { data: stats, isLoading: statsLoading } = useQuery({
     queryKey: ["dashboard-stats", user?.id, isTeacher],
     enabled: !!user,
     queryFn: async () => {
