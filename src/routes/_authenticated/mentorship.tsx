@@ -437,13 +437,6 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
         setMessages(list);
         setLoaded(true);
       }
-      if (list.length > 0) {
-        const { data: rx } = await supabase
-          .from("mentorship_message_reactions")
-          .select("id, message_id, user_id, emoji")
-          .in("message_id", list.map((m) => m.id));
-        if (mounted) setReactions((rx ?? []) as Reaction[]);
-      }
       markMentorshipRead(mentorshipId);
       markRead(list);
     })();
