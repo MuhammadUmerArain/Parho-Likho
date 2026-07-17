@@ -28,7 +28,7 @@ function AuthedLayout() {
           <Separator orientation="vertical" className="h-5" />
           <span className="font-display text-sm font-semibold tracking-tight">Parho Likho</span>
         </header>
-        <div className="p-4 sm:p-6 lg:p-8"><Outlet /></div>
+        <div key={typeof window !== "undefined" ? window.location.pathname : ""} className="p-4 sm:p-6 lg:p-8 animate-fade-in"><Outlet /></div>
 
       </SidebarInset>
     </SidebarProvider>
