@@ -352,7 +352,7 @@ function FindTeachers({ studentId }: { studentId: string }) {
 
 function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; userId: string; onBack: () => void }) {
   const [messages, setMessages] = useState<Msg[]>([]);
-  const [reactions, setReactions] = useState<Reaction[]>([]);
+  
   const [other, setOther] = useState<Profile | null>(null);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
