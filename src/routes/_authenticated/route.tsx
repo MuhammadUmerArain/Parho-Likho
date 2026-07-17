@@ -6,6 +6,7 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { Separator } from "@/components/ui/separator";
 import { RouteProgress } from "@/components/route-progress";
 import { ThemeSwitcher } from "@/components/theme-switcher";
+import { ScreenGuard } from "@/components/screen-guard";
 import { useProfile, useIsTeacher } from "@/hooks/use-auth";
 
 
