@@ -1,0 +1,2 @@
+ALTER TABLE public.tasks ADD COLUMN IF NOT EXISTS source text NOT NULL DEFAULT 'manual', ADD COLUMN IF NOT EXISTS plan_generated_at timestamptz, ADD COLUMN IF NOT EXISTS plan_day_index integer;
+CREATE INDEX IF NOT EXISTS tasks_user_source_plan_idx ON public.tasks(user_id, source, plan_generated_at);

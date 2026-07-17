@@ -412,6 +412,9 @@ export type Database = {
           done: boolean
           due_at: string | null
           id: string
+          plan_day_index: number | null
+          plan_generated_at: string | null
+          source: string
           title: string
           user_id: string
         }
@@ -420,6 +423,9 @@ export type Database = {
           done?: boolean
           due_at?: string | null
           id?: string
+          plan_day_index?: number | null
+          plan_generated_at?: string | null
+          source?: string
           title: string
           user_id: string
         }
@@ -428,6 +434,9 @@ export type Database = {
           done?: boolean
           due_at?: string | null
           id?: string
+          plan_day_index?: number | null
+          plan_generated_at?: string | null
+          source?: string
           title?: string
           user_id?: string
         }
