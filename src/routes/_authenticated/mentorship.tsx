@@ -683,41 +683,42 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
                         side="top"
                         sideOffset={10}
                       >
-                        <div className="flex flex-col gap-1.5 items-stretch">
-                          <div className="flex items-center gap-0.5 px-1.5 py-1 rounded-full bg-popover border border-border/60 shadow-lg backdrop-blur">
-                            {REACTION_EMOJIS.map((e) => (
-                              <button
-                                key={e}
-                                type="button"
-                                className="text-[20px] leading-none h-9 w-9 flex items-center justify-center rounded-full hover:bg-muted active:scale-90 transition-all duration-150"
-                                onClick={() => { toggleReaction(m.id, e); setPickerFor(null); }}
-                              >
-                                {e}
-                              </button>
-                            ))}
-                          </div>
-                          {mine && !deleted && !editing && (
-                            <div className={`flex flex-col p-1 min-w-[180px] rounded-2xl bg-popover border border-border/60 shadow-lg overflow-hidden ${mine ? "self-end" : "self-start"}`}>
-                              <button
-                                type="button"
-                                className="flex items-center gap-2.5 px-3 py-2 text-sm rounded-xl hover:bg-muted transition-colors text-left"
-                                onClick={() => { beginEdit(m); setPickerFor(null); }}
-                              >
-                                <Pencil className="h-4 w-4" /> Edit
-                              </button>
-                              <button
-                                type="button"
-                                className="flex items-center gap-2.5 px-3 py-2 text-sm rounded-xl hover:bg-destructive/10 text-destructive transition-colors text-left"
-                                onClick={() => { setConfirmDeleteId(m.id); setPickerFor(null); }}
-                              >
-                                <Trash2 className="h-4 w-4" /> Delete
-                              </button>
-                            </div>
-                          )}
+                        <div className="flex items-center gap-0.5 px-1.5 py-1 rounded-full bg-popover border border-border/60 shadow-lg backdrop-blur">
+                          {REACTION_EMOJIS.map((e) => (
+                            <button
+                              key={e}
+                              type="button"
+                              className="text-[20px] leading-none h-9 w-9 flex items-center justify-center rounded-full hover:bg-muted active:scale-90 transition-all duration-150"
+                              onClick={() => { toggleReaction(m.id, e); setPickerFor(null); }}
+                            >
+                              {e}
+                            </button>
+                          ))}
                         </div>
                       </PopoverContent>
                     </Popover>
                   </div>
+                  {pickerFor === m.id && mine && !deleted && !editing && (
+                    <div
+                      className={`mt-1.5 flex flex-col p-1 min-w-[180px] rounded-2xl bg-popover border border-border/60 shadow-lg overflow-hidden animate-in fade-in-0 zoom-in-95 slide-in-from-top-2 duration-200 ${mine ? "self-end" : "self-start"}`}
+                      onPointerDown={(e) => e.stopPropagation()}
+                    >
+                      <button
+                        type="button"
+                        className="flex items-center gap-2.5 px-3 py-2 text-sm rounded-xl hover:bg-muted transition-colors text-left"
+                        onClick={() => { beginEdit(m); setPickerFor(null); }}
+                      >
+                        <Pencil className="h-4 w-4" /> Edit
+                      </button>
+                      <button
+                        type="button"
+                        className="flex items-center gap-2.5 px-3 py-2 text-sm rounded-xl hover:bg-destructive/10 text-destructive transition-colors text-left"
+                        onClick={() => { setConfirmDeleteId(m.id); setPickerFor(null); }}
+                      >
+                        <Trash2 className="h-4 w-4" /> Delete
+                      </button>
+                    </div>
+                  )}
 
                   {grouped.size > 0 && !deleted && (
                     <div className={`flex flex-wrap gap-1 mt-1 ${mine ? "justify-end" : "justify-start"} max-w-[75%]`}>
