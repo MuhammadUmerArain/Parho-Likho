@@ -333,6 +333,7 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
         .eq("mentorship_id", mentorshipId)
         .order("created_at", { ascending: true });
       if (mounted) setMessages((msgs ?? []) as Msg[]);
+      markMentorshipRead(mentorshipId);
     })();
 
     const channel = supabase
