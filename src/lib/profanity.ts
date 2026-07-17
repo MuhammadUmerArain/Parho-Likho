@@ -32,28 +32,45 @@ const ROOTS = [
 // Short/ambiguous tokens — only match as standalone whole words (not substrings).
 // Prevents "class" -> "ass", "assessment" -> "ass", "scunthorpe" issues, etc.
 const WHOLE_WORDS = [
-  "fk","fuk","wtf","stfu","mf","bc","mc","bkl","mkc","mkb","tmkc","tbc","tmc",
-  "ass","asses","dick","dik","cock","kock","pussy","pusy","hoe","fag",
-  "chut","chood","chod","gand","lund","lodu","loda","lodi",
-  "randi","harami","kutta","kutti","saala","saale","sala","sali","saali",
-  "bhen","behen","behn","paki","pakii","suar","suwar","najayaz",
-  "ma","maa","teri","meri","terima","terimaa","meriman","merimaa",
+  // English abbreviations / initialisms
+  "fk","fuk","fu","f","wtf","stfu","gtfo","lmfao","af","asf","ffs",
+  "mf","mfer","mfs","pos","sob","fml","kys","kms","std",
+  // Roman Urdu / Hindi abbreviations
+  "bc","mc","bkl","mkl","mkc","mkb","tmkc","tbc","tmc","bsdk","bsdike","bhosdk",
+  "gm","gmb","cd","cdi","rn","rndi","lnd","lndi","lnde","chtia","chtiya","chut1ya",
+  // English slurs
+  "ass","asses","arse","dick","dik","cock","kock","pussy","pusy","hoe","fag","faggot",
+  // Roman Urdu whole words
+  "chut","chood","chod","chodo","chode","gand","gaand","lund","lundo","lodu","loda","lodi","lode",
+  "randi","raand","harami","kutta","kutti","kutte","saala","saale","sala","sali","saali",
+  "bhen","behen","behn","bhenji","paki","pakii","suar","suwar","najayaz",
 ];
 
 // Multi-word phrases (matched against normalized text with single spaces).
 const PHRASES = [
-  "teri maa","teri ma","teri behen","teri bhen","teri behn",
-  "meri maa","meri ma",
-  "maa ki","ma ki","behen ki","bhen ki","behn ki",
+  // Roman Urdu / Hindi possessive slurs
+  "teri maa","teri ma","teri ammi","teri behen","teri bhen","teri behn","teri bahen",
+  "teri gand","teri gaand","teri phupo","teri khala","teri chachi","teri beti",
+  "meri maa ki","meri ma ki","meri behen ki",
+  "maa ki","ma ki","ammi ki","behen ki","bhen ki","behn ki","bahen ki","beti ki",
   "maa ka","ma ka","behen ka","bhen ka",
-  "teri maa ki","teri ma ki","teri behen ki","teri bhen ki",
-  "maa ki chut","ma ki chut","behen ki chut","bhen ki chut",
-  "maa ka lauda","ma ka lauda","behen ka lauda","bhen ka lauda",
-  "suar ki","suwar ki","suar ka","suwar ka",
-  "kutte ki","kutte ka","kutti ki","kutta sala",
-  "bhosdi ke","bhosdi ki","bhosdi ka","bhosdi wale",
-  "your mom","your mother","ur mom","ur mother","fuck you","fuck u","f u",
-  "go die","kill yourself","kys",
+  "maa ki chut","ma ki chut","behen ki chut","bhen ki chut","behen ka lund",
+  "maa ka lauda","ma ka lauda","behen ka lauda","bhen ka lauda","maa ka bhosda",
+  "suar ki","suwar ki","suar ka","suwar ka","suar ki aulad","kutte ki aulad",
+  "kutte ki","kutte ka","kutti ki","kutta sala","kamine ki","kaminey ki",
+  "bhosdi ke","bhosdi ki","bhosdi ka","bhosdi wale","bhosdike sale",
+  "chutiye ki","chutiye ka","chutiya sala","chutiya hai","chutiya mat",
+  "harami ka","harami ki","harami sala","haram zada","haram zadi",
+  // English abusive sentences
+  "your mom","your mother","ur mom","ur mother","yo momma","yo mama",
+  "fuck you","fuck u","fuck off","fuck yourself","fuck this","fuck that",
+  "screw you","piece of shit","son of a bitch","son of bitch","suck my",
+  "eat shit","eat a dick","go to hell","burn in hell",
+  // Self-harm / harassment
+  "go die","kill yourself","kill your self","end yourself","end your life",
+  "hang yourself","neck yourself","shoot yourself",
+  "i hate you","hate you so much","nobody loves you","no one loves you",
+  "shut the fuck up","shut up bitch","stupid bitch","dumb bitch",
 ];
 
 function normalize(input: string): string {
