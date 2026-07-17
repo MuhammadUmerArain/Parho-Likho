@@ -12,7 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "sonner";
 import { Send, UserPlus, Check, X, MessageSquare, Search, ArrowLeft } from "lucide-react";
-import { markMentorshipRead } from "@/hooks/use-unread-mentorships";
+import { markMentorshipRead, useUnreadPerMentorship } from "@/hooks/use-unread-mentorships";
 
 export const Route = createFileRoute("/_authenticated/mentorship")({
   head: () => ({ meta: [{ title: "Mentorship — Parho Likho" }] }),
