@@ -524,37 +524,6 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
     if (error) toast.error(error.message);
   };
 
-  const toggleReaction = async (messageId: string, emoji: string) => {
-    const existing = reactions.find(
-      (r) => r.message_id === messageId && r.user_id === userId && r.emoji === emoji,
-    );
-    if (existing) {
-      setReactions((prev) => prev.filter((r) => r.id !== existing.id));
-      const { error } = await supabase
-        .from("mentorship_message_reactions")
-        .delete()
-        .eq("id", existing.id);
-      if (error) toast.error(error.message);
-    } else {
-      const { data, error } = await supabase
-        .from("mentorship_message_reactions")
-        .insert({ message_id: messageId, user_id: userId, emoji })
-        .select("id, message_id, user_id, emoji")
-        .maybeSingle();
-      if (error) return toast.error(error.message);
-      if (data) setReactions((prev) => (prev.some((r) => r.id === data.id) ? prev : [...prev, data as Reaction]));
-    }
-  };
-
-  const reactionsByMessage = useMemo(() => {
-    const map = new Map<string, Reaction[]>();
-    for (const r of reactions) {
-      const arr = map.get(r.message_id) ?? [];
-      arr.push(r);
-      map.set(r.message_id, arr);
-    }
-    return map;
-  }, [reactions]);
 
   return (
     <Card className="flex flex-col h-[calc(100vh-12rem)]">
