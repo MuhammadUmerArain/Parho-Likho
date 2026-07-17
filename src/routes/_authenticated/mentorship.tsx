@@ -347,6 +347,7 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
             if (prev.some((x) => x.id === m.id)) return prev;
             return [...prev, m];
           });
+          markMentorshipRead(mentorshipId);
         },
       )
       .subscribe();
