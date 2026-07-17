@@ -13,6 +13,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "sonner";
 import { Send, UserPlus, Check, CheckCheck, X, MessageSquare, Search, ArrowLeft, Pencil, Trash2 } from "lucide-react";
 import { markMentorshipRead, useUnreadPerMentorship } from "@/hooks/use-unread-mentorships";
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from "@/components/ui/context-menu";
 
 import {
   AlertDialog,
@@ -360,20 +361,12 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editValue, setEditValue] = useState("");
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
-  const [pickerFor, setPickerFor] = useState<string | null>(null);
+  const [pressedId, setPressedId] = useState<string | null>(null);
   const scrollRootRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const didInitialScrollRef = useRef(false);
   const longPressTimerRef = useRef<number | null>(null);
   const longPressFiredRef = useRef(false);
-  const [pressedId, setPressedId] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!pickerFor) return;
-    const close = () => setPickerFor(null);
-    document.addEventListener("pointerdown", close);
-    return () => document.removeEventListener("pointerdown", close);
-  }, [pickerFor]);
 
   const clearLongPress = () => {
     if (longPressTimerRef.current !== null) {
@@ -383,17 +376,21 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
     setPressedId(null);
   };
 
-  const startLongPress = (id: string, disabled: boolean) => {
+  const startLongPress = (id: string, disabled: boolean, target: HTMLElement) => {
     if (disabled) return;
-    // Close any currently-open popup so only one exists at a time.
-    setPickerFor((prev) => (prev && prev !== id ? null : prev));
     longPressFiredRef.current = false;
     setPressedId(id);
     longPressTimerRef.current = window.setTimeout(() => {
       longPressFiredRef.current = true;
-      setPickerFor(id);
       setPressedId(null);
       if (navigator.vibrate) navigator.vibrate(15);
+      const rect = target.getBoundingClientRect();
+      target.dispatchEvent(new MouseEvent("contextmenu", {
+        bubbles: true,
+        cancelable: true,
+        clientX: rect.left + rect.width / 2,
+        clientY: rect.top + rect.height / 2,
+      }));
     }, 450);
   };
 
@@ -556,83 +553,66 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
               return (
                 <div key={m.id} className={`group flex flex-col ${mine ? "items-end" : "items-start"}`}>
                   <div className={`flex ${mine ? "justify-end" : "justify-start"} w-full`}>
-                    <div
-                      onPointerDown={(e) => {
-                        if (e.pointerType === "mouse" && e.button !== 0) return;
-                        startLongPress(m.id, deleted || editing);
-                      }}
-                      onPointerUp={clearLongPress}
-                      onPointerLeave={clearLongPress}
-                      onPointerCancel={clearLongPress}
-                      onContextMenu={(e) => {
-                        if (deleted || editing) return;
-                        e.preventDefault();
-                        clearLongPress();
-                        setPickerFor(m.id);
-                      }}
-                      onClick={(e) => {
-                        if (longPressFiredRef.current) {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          longPressFiredRef.current = false;
-                        }
-                      }}
-                      className={`relative rounded-2xl px-3.5 py-2 max-w-[75%] text-sm cursor-pointer select-none transition-all duration-200 ${pressedId === m.id ? "scale-95 opacity-80" : "scale-100"} ${mine ? "bg-primary text-primary-foreground rounded-br-md" : "bg-muted rounded-bl-md"} ${deleted ? "italic opacity-70" : ""}`}
-                    >
-                      {editing ? (
-                        <div className="flex flex-col gap-2 min-w-[200px]">
-                          <Input
-                            autoFocus
-                            value={editValue}
-                            onChange={(e) => setEditValue(e.target.value)}
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); saveEdit(); }
-                              if (e.key === "Escape") { setEditingId(null); }
-                            }}
-                            className="h-8 bg-background text-foreground"
-                          />
-                          <div className="flex gap-2 justify-end">
-                            <Button size="sm" variant="ghost" onClick={() => setEditingId(null)}>Cancel</Button>
-                            <Button size="sm" onClick={saveEdit}>Save</Button>
-                          </div>
+                    <ContextMenu>
+                      <ContextMenuTrigger asChild disabled={!mine || deleted || editing}>
+                        <div
+                          onPointerDown={(e) => {
+                            if (e.pointerType === "mouse" && e.button !== 0) return;
+                            if (e.pointerType !== "touch") return;
+                            startLongPress(m.id, deleted || editing, e.currentTarget);
+                          }}
+                          onPointerUp={clearLongPress}
+                          onPointerLeave={clearLongPress}
+                          onPointerCancel={clearLongPress}
+                          onPointerMove={clearLongPress}
+                          className={`relative rounded-2xl px-3.5 py-2 max-w-[75%] text-sm select-none transition-all duration-200 ${pressedId === m.id ? "scale-95 opacity-80" : "scale-100"} ${mine ? "bg-primary text-primary-foreground rounded-br-md" : "bg-muted rounded-bl-md"} ${deleted ? "italic opacity-70" : ""}`}
+                        >
+                          {editing ? (
+                            <div className="flex flex-col gap-2 min-w-[200px]">
+                              <Input
+                                autoFocus
+                                value={editValue}
+                                onChange={(e) => setEditValue(e.target.value)}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); saveEdit(); }
+                                  if (e.key === "Escape") { setEditingId(null); }
+                                }}
+                                className="h-8 bg-background text-foreground"
+                              />
+                              <div className="flex gap-2 justify-end">
+                                <Button size="sm" variant="ghost" onClick={() => setEditingId(null)}>Cancel</Button>
+                                <Button size="sm" onClick={saveEdit}>Save</Button>
+                              </div>
+                            </div>
+                          ) : (
+                            <>
+                              <p className="whitespace-pre-wrap break-words">
+                                {deleted ? "This message was deleted" : m.body}
+                              </p>
+                              <div className={`flex items-center gap-1 mt-1 text-[10px] ${mine ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
+                                <span>{new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
+                                {m.edited_at && !deleted && <span>· edited</span>}
+                                {mine && !deleted && (
+                                  m.read_at ? <CheckCheck className="h-3 w-3 ml-0.5" /> : <Check className="h-3 w-3 ml-0.5" />
+                                )}
+                              </div>
+                            </>
+                          )}
                         </div>
-                      ) : (
-                        <>
-                          <p className="whitespace-pre-wrap break-words">
-                            {deleted ? "This message was deleted" : m.body}
-                          </p>
-                          <div className={`flex items-center gap-1 mt-1 text-[10px] ${mine ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
-                            <span>{new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
-                            {m.edited_at && !deleted && <span>· edited</span>}
-                            {mine && !deleted && (
-                              m.read_at ? <CheckCheck className="h-3 w-3 ml-0.5" /> : <Check className="h-3 w-3 ml-0.5" />
-                            )}
-                          </div>
-                        </>
-                      )}
-                    </div>
+                      </ContextMenuTrigger>
+                      <ContextMenuContent className="min-w-[160px]">
+                        <ContextMenuItem onSelect={() => beginEdit(m)}>
+                          <Pencil className="h-4 w-4 mr-2" /> Edit
+                        </ContextMenuItem>
+                        <ContextMenuItem
+                          onSelect={() => setConfirmDeleteId(m.id)}
+                          className="text-destructive focus:text-destructive"
+                        >
+                          <Trash2 className="h-4 w-4 mr-2" /> Delete
+                        </ContextMenuItem>
+                      </ContextMenuContent>
+                    </ContextMenu>
                   </div>
-                  {pickerFor === m.id && mine && !deleted && !editing && (
-                    <div
-                      className={`mt-1.5 flex flex-col p-1 min-w-[180px] rounded-2xl bg-popover border border-border/60 shadow-lg overflow-hidden animate-in fade-in-0 zoom-in-95 slide-in-from-top-2 duration-200 ${mine ? "self-end" : "self-start"}`}
-                      onPointerDown={(e) => e.stopPropagation()}
-                    >
-                      <button
-                        type="button"
-                        className="flex items-center gap-2.5 px-3 py-2 text-sm rounded-xl hover:bg-muted transition-colors text-left"
-                        onClick={() => { beginEdit(m); setPickerFor(null); }}
-                      >
-                        <Pencil className="h-4 w-4" /> Edit
-                      </button>
-                      <button
-                        type="button"
-                        className="flex items-center gap-2.5 px-3 py-2 text-sm rounded-xl hover:bg-destructive/10 text-destructive transition-colors text-left"
-                        onClick={() => { setConfirmDeleteId(m.id); setPickerFor(null); }}
-                      >
-                        <Trash2 className="h-4 w-4" /> Delete
-                      </button>
-                    </div>
-                  )}
                 </div>
               );
             })
