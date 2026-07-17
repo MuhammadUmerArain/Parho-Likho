@@ -16,6 +16,9 @@ import { markMentorshipRead, useUnreadPerMentorship } from "@/hooks/use-unread-m
 
 export const Route = createFileRoute("/_authenticated/mentorship")({
   head: () => ({ meta: [{ title: "Mentorship — Parho Likho" }] }),
+  validateSearch: (s: Record<string, unknown>) => ({
+    open: typeof s.open === "string" ? s.open : undefined,
+  }),
   component: MentorshipPage,
 });
 
