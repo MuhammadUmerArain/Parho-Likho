@@ -178,22 +178,35 @@ function TeacherRequests({ userId, onOpen }: { userId: string; onOpen: (id: stri
     <div className="space-y-3">
       {data.map((m) => (
         <Card key={m.id}>
-          <CardContent className="p-4 flex items-center gap-3 flex-wrap">
-            <Avatar>
-              <AvatarImage src={m.student?.avatar_url ?? undefined} />
-              <AvatarFallback>{initials(m.student?.full_name)}</AvatarFallback>
-            </Avatar>
-            <div className="flex-1 min-w-0">
-              <p className="font-medium">{m.student?.full_name ?? "Student"}</p>
-              <p className="text-xs text-muted-foreground">
-                {m.student?.exam_target ? `Targeting ${m.student.exam_target}` : "Requested mentorship"}
-              </p>
+          <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center gap-4">
+            <div className="flex items-center gap-3 flex-1 min-w-0">
+              <Avatar className="h-11 w-11 shrink-0">
+                <AvatarImage src={m.student?.avatar_url ?? undefined} />
+                <AvatarFallback>{initials(m.student?.full_name)}</AvatarFallback>
+              </Avatar>
+              <div className="flex-1 min-w-0">
+                <p className="font-medium truncate">{m.student?.full_name ?? "Student"}</p>
+                <p className="text-xs text-muted-foreground truncate">
+                  {m.student?.exam_target ? `Targeting ${m.student.exam_target}` : "Requested mentorship"}
+                </p>
+              </div>
             </div>
-            <div className="flex gap-2">
-              <Button size="sm" variant="outline" onClick={() => respond.mutate({ id: m.id, status: "declined" })} disabled={respond.isPending}>
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:gap-2 sm:shrink-0">
+              <Button
+                size="sm"
+                variant="outline"
+                className="w-full sm:w-auto"
+                onClick={() => respond.mutate({ id: m.id, status: "declined" })}
+                disabled={respond.isPending}
+              >
                 <X className="h-4 w-4 mr-1" /> Decline
               </Button>
-              <Button size="sm" onClick={() => respond.mutate({ id: m.id, status: "active" })} disabled={respond.isPending}>
+              <Button
+                size="sm"
+                className="w-full sm:w-auto"
+                onClick={() => respond.mutate({ id: m.id, status: "active" })}
+                disabled={respond.isPending}
+              >
                 <Check className="h-4 w-4 mr-1" /> Accept
               </Button>
             </div>
