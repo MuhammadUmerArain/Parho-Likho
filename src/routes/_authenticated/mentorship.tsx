@@ -45,6 +45,9 @@ type Mentorship = {
   teacher?: Profile | null;
 };
 type Msg = { id: string; mentorship_id: string; sender_id: string; body: string; created_at: string; read_at?: string | null; edited_at?: string | null; deleted_at?: string | null };
+type Reaction = { id: string; message_id: string; user_id: string; emoji: string };
+
+const REACTION_EMOJIS = ["👍", "❤️", "😂", "😮", "😢", "🙏", "🔥", "🎉"];
 
 function initials(name?: string | null) {
   if (!name) return "?";
