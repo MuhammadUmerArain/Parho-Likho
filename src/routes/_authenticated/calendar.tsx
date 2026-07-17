@@ -12,10 +12,11 @@ import { Badge } from "@/components/ui/badge";
 import { Calendar } from "@/components/ui/calendar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
-import { CalendarIcon, Plus, Trash2, Clock } from "lucide-react";
+import { CalendarIcon, Plus, Trash2, Clock, ExternalLink, GraduationCap } from "lucide-react";
 import { toast } from "sonner";
 import { format, isSameDay, parseISO, startOfDay } from "date-fns";
 import { cn } from "@/lib/utils";
+import { PUBLIC_EXAMS, type PublicExam } from "@/lib/constants";
 
 export const Route = createFileRoute("/_authenticated/calendar")({
   head: () => ({ meta: [{ title: "Calendar — Parho Likho" }] }),
