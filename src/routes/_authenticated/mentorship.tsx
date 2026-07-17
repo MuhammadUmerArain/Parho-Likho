@@ -593,81 +593,74 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
               return (
                 <div key={m.id} className={`group flex flex-col ${mine ? "items-end" : "items-start"}`}>
                   <div className={`flex ${mine ? "justify-end" : "justify-start"} w-full`}>
-                    <div className={`relative rounded-lg px-3 py-2 max-w-[75%] text-sm ${mine ? "bg-primary text-primary-foreground" : "bg-muted"} ${deleted ? "italic opacity-70" : ""}`}>
-                      {editing ? (
-                        <div className="flex flex-col gap-2 min-w-[200px]">
-                          <Input
-                            autoFocus
-                            value={editValue}
-                            onChange={(e) => setEditValue(e.target.value)}
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); saveEdit(); }
-                              if (e.key === "Escape") { setEditingId(null); }
-                            }}
-                            className="h-8 bg-background text-foreground"
-                          />
-                          <div className="flex gap-2 justify-end">
-                            <Button size="sm" variant="ghost" onClick={() => setEditingId(null)}>Cancel</Button>
-                            <Button size="sm" onClick={saveEdit}>Save</Button>
-                          </div>
-                        </div>
-                      ) : (
-                        <>
-                          <p className="whitespace-pre-wrap break-words">
-                            {deleted ? "This message was deleted" : m.body}
-                          </p>
-                          <div className={`flex items-center gap-1 mt-1 text-[10px] ${mine ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
-                            <span>{new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
-                            {m.edited_at && !deleted && <span>· edited</span>}
-                            {mine && !deleted && (
-                              m.read_at ? <CheckCheck className="h-3 w-3 ml-0.5" /> : <Check className="h-3 w-3 ml-0.5" />
-                            )}
-                          </div>
-                        </>
+                    <ContextMenu>
+                      <ContextMenuTrigger asChild disabled={!mine || deleted || editing}>
+                        <Popover open={pickerFor === m.id} onOpenChange={(o) => setPickerFor(o ? m.id : null)}>
+                          <PopoverAnchor asChild>
+                            <div
+                              onDoubleClick={() => { if (!deleted && !editing) setPickerFor(m.id); }}
+                              className={`relative rounded-lg px-3 py-2 max-w-[75%] text-sm cursor-pointer select-none ${mine ? "bg-primary text-primary-foreground" : "bg-muted"} ${deleted ? "italic opacity-70" : ""}`}
+                            >
+                              {editing ? (
+                                <div className="flex flex-col gap-2 min-w-[200px]">
+                                  <Input
+                                    autoFocus
+                                    value={editValue}
+                                    onChange={(e) => setEditValue(e.target.value)}
+                                    onKeyDown={(e) => {
+                                      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); saveEdit(); }
+                                      if (e.key === "Escape") { setEditingId(null); }
+                                    }}
+                                    className="h-8 bg-background text-foreground"
+                                  />
+                                  <div className="flex gap-2 justify-end">
+                                    <Button size="sm" variant="ghost" onClick={() => setEditingId(null)}>Cancel</Button>
+                                    <Button size="sm" onClick={saveEdit}>Save</Button>
+                                  </div>
+                                </div>
+                              ) : (
+                                <>
+                                  <p className="whitespace-pre-wrap break-words">
+                                    {deleted ? "This message was deleted" : m.body}
+                                  </p>
+                                  <div className={`flex items-center gap-1 mt-1 text-[10px] ${mine ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
+                                    <span>{new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
+                                    {m.edited_at && !deleted && <span>· edited</span>}
+                                    {mine && !deleted && (
+                                      m.read_at ? <CheckCheck className="h-3 w-3 ml-0.5" /> : <Check className="h-3 w-3 ml-0.5" />
+                                    )}
+                                  </div>
+                                </>
+                              )}
+                            </div>
+                          </PopoverAnchor>
+                          <PopoverContent className="w-auto p-1" align={mine ? "end" : "start"} side="top">
+                            <div className="flex gap-1">
+                              {REACTION_EMOJIS.map((e) => (
+                                <button
+                                  key={e}
+                                  type="button"
+                                  className="text-lg leading-none p-1.5 rounded hover:bg-muted transition-colors"
+                                  onClick={() => { toggleReaction(m.id, e); setPickerFor(null); }}
+                                >
+                                  {e}
+                                </button>
+                              ))}
+                            </div>
+                          </PopoverContent>
+                        </Popover>
+                      </ContextMenuTrigger>
+                      {mine && !deleted && !editing && (
+                        <ContextMenuContent>
+                          <ContextMenuItem onClick={() => beginEdit(m)}>
+                            <Pencil className="h-3.5 w-3.5 mr-2" /> Edit
+                          </ContextMenuItem>
+                          <ContextMenuItem onClick={() => setConfirmDeleteId(m.id)} className="text-destructive focus:text-destructive">
+                            <Trash2 className="h-3.5 w-3.5 mr-2" /> Delete
+                          </ContextMenuItem>
+                        </ContextMenuContent>
                       )}
-                      {!deleted && !editing && (
-                        <div className={`absolute -top-2 ${mine ? "-left-2" : "-right-2"} flex gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity`}>
-                          <Popover open={pickerFor === m.id} onOpenChange={(o) => setPickerFor(o ? m.id : null)}>
-                            <PopoverTrigger asChild>
-                              <Button size="icon" variant="secondary" className="h-6 w-6 rounded-full shadow">
-                                <SmilePlus className="h-3.5 w-3.5" />
-                              </Button>
-                            </PopoverTrigger>
-                            <PopoverContent className="w-auto p-1" align={mine ? "start" : "end"}>
-                              <div className="flex gap-1">
-                                {REACTION_EMOJIS.map((e) => (
-                                  <button
-                                    key={e}
-                                    type="button"
-                                    className="text-lg leading-none p-1.5 rounded hover:bg-muted transition-colors"
-                                    onClick={() => { toggleReaction(m.id, e); setPickerFor(null); }}
-                                  >
-                                    {e}
-                                  </button>
-                                ))}
-                              </div>
-                            </PopoverContent>
-                          </Popover>
-                          {mine && (
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button size="icon" variant="secondary" className="h-6 w-6 rounded-full shadow">
-                                  <MoreVertical className="h-3.5 w-3.5" />
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="start">
-                                <DropdownMenuItem onClick={() => beginEdit(m)}>
-                                  <Pencil className="h-3.5 w-3.5 mr-2" /> Edit
-                                </DropdownMenuItem>
-                                <DropdownMenuItem onClick={() => setConfirmDeleteId(m.id)} className="text-destructive focus:text-destructive">
-                                  <Trash2 className="h-3.5 w-3.5 mr-2" /> Delete
-                                </DropdownMenuItem>
-                              </DropdownMenuContent>
-                            </DropdownMenu>
-                          )}
-                        </div>
-                      )}
-                    </div>
+                    </ContextMenu>
                   </div>
                   {grouped.size > 0 && !deleted && (
                     <div className={`flex flex-wrap gap-1 mt-1 ${mine ? "justify-end" : "justify-start"} max-w-[75%]`}>
@@ -685,8 +678,7 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
                     </div>
                   )}
                 </div>
-              );
-            })
+
           )}
           <div ref={bottomRef} />
         </div>
