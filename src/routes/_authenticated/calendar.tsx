@@ -62,7 +62,7 @@ function CalendarPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<CEvent | null>(null);
 
-  const { data: events = [], isLoading } = useQuery({
+  const { data: userEvents = [], isLoading } = useQuery({
     queryKey: ["calendar-events", user?.id],
     enabled: !!user,
     queryFn: async () => {
@@ -75,8 +75,33 @@ function CalendarPage() {
     },
   });
 
+  const publicExamEvents = useMemo<DisplayEvent[]>(
+    () =>
+      PUBLIC_EXAMS.map((p) => ({
+        id: `public:${p.id}`,
+        user_id: "public",
+        title: p.title,
+        description: p.description,
+        kind: "public_exam",
+        starts_at: new Date(p.starts_at).toISOString(),
+        ends_at: p.ends_at ? new Date(p.ends_at).toISOString() : null,
+        source: "public" as const,
+        exam: p.exam,
+        url: p.url,
+      })),
+    [],
+  );
+
+  const events = useMemo<DisplayEvent[]>(
+    () =>
+      [...userEvents.map((e) => ({ ...e, source: "user" as const })), ...publicExamEvents].sort(
+        (a, b) => a.starts_at.localeCompare(b.starts_at),
+      ),
+    [userEvents, publicExamEvents],
+  );
+
   const eventsByDay = useMemo(() => {
-    const map = new Map<string, CEvent[]>();
+    const map = new Map<string, DisplayEvent[]>();
     events.forEach((e) => {
       const key = format(parseISO(e.starts_at), "yyyy-MM-dd");
       map.set(key, [...(map.get(key) ?? []), e]);
@@ -85,6 +110,10 @@ function CalendarPage() {
   }, [events]);
 
   const eventDates = useMemo(() => Array.from(eventsByDay.keys()).map((k) => parseISO(k)), [eventsByDay]);
+  const examDates = useMemo(
+    () => publicExamEvents.map((e) => parseISO(e.starts_at)),
+    [publicExamEvents],
+  );
 
   const dayEvents = useMemo(() => {
     return events.filter((e) => isSameDay(parseISO(e.starts_at), selectedDate));
@@ -92,8 +121,16 @@ function CalendarPage() {
 
   const upcoming = useMemo(() => {
     const now = new Date();
-    return events.filter((e) => parseISO(e.starts_at) >= now).slice(0, 5);
+    return events.filter((e) => parseISO(e.starts_at) >= now).slice(0, 6);
   }, [events]);
+
+  const upcomingExams = useMemo(() => {
+    const now = new Date();
+    return publicExamEvents
+      .filter((e) => parseISO(e.starts_at) >= now)
+      .sort((a, b) => a.starts_at.localeCompare(b.starts_at))
+      .slice(0, 6);
+  }, [publicExamEvents]);
 
   const remove = useMutation({
     mutationFn: async (id: string) => {
