@@ -282,22 +282,31 @@ export type Database = {
         Row: {
           body: string
           created_at: string
+          deleted_at: string | null
+          edited_at: string | null
           id: string
           mentorship_id: string
+          read_at: string | null
           sender_id: string
         }
         Insert: {
           body: string
           created_at?: string
+          deleted_at?: string | null
+          edited_at?: string | null
           id?: string
           mentorship_id: string
+          read_at?: string | null
           sender_id: string
         }
         Update: {
           body?: string
           created_at?: string
+          deleted_at?: string | null
+          edited_at?: string | null
           id?: string
           mentorship_id?: string
+          read_at?: string | null
           sender_id?: string
         }
         Relationships: [
