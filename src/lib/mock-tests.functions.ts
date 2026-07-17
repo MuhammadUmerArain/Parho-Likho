@@ -42,7 +42,7 @@ const GenerateInput = z.object({
   topic: z.string().optional().default(""),
   difficulty: z.string().min(1),
   exam: z.string().optional().default(""),
-  count: z.number().int().min(3).max(20).default(8),
+  count: z.number().int().min(3).max(100).default(10),
 });
 
 export const generateMockTest = createServerFn({ method: "POST" })
