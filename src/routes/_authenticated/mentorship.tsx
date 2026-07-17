@@ -11,7 +11,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "sonner";
-import { Send, UserPlus, Check, CheckCheck, X, MessageSquare, Search, ArrowLeft, MoreVertical, Pencil, Trash2 } from "lucide-react";
+import { Send, UserPlus, Check, CheckCheck, X, MessageSquare, Search, ArrowLeft, MoreVertical, Pencil, Trash2, SmilePlus } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { markMentorshipRead, useUnreadPerMentorship } from "@/hooks/use-unread-mentorships";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import {
@@ -44,6 +45,9 @@ type Mentorship = {
   teacher?: Profile | null;
 };
 type Msg = { id: string; mentorship_id: string; sender_id: string; body: string; created_at: string; read_at?: string | null; edited_at?: string | null; deleted_at?: string | null };
+type Reaction = { id: string; message_id: string; user_id: string; emoji: string };
+
+const REACTION_EMOJIS = ["👍", "❤️", "😂", "😮", "😢", "🙏", "🔥", "🎉"];
 
 function initials(name?: string | null) {
   if (!name) return "?";
@@ -352,6 +356,7 @@ function FindTeachers({ studentId }: { studentId: string }) {
 
 function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; userId: string; onBack: () => void }) {
   const [messages, setMessages] = useState<Msg[]>([]);
+  const [reactions, setReactions] = useState<Reaction[]>([]);
   const [other, setOther] = useState<Profile | null>(null);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
@@ -359,6 +364,7 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editValue, setEditValue] = useState("");
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [pickerFor, setPickerFor] = useState<string | null>(null);
   const scrollRootRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const didInitialScrollRef = useRef(false);
@@ -376,6 +382,7 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
     didInitialScrollRef.current = false;
     setLoaded(false);
     setMessages([]);
+    setReactions([]);
     setEditingId(null);
   }, [mentorshipId]);
 
@@ -407,6 +414,13 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
         setMessages(list);
         setLoaded(true);
       }
+      if (list.length > 0) {
+        const { data: rx } = await supabase
+          .from("mentorship_message_reactions")
+          .select("id, message_id, user_id, emoji")
+          .in("message_id", list.map((m) => m.id));
+        if (mounted) setReactions((rx ?? []) as Reaction[]);
+      }
       markMentorshipRead(mentorshipId);
       markRead(list);
     })();
@@ -429,6 +443,26 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
         (payload) => {
           const m = payload.new as Msg;
           setMessages((prev) => prev.map((x) => (x.id === m.id ? { ...x, ...m } : x)));
+        },
+      )
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "mentorship_message_reactions" },
+        (payload) => {
+          const r = payload.new as Reaction;
+          setReactions((prev) => {
+            if (prev.some((x) => x.id === r.id)) return prev;
+            // Only keep reactions for messages in this chat
+            return [...prev, r];
+          });
+        },
+      )
+      .on(
+        "postgres_changes",
+        { event: "DELETE", schema: "public", table: "mentorship_message_reactions" },
+        (payload) => {
+          const r = payload.old as Partial<Reaction>;
+          setReactions((prev) => prev.filter((x) => x.id !== r.id));
         },
       )
       .subscribe();
@@ -494,6 +528,38 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
     if (error) toast.error(error.message);
   };
 
+  const toggleReaction = async (messageId: string, emoji: string) => {
+    const existing = reactions.find(
+      (r) => r.message_id === messageId && r.user_id === userId && r.emoji === emoji,
+    );
+    if (existing) {
+      setReactions((prev) => prev.filter((r) => r.id !== existing.id));
+      const { error } = await supabase
+        .from("mentorship_message_reactions")
+        .delete()
+        .eq("id", existing.id);
+      if (error) toast.error(error.message);
+    } else {
+      const { data, error } = await supabase
+        .from("mentorship_message_reactions")
+        .insert({ message_id: messageId, user_id: userId, emoji })
+        .select("id, message_id, user_id, emoji")
+        .maybeSingle();
+      if (error) return toast.error(error.message);
+      if (data) setReactions((prev) => (prev.some((r) => r.id === data.id) ? prev : [...prev, data as Reaction]));
+    }
+  };
+
+  const reactionsByMessage = useMemo(() => {
+    const map = new Map<string, Reaction[]>();
+    for (const r of reactions) {
+      const arr = map.get(r.message_id) ?? [];
+      arr.push(r);
+      map.set(r.message_id, arr);
+    }
+    return map;
+  }, [reactions]);
+
   return (
     <Card className="flex flex-col h-[calc(100vh-12rem)]">
       <CardHeader className="border-b py-3">
@@ -515,60 +581,108 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
               const mine = m.sender_id === userId;
               const deleted = !!m.deleted_at;
               const editing = editingId === m.id;
+              const msgReactions = reactionsByMessage.get(m.id) ?? [];
+              const grouped = new Map<string, { count: number; mine: boolean }>();
+              for (const r of msgReactions) {
+                const g = grouped.get(r.emoji) ?? { count: 0, mine: false };
+                g.count += 1;
+                if (r.user_id === userId) g.mine = true;
+                grouped.set(r.emoji, g);
+              }
               return (
-                <div key={m.id} className={`group flex ${mine ? "justify-end" : "justify-start"}`}>
-                  <div className={`relative rounded-lg px-3 py-2 max-w-[75%] text-sm ${mine ? "bg-primary text-primary-foreground" : "bg-muted"} ${deleted ? "italic opacity-70" : ""}`}>
-                    {editing ? (
-                      <div className="flex flex-col gap-2 min-w-[200px]">
-                        <Input
-                          autoFocus
-                          value={editValue}
-                          onChange={(e) => setEditValue(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); saveEdit(); }
-                            if (e.key === "Escape") { setEditingId(null); }
-                          }}
-                          className="h-8 bg-background text-foreground"
-                        />
-                        <div className="flex gap-2 justify-end">
-                          <Button size="sm" variant="ghost" onClick={() => setEditingId(null)}>Cancel</Button>
-                          <Button size="sm" onClick={saveEdit}>Save</Button>
+                <div key={m.id} className={`group flex flex-col ${mine ? "items-end" : "items-start"}`}>
+                  <div className={`flex ${mine ? "justify-end" : "justify-start"} w-full`}>
+                    <div className={`relative rounded-lg px-3 py-2 max-w-[75%] text-sm ${mine ? "bg-primary text-primary-foreground" : "bg-muted"} ${deleted ? "italic opacity-70" : ""}`}>
+                      {editing ? (
+                        <div className="flex flex-col gap-2 min-w-[200px]">
+                          <Input
+                            autoFocus
+                            value={editValue}
+                            onChange={(e) => setEditValue(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); saveEdit(); }
+                              if (e.key === "Escape") { setEditingId(null); }
+                            }}
+                            className="h-8 bg-background text-foreground"
+                          />
+                          <div className="flex gap-2 justify-end">
+                            <Button size="sm" variant="ghost" onClick={() => setEditingId(null)}>Cancel</Button>
+                            <Button size="sm" onClick={saveEdit}>Save</Button>
+                          </div>
                         </div>
-                      </div>
-                    ) : (
-                      <>
-                        <p className="whitespace-pre-wrap break-words">
-                          {deleted ? "This message was deleted" : m.body}
-                        </p>
-                        <div className={`flex items-center gap-1 mt-1 text-[10px] ${mine ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
-                          <span>{new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
-                          {m.edited_at && !deleted && <span>· edited</span>}
-                          {mine && !deleted && (
-                            m.read_at ? <CheckCheck className="h-3 w-3 ml-0.5" /> : <Check className="h-3 w-3 ml-0.5" />
+                      ) : (
+                        <>
+                          <p className="whitespace-pre-wrap break-words">
+                            {deleted ? "This message was deleted" : m.body}
+                          </p>
+                          <div className={`flex items-center gap-1 mt-1 text-[10px] ${mine ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
+                            <span>{new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
+                            {m.edited_at && !deleted && <span>· edited</span>}
+                            {mine && !deleted && (
+                              m.read_at ? <CheckCheck className="h-3 w-3 ml-0.5" /> : <Check className="h-3 w-3 ml-0.5" />
+                            )}
+                          </div>
+                        </>
+                      )}
+                      {!deleted && !editing && (
+                        <div className={`absolute -top-2 ${mine ? "-left-2" : "-right-2"} flex gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity`}>
+                          <Popover open={pickerFor === m.id} onOpenChange={(o) => setPickerFor(o ? m.id : null)}>
+                            <PopoverTrigger asChild>
+                              <Button size="icon" variant="secondary" className="h-6 w-6 rounded-full shadow">
+                                <SmilePlus className="h-3.5 w-3.5" />
+                              </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-1" align={mine ? "start" : "end"}>
+                              <div className="flex gap-1">
+                                {REACTION_EMOJIS.map((e) => (
+                                  <button
+                                    key={e}
+                                    type="button"
+                                    className="text-lg leading-none p-1.5 rounded hover:bg-muted transition-colors"
+                                    onClick={() => { toggleReaction(m.id, e); setPickerFor(null); }}
+                                  >
+                                    {e}
+                                  </button>
+                                ))}
+                              </div>
+                            </PopoverContent>
+                          </Popover>
+                          {mine && (
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button size="icon" variant="secondary" className="h-6 w-6 rounded-full shadow">
+                                  <MoreVertical className="h-3.5 w-3.5" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="start">
+                                <DropdownMenuItem onClick={() => beginEdit(m)}>
+                                  <Pencil className="h-3.5 w-3.5 mr-2" /> Edit
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => setConfirmDeleteId(m.id)} className="text-destructive focus:text-destructive">
+                                  <Trash2 className="h-3.5 w-3.5 mr-2" /> Delete
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
                           )}
                         </div>
-                      </>
-                    )}
-                    {mine && !deleted && !editing && (
-                      <div className="absolute -top-2 -left-2 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button size="icon" variant="secondary" className="h-6 w-6 rounded-full shadow">
-                              <MoreVertical className="h-3.5 w-3.5" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="start">
-                            <DropdownMenuItem onClick={() => beginEdit(m)}>
-                              <Pencil className="h-3.5 w-3.5 mr-2" /> Edit
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => setConfirmDeleteId(m.id)} className="text-destructive focus:text-destructive">
-                              <Trash2 className="h-3.5 w-3.5 mr-2" /> Delete
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </div>
-                    )}
+                      )}
+                    </div>
                   </div>
+                  {grouped.size > 0 && !deleted && (
+                    <div className={`flex flex-wrap gap-1 mt-1 ${mine ? "justify-end" : "justify-start"} max-w-[75%]`}>
+                      {Array.from(grouped.entries()).map(([emoji, { count, mine: reactedByMe }]) => (
+                        <button
+                          key={emoji}
+                          type="button"
+                          onClick={() => toggleReaction(m.id, emoji)}
+                          className={`flex items-center gap-1 text-xs rounded-full px-2 py-0.5 border transition-colors ${reactedByMe ? "bg-primary/15 border-primary/40 text-foreground" : "bg-muted/60 border-transparent hover:bg-muted"}`}
+                        >
+                          <span className="leading-none">{emoji}</span>
+                          <span className="text-[10px] font-medium">{count}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               );
             })
