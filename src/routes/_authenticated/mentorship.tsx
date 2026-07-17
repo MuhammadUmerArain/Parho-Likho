@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "sonner";
 import { Send, UserPlus, Check, X, MessageSquare, Search, ArrowLeft } from "lucide-react";
+import { markMentorshipRead } from "@/hooks/use-unread-mentorships";
 
 export const Route = createFileRoute("/_authenticated/mentorship")({
   head: () => ({ meta: [{ title: "Mentorship — Parho Likho" }] }),
@@ -332,6 +333,7 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
         .eq("mentorship_id", mentorshipId)
         .order("created_at", { ascending: true });
       if (mounted) setMessages((msgs ?? []) as Msg[]);
+      markMentorshipRead(mentorshipId);
     })();
 
     const channel = supabase
@@ -345,6 +347,7 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
             if (prev.some((x) => x.id === m.id)) return prev;
             return [...prev, m];
           });
+          markMentorshipRead(mentorshipId);
         },
       )
       .subscribe();
