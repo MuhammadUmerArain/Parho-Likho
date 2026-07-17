@@ -414,7 +414,7 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
     // Wait for layout + any lazy content (images/media) to settle.
     const raf1 = requestAnimationFrame(() => {
       const raf2 = requestAnimationFrame(() => {
-        scrollToBottom("auto");
+        scrollToBottom("smooth");
         didInitialScrollRef.current = true;
       });
       (scrollToBottom as unknown as { _raf?: number })._raf = raf2;
