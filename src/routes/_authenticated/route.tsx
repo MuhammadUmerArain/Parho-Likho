@@ -4,6 +4,7 @@ import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/s
 import { AppSidebar } from "@/components/app-sidebar";
 import { Separator } from "@/components/ui/separator";
 import { RouteProgress } from "@/components/route-progress";
+import { ThemeSwitcher } from "@/components/theme-switcher";
 
 
 export const Route = createFileRoute("/_authenticated")({
