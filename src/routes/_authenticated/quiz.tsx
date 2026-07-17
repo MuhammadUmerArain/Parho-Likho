@@ -286,8 +286,8 @@ function QuizGame() {
             <Button variant="outline" className="flex-1" onClick={() => setPhase("setup")}>
               <RotateCcw className="mr-2 size-4" /> Change subject
             </Button>
-            <Button className="flex-1" onClick={start}>
-              <Zap className="mr-2 size-4" /> Play again
+            <Button className="flex-1" onClick={start} disabled={limitReached}>
+              <Zap className="mr-2 size-4" /> {limitReached ? "Limit reached" : "Play again"}
             </Button>
           </div>
         </Card>
