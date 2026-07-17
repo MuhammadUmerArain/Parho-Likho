@@ -44,6 +44,7 @@ export function AppSidebar() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const items = isTeacher ? teacherNav : studentNav;
+  const unread = useUnreadMentorships();
 
   const signOut = async () => {
     await queryClient.cancelQueries();
