@@ -23,7 +23,7 @@ function AuthedLayout() {
   return (
     <SidebarProvider>
       <RouteProgress />
-      <TeacherCvGate />
+      
       <ScreenGuard />
       <AppSidebar />
       <SidebarInset className="bg-[radial-gradient(ellipse_at_top_left,_oklch(0.42_0.11_165_/_0.06),transparent_55%)]">
