@@ -168,6 +168,7 @@ function Dashboard() {
           ) : (
             <>
               <ActionCard to="/mock-tests" icon={Brain} title="Take a mock test" body="AI generates it for you." featured />
+              <ActionCard to="/doubts" icon={MessageCircleQuestion} title="Instant doubt solver" body="Ask the AI tutor anything." featured />
               <ActionCard to="/study-plan" icon={Sparkles} title="Get a study plan" body="Personalized to your gaps." />
               <ActionCard to="/materials" icon={LibraryBig} title="Browse materials" body="Past papers, notes, guides." />
               <ActionCard to="/courses" icon={BookOpen} title="Explore courses" body="Learn from teachers." />
