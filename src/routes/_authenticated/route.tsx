@@ -6,6 +6,7 @@ import { Separator } from "@/components/ui/separator";
 import { RouteProgress } from "@/components/route-progress";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { ScreenGuard } from "@/components/screen-guard";
+import { MessageNotifier } from "@/components/message-notifier";
 
 
 export const Route = createFileRoute("/_authenticated")({
