@@ -156,7 +156,8 @@ function CalendarPage() {
     setDialogOpen(true);
   };
 
-  const openEdit = (ev: CEvent) => {
+  const openEdit = (ev: DisplayEvent) => {
+    if (ev.source === "public") return; // read-only
     setEditing(ev);
     setDialogOpen(true);
   };
