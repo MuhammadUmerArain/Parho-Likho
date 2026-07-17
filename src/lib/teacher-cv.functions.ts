@@ -151,17 +151,14 @@ Return STRICT JSON only, no prose, no markdown:
       }
     }
 
-    const update: Record<string, unknown> = {
+    const update = {
       cv_path: data.cvPath,
       cv_status: status,
       cv_note: note,
       cv_confidence: confidence,
       cv_submitted_at: new Date().toISOString(),
+      ...(status === "verified" ? { cnic, cnic_dob: dob } : {}),
     };
-    if (status === "verified") {
-      update.cnic = cnic;
-      update.cnic_dob = dob;
-    }
 
     const upd = await context.supabase
       .from("profiles")
