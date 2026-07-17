@@ -21,7 +21,12 @@ export const Route = createFileRoute("/_authenticated/materials")({
 });
 
 const ANY = "__any__";
-const TYPES = ["Past Paper", "Notes", "Guide"] as const;
+const TYPES = [
+  { value: "past_paper", label: "Past Paper" },
+  { value: "notes", label: "Notes" },
+  { value: "guide", label: "Guide" },
+] as const;
+const TYPE_LABEL: Record<string, string> = Object.fromEntries(TYPES.map((t) => [t.value, t.label]));
 
 function MaterialsPage() {
   const { data: user } = useCurrentUser();
