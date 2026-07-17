@@ -515,6 +515,23 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_activity_dates: {
+        Args: { p_days?: number }
+        Returns: {
+          activity_date: string
+        }[]
+      }
+      get_leaderboard: {
+        Args: { p_limit?: number; p_period?: string }
+        Returns: {
+          attempts: number
+          avatar_url: string
+          avg_score: number
+          best_score: number
+          full_name: string
+          student_id: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
