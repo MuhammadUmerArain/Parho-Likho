@@ -369,6 +369,23 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
   const scrollRootRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const didInitialScrollRef = useRef(false);
+  const lastTapRef = useRef<{ id: string; t: number } | null>(null);
+  const [tappedId, setTappedId] = useState<string | null>(null);
+
+  const handleBubbleTap = (id: string, disabled: boolean) => {
+    if (disabled) return;
+    const now = Date.now();
+    setTappedId(id);
+    window.setTimeout(() => setTappedId((cur) => (cur === id ? null : cur)), 180);
+    const prev = lastTapRef.current;
+    if (prev && prev.id === id && now - prev.t < 350 && now - prev.t > 40) {
+      lastTapRef.current = null;
+      setPickerFor(id);
+      return;
+    }
+    lastTapRef.current = { id, t: now };
+  };
+
 
   const scrollToBottom = (behavior: ScrollBehavior = "auto") => {
     const root = scrollRootRef.current;
