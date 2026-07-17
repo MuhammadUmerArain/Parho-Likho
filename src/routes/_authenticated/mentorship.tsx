@@ -501,6 +501,39 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
     setInput("");
   };
 
+  const handleFilePick = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (file.size > 25 * 1024 * 1024) {
+      toast.error("File is too large (max 25 MB).");
+      return;
+    }
+    setUploading(true);
+    try {
+      const safe = file.name.replace(/[^\w.\-]+/g, "_");
+      const path = `${mentorshipId}/${userId}-${Date.now()}-${safe}`;
+      const { error: upErr } = await supabase.storage
+        .from("mentorship-attachments")
+        .upload(path, file, { contentType: file.type || "application/octet-stream", upsert: false });
+      if (upErr) throw upErr;
+      const { error: insErr } = await supabase.from("mentorship_messages").insert({
+        mentorship_id: mentorshipId,
+        sender_id: userId,
+        body: "",
+        attachment_path: path,
+        attachment_name: file.name,
+        attachment_type: file.type || "application/octet-stream",
+        attachment_size: file.size,
+      });
+      if (insErr) throw insErr;
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to upload file");
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const beginEdit = (m: Msg) => {
     setEditingId(m.id);
     setEditValue(m.body);
