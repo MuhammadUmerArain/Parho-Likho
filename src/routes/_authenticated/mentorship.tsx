@@ -356,6 +356,9 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editValue, setEditValue] = useState("");
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const scrollRootRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const didInitialScrollRef = useRef(false);
@@ -369,12 +372,21 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
     bottomRef.current?.scrollIntoView({ block: "end", behavior });
   };
 
-  // Reset when switching conversations.
   useEffect(() => {
     didInitialScrollRef.current = false;
     setLoaded(false);
     setMessages([]);
+    setEditingId(null);
   }, [mentorshipId]);
+
+  const markRead = async (msgs: Msg[]) => {
+    const ids = msgs.filter((m) => m.sender_id !== userId && !m.read_at && !m.deleted_at).map((m) => m.id);
+    if (ids.length === 0) return;
+    await supabase
+      .from("mentorship_messages")
+      .update({ read_at: new Date().toISOString() })
+      .in("id", ids);
+  };
 
   useEffect(() => {
     let mounted = true;
@@ -390,11 +402,13 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
         .select("*")
         .eq("mentorship_id", mentorshipId)
         .order("created_at", { ascending: true });
+      const list = (msgs ?? []) as Msg[];
       if (mounted) {
-        setMessages((msgs ?? []) as Msg[]);
+        setMessages(list);
         setLoaded(true);
       }
       markMentorshipRead(mentorshipId);
+      markRead(list);
     })();
 
     const channel = supabase
@@ -403,12 +417,18 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "mentorship_messages", filter: `mentorship_id=eq.${mentorshipId}` },
         (payload) => {
-          setMessages((prev) => {
-            const m = payload.new as Msg;
-            if (prev.some((x) => x.id === m.id)) return prev;
-            return [...prev, m];
-          });
+          const m = payload.new as Msg;
+          setMessages((prev) => (prev.some((x) => x.id === m.id) ? prev : [...prev, m]));
           markMentorshipRead(mentorshipId);
+          if (m.sender_id !== userId) markRead([m]);
+        },
+      )
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "mentorship_messages", filter: `mentorship_id=eq.${mentorshipId}` },
+        (payload) => {
+          const m = payload.new as Msg;
+          setMessages((prev) => prev.map((x) => (x.id === m.id ? { ...x, ...m } : x)));
         },
       )
       .subscribe();
@@ -419,26 +439,21 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
     };
   }, [mentorshipId, userId]);
 
-  // Initial jump: after messages first load, snap to newest (instant, no animation).
   useEffect(() => {
     if (!loaded || didInitialScrollRef.current) return;
-    // Wait for layout + any lazy content (images/media) to settle.
     const raf1 = requestAnimationFrame(() => {
-      const raf2 = requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
         scrollToBottom("smooth");
         didInitialScrollRef.current = true;
       });
-      (scrollToBottom as unknown as { _raf?: number })._raf = raf2;
     });
     return () => cancelAnimationFrame(raf1);
   }, [loaded, messages.length]);
 
-  // Subsequent new messages: smooth scroll.
   useEffect(() => {
     if (!didInitialScrollRef.current) return;
     scrollToBottom("smooth");
   }, [messages.length]);
-
 
   const send = async () => {
     const body = input.trim();
@@ -448,6 +463,35 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
     setSending(false);
     if (error) return toast.error(error.message);
     setInput("");
+  };
+
+  const beginEdit = (m: Msg) => {
+    setEditingId(m.id);
+    setEditValue(m.body);
+  };
+
+  const saveEdit = async () => {
+    if (!editingId) return;
+    const body = editValue.trim();
+    if (!body) return;
+    const id = editingId;
+    setEditingId(null);
+    const { error } = await supabase
+      .from("mentorship_messages")
+      .update({ body, edited_at: new Date().toISOString() })
+      .eq("id", id);
+    if (error) toast.error(error.message);
+  };
+
+  const doDelete = async () => {
+    if (!confirmDeleteId) return;
+    const id = confirmDeleteId;
+    setConfirmDeleteId(null);
+    const { error } = await supabase
+      .from("mentorship_messages")
+      .update({ deleted_at: new Date().toISOString(), body: "" })
+      .eq("id", id);
+    if (error) toast.error(error.message);
   };
 
   return (
@@ -469,13 +513,61 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
           ) : (
             messages.map((m) => {
               const mine = m.sender_id === userId;
+              const deleted = !!m.deleted_at;
+              const editing = editingId === m.id;
               return (
-                <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
-                  <div className={`rounded-lg px-3 py-2 max-w-[75%] text-sm ${mine ? "bg-primary text-primary-foreground" : "bg-muted"}`}>
-                    <p className="whitespace-pre-wrap break-words">{m.body}</p>
-                    <p className={`text-[10px] mt-1 ${mine ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
-                      {new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                    </p>
+                <div key={m.id} className={`group flex ${mine ? "justify-end" : "justify-start"}`}>
+                  <div className={`relative rounded-lg px-3 py-2 max-w-[75%] text-sm ${mine ? "bg-primary text-primary-foreground" : "bg-muted"} ${deleted ? "italic opacity-70" : ""}`}>
+                    {editing ? (
+                      <div className="flex flex-col gap-2 min-w-[200px]">
+                        <Input
+                          autoFocus
+                          value={editValue}
+                          onChange={(e) => setEditValue(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); saveEdit(); }
+                            if (e.key === "Escape") { setEditingId(null); }
+                          }}
+                          className="h-8 bg-background text-foreground"
+                        />
+                        <div className="flex gap-2 justify-end">
+                          <Button size="sm" variant="ghost" onClick={() => setEditingId(null)}>Cancel</Button>
+                          <Button size="sm" onClick={saveEdit}>Save</Button>
+                        </div>
+                      </div>
+                    ) : (
+                      <>
+                        <p className="whitespace-pre-wrap break-words">
+                          {deleted ? "This message was deleted" : m.body}
+                        </p>
+                        <div className={`flex items-center gap-1 mt-1 text-[10px] ${mine ? "text-primary-foreground/70" : "text-muted-foreground"}`}>
+                          <span>{new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
+                          {m.edited_at && !deleted && <span>· edited</span>}
+                          {mine && !deleted && (
+                            m.read_at ? <CheckCheck className="h-3 w-3 ml-0.5" /> : <Check className="h-3 w-3 ml-0.5" />
+                          )}
+                        </div>
+                      </>
+                    )}
+                    {mine && !deleted && !editing && (
+                      <div className="absolute -top-2 -left-2 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button size="icon" variant="secondary" className="h-6 w-6 rounded-full shadow">
+                              <MoreVertical className="h-3.5 w-3.5" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="start">
+                            <DropdownMenuItem onClick={() => beginEdit(m)}>
+                              <Pencil className="h-3.5 w-3.5 mr-2" /> Edit
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => setConfirmDeleteId(m.id)} className="text-destructive focus:text-destructive">
+                              <Trash2 className="h-3.5 w-3.5 mr-2" /> Delete
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
+                    )}
                   </div>
                 </div>
               );
@@ -498,6 +590,23 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
         />
         <Button onClick={send} disabled={sending || !input.trim()}><Send className="h-4 w-4" /></Button>
       </div>
+
+      <AlertDialog open={!!confirmDeleteId} onOpenChange={(o) => !o && setConfirmDeleteId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete message?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This message will be removed for everyone in the conversation.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={doDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Card>
   );
 }
