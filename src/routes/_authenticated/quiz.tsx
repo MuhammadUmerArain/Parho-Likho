@@ -1,6 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useCurrentUser } from "@/hooks/use-auth";
 import { generateQuizGame, type QuizQuestion } from "@/lib/quiz.functions";
 import { SUBJECTS, LEVELS } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
@@ -9,12 +12,16 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Label } from "@/components/ui/label";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
-import { Loader2, Trophy, Zap, Flame, CheckCircle2, XCircle, Timer, RotateCcw, Sparkles } from "lucide-react";
+import { Loader2, Trophy, Zap, Flame, CheckCircle2, XCircle, Timer, RotateCcw, Sparkles, Globe2, Medal, Crown } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/quiz")({
   component: QuizGame,
 });
+
 
 const PER_Q_SECONDS = 15;
 const BASE_POINTS = 100;
@@ -23,6 +30,8 @@ type Phase = "setup" | "loading" | "playing" | "done";
 
 function QuizGame() {
   const runGen = useServerFn(generateQuizGame);
+  const { data: user } = useCurrentUser();
+  const qc = useQueryClient();
   const [phase, setPhase] = useState<Phase>("setup");
   const [subject, setSubject] = useState<string>("Maths");
   const [difficulty, setDifficulty] = useState<string>("Intermediate");
@@ -36,7 +45,9 @@ function QuizGame() {
   const [bestStreak, setBestStreak] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
   const [lastGain, setLastGain] = useState<number | null>(null);
+  const [submitted, setSubmitted] = useState(false);
   const tickRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
 
   const q = questions[qi];
 
@@ -50,7 +61,7 @@ function QuizGame() {
       const { questions: qs } = await runGen({ data: { subject, difficulty, count: 10 } });
       setQuestions(qs);
       setQi(0); setScore(0); setStreak(0); setBestStreak(0); setCorrectCount(0);
-      setChosen(null); setLocked(false); setLastGain(null);
+      setChosen(null); setLocked(false); setLastGain(null); setSubmitted(false);
       setTimeLeft(PER_Q_SECONDS);
       setPhase("playing");
     } catch (e) {
@@ -59,7 +70,27 @@ function QuizGame() {
     }
   };
 
-  // Timer
+  const submitScore = async (finalScore: number, finalCorrect: number, finalBestStreak: number) => {
+    if (submitted || !user) return;
+    setSubmitted(true);
+    const total = questions.length;
+    const accuracy = total > 0 ? Math.round((finalCorrect / total) * 100) : 0;
+    const { error } = await supabase.from("quiz_scores").insert({
+      user_id: user.id,
+      subject, difficulty,
+      score: finalScore,
+      correct_count: finalCorrect,
+      total_questions: total,
+      best_streak: finalBestStreak,
+      accuracy,
+    });
+    if (error) toast.error("Couldn't post score to leaderboard");
+    else {
+      qc.invalidateQueries({ queryKey: ["quiz-leaderboard"] });
+    }
+  };
+
+
   useEffect(() => {
     if (phase !== "playing" || locked) return;
     clearTick();
@@ -110,6 +141,7 @@ function QuizGame() {
   const next = () => {
     if (qi + 1 >= questions.length) {
       setPhase("done");
+      void submitScore(score, correctCount, bestStreak);
       return;
     }
     setQi((i) => i + 1);
@@ -117,6 +149,7 @@ function QuizGame() {
     setLocked(false);
     setLastGain(null);
   };
+
 
   // ---------- SETUP ----------
   if (phase === "setup" || phase === "loading") {
@@ -179,9 +212,12 @@ function QuizGame() {
             </Button>
           </CardContent>
         </Card>
+
+        <QuizLeaderboard currentUserId={user?.id ?? null} />
       </div>
     );
   }
+
 
   // ---------- DONE ----------
   if (phase === "done") {
@@ -227,9 +263,12 @@ function QuizGame() {
             </Button>
           </div>
         </Card>
+
+        <QuizLeaderboard currentUserId={user?.id ?? null} />
       </div>
     );
   }
+
 
   // ---------- PLAYING ----------
   const timePct = (timeLeft / PER_Q_SECONDS) * 100;
@@ -317,3 +356,95 @@ function QuizGame() {
     </div>
   );
 }
+
+/* -------------------- Quiz Leaderboard -------------------- */
+
+type QuizRow = {
+  user_id: string;
+  full_name: string;
+  avatar_url: string | null;
+  plays: number;
+  best_score: number;
+  avg_score: number;
+  best_streak: number;
+};
+
+function QuizLeaderboard({ currentUserId }: { currentUserId: string | null }) {
+  const [period, setPeriod] = useState<"weekly" | "all">("weekly");
+
+  const { data, isLoading } = useQuery({
+    queryKey: ["quiz-leaderboard", period],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("get_quiz_leaderboard", { p_period: period, p_limit: 10 });
+      if (error) throw error;
+      return (data ?? []) as QuizRow[];
+    },
+  });
+
+  return (
+    <Card className="shadow-elegant">
+      <CardHeader className="pb-3">
+        <div className="flex items-center justify-between gap-3">
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <Globe2 className="size-5 text-primary" /> Global Quiz Leaderboard
+          </CardTitle>
+          <Tabs value={period} onValueChange={(v) => setPeriod(v as "weekly" | "all")}>
+            <TabsList className="h-8">
+              <TabsTrigger value="weekly" className="text-xs">This week</TabsTrigger>
+              <TabsTrigger value="all" className="text-xs">All-time</TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </div>
+        <CardDescription>Top players by best single-game score.</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-2">
+        {isLoading ? (
+          Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-12 w-full rounded-lg" />)
+        ) : !data || data.length === 0 ? (
+          <p className="py-6 text-center text-sm text-muted-foreground">
+            No scores yet — be the first to play!
+          </p>
+        ) : (
+          data.map((row, i) => {
+            const isMe = row.user_id === currentUserId;
+            const rankIcon =
+              i === 0 ? <Crown className="size-4 text-yellow-500" /> :
+              i === 1 ? <Medal className="size-4 text-slate-400" /> :
+              i === 2 ? <Medal className="size-4 text-amber-700" /> : null;
+            return (
+              <div
+                key={row.user_id}
+                className={`flex items-center gap-3 rounded-lg border p-2.5 transition-colors ${
+                  isMe ? "border-primary bg-primary/5" : "border-border"
+                }`}
+              >
+                <div className="grid size-8 shrink-0 place-items-center rounded-lg border font-display text-sm font-bold">
+                  {rankIcon ?? i + 1}
+                </div>
+                <Avatar className="size-8">
+                  <AvatarImage src={row.avatar_url ?? undefined} />
+                  <AvatarFallback>{row.full_name.charAt(0).toUpperCase()}</AvatarFallback>
+                </Avatar>
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-sm font-semibold">
+                    {row.full_name}{isMe && <span className="ml-1.5 text-xs text-primary">(you)</span>}
+                  </div>
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <span>{row.plays} play{row.plays === 1 ? "" : "s"}</span>
+                    <span>·</span>
+                    <span className="flex items-center gap-0.5"><Flame className="size-3 text-orange-500" />{row.best_streak}</span>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <div className="font-display text-base font-bold text-primary">{row.best_score}</div>
+                  <div className="text-[10px] text-muted-foreground">avg {row.avg_score}</div>
+                </div>
+              </div>
+            );
+          })
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
