@@ -1,7 +1,7 @@
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
 import {
   BookOpen, Brain, Calendar, GraduationCap, LayoutDashboard, LibraryBig,
-  LineChart, ListChecks, LogOut, MessageSquareHeart, Presentation, Sparkles, Video,
+  LineChart, ListChecks, LogOut, MessageCircleQuestion, MessageSquareHeart, Presentation, Sparkles, Video,
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
