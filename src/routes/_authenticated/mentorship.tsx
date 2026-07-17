@@ -405,7 +405,7 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
     didInitialScrollRef.current = false;
     setLoaded(false);
     setMessages([]);
-    setReactions([]);
+    
     setEditingId(null);
   }, [mentorshipId]);
 
