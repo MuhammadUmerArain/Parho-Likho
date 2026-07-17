@@ -64,14 +64,26 @@ function Dashboard() {
         </div>
       </section>
 
-      {isTeacher ? (
-        <div className="grid gap-4 md:grid-cols-3">
+      {statsLoading ? (
+        <div className={`grid gap-4 ${isTeacher ? "md:grid-cols-3" : "sm:grid-cols-2 lg:grid-cols-4"}`}>
+          {Array.from({ length: isTeacher ? 3 : 4 }).map((_, i) => (
+            <Card key={i} className="p-5 shadow-soft border-border/60">
+              <div className="flex items-center justify-between">
+                <Skeleton className="h-3 w-20" />
+                <Skeleton className="size-8 rounded-lg" />
+              </div>
+              <Skeleton className="mt-4 h-8 w-16" />
+            </Card>
+          ))}
+        </div>
+      ) : isTeacher ? (
+        <div className="grid gap-4 md:grid-cols-3 animate-fade-in">
           <StatCard label="Courses" value={stats?.courses ?? 0} icon={BookOpen} />
           <StatCard label="Lectures" value={stats?.lectures ?? 0} icon={Presentation} />
           <StatCard label="Enrolled students" value={stats?.students ?? 0} icon={MessageSquareHeart} />
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 animate-fade-in">
           <StatCard label="Avg. mock score" value={`${stats?.avg ?? 0}%`} icon={LineChart} accent />
           <StatCard label="Attempts" value={stats?.attempts ?? 0} icon={Brain} />
           <StatCard label="Courses enrolled" value={stats?.enrollments ?? 0} icon={BookOpen} />
@@ -80,7 +92,19 @@ function Dashboard() {
       )}
 
       {!isTeacher && (
-        <Card className="overflow-hidden border-border/60 p-6 shadow-soft">
+        statsLoading ? (
+          <Card className="p-6 shadow-soft border-border/60">
+            <div className="flex items-center justify-between gap-4">
+              <div className="space-y-2 flex-1">
+                <Skeleton className="h-5 w-40" />
+                <Skeleton className="h-4 w-64" />
+              </div>
+              <Skeleton className="h-8 w-16" />
+            </div>
+            <Skeleton className="mt-5 h-2 w-full" />
+          </Card>
+        ) : (
+        <Card className="overflow-hidden border-border/60 p-6 shadow-soft animate-fade-in">
           <div className="flex items-center justify-between gap-4">
             <div className="min-w-0">
               <h3 className="font-display text-lg font-semibold">Overall progress</h3>
@@ -90,7 +114,9 @@ function Dashboard() {
           </div>
           <Progress value={stats?.avg ?? 0} className="mt-5 h-2" />
         </Card>
+        )
       )}
+
 
       <div>
         <div className="mb-4 flex items-end justify-between">
