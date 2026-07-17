@@ -25,6 +25,7 @@ import { Route as AuthenticatedCalendarRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedAnalysisRouteImport } from './routes/_authenticated/analysis'
 import { Route as AuthenticatedTeachLecturesRouteImport } from './routes/_authenticated/teach.lectures'
 import { Route as AuthenticatedTeachCoursesRouteImport } from './routes/_authenticated/teach.courses'
+import { Route as AuthenticatedCoursesCourseIdRouteImport } from './routes/_authenticated/courses.$courseId'
 import { Route as AuthenticatedTeachCoursesCourseIdRouteImport } from './routes/_authenticated/teach.courses.$courseId'
 
 const AuthRoute = AuthRouteImport.update({
@@ -108,6 +109,12 @@ const AuthenticatedTeachCoursesRoute =
     path: '/teach/courses',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedCoursesCourseIdRoute =
+  AuthenticatedCoursesCourseIdRouteImport.update({
+    id: '/$courseId',
+    path: '/$courseId',
+    getParentRoute: () => AuthenticatedCoursesRoute,
+  } as any)
 const AuthenticatedTeachCoursesCourseIdRoute =
   AuthenticatedTeachCoursesCourseIdRouteImport.update({
     id: '/$courseId',
@@ -120,7 +127,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/analysis': typeof AuthenticatedAnalysisRoute
   '/calendar': typeof AuthenticatedCalendarRoute
-  '/courses': typeof AuthenticatedCoursesRoute
+  '/courses': typeof AuthenticatedCoursesRouteWithChildren
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/lectures': typeof AuthenticatedLecturesRoute
   '/materials': typeof AuthenticatedMaterialsRoute
@@ -129,6 +136,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AuthenticatedSettingsRoute
   '/study-plan': typeof AuthenticatedStudyPlanRoute
   '/tasks': typeof AuthenticatedTasksRoute
+  '/courses/$courseId': typeof AuthenticatedCoursesCourseIdRoute
   '/teach/courses': typeof AuthenticatedTeachCoursesRouteWithChildren
   '/teach/lectures': typeof AuthenticatedTeachLecturesRoute
   '/teach/courses/$courseId': typeof AuthenticatedTeachCoursesCourseIdRoute
@@ -138,7 +146,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/analysis': typeof AuthenticatedAnalysisRoute
   '/calendar': typeof AuthenticatedCalendarRoute
-  '/courses': typeof AuthenticatedCoursesRoute
+  '/courses': typeof AuthenticatedCoursesRouteWithChildren
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/lectures': typeof AuthenticatedLecturesRoute
   '/materials': typeof AuthenticatedMaterialsRoute
@@ -147,6 +155,7 @@ export interface FileRoutesByTo {
   '/settings': typeof AuthenticatedSettingsRoute
   '/study-plan': typeof AuthenticatedStudyPlanRoute
   '/tasks': typeof AuthenticatedTasksRoute
+  '/courses/$courseId': typeof AuthenticatedCoursesCourseIdRoute
   '/teach/courses': typeof AuthenticatedTeachCoursesRouteWithChildren
   '/teach/lectures': typeof AuthenticatedTeachLecturesRoute
   '/teach/courses/$courseId': typeof AuthenticatedTeachCoursesCourseIdRoute
@@ -158,7 +167,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/_authenticated/analysis': typeof AuthenticatedAnalysisRoute
   '/_authenticated/calendar': typeof AuthenticatedCalendarRoute
-  '/_authenticated/courses': typeof AuthenticatedCoursesRoute
+  '/_authenticated/courses': typeof AuthenticatedCoursesRouteWithChildren
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/lectures': typeof AuthenticatedLecturesRoute
   '/_authenticated/materials': typeof AuthenticatedMaterialsRoute
@@ -167,6 +176,7 @@ export interface FileRoutesById {
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/study-plan': typeof AuthenticatedStudyPlanRoute
   '/_authenticated/tasks': typeof AuthenticatedTasksRoute
+  '/_authenticated/courses/$courseId': typeof AuthenticatedCoursesCourseIdRoute
   '/_authenticated/teach/courses': typeof AuthenticatedTeachCoursesRouteWithChildren
   '/_authenticated/teach/lectures': typeof AuthenticatedTeachLecturesRoute
   '/_authenticated/teach/courses/$courseId': typeof AuthenticatedTeachCoursesCourseIdRoute
@@ -187,6 +197,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/study-plan'
     | '/tasks'
+    | '/courses/$courseId'
     | '/teach/courses'
     | '/teach/lectures'
     | '/teach/courses/$courseId'
@@ -205,6 +216,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/study-plan'
     | '/tasks'
+    | '/courses/$courseId'
     | '/teach/courses'
     | '/teach/lectures'
     | '/teach/courses/$courseId'
@@ -224,6 +236,7 @@ export interface FileRouteTypes {
     | '/_authenticated/settings'
     | '/_authenticated/study-plan'
     | '/_authenticated/tasks'
+    | '/_authenticated/courses/$courseId'
     | '/_authenticated/teach/courses'
     | '/_authenticated/teach/lectures'
     | '/_authenticated/teach/courses/$courseId'
@@ -349,6 +362,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTeachCoursesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/courses/$courseId': {
+      id: '/_authenticated/courses/$courseId'
+      path: '/$courseId'
+      fullPath: '/courses/$courseId'
+      preLoaderRoute: typeof AuthenticatedCoursesCourseIdRouteImport
+      parentRoute: typeof AuthenticatedCoursesRoute
+    }
     '/_authenticated/teach/courses/$courseId': {
       id: '/_authenticated/teach/courses/$courseId'
       path: '/$courseId'
@@ -358,6 +378,17 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface AuthenticatedCoursesRouteChildren {
+  AuthenticatedCoursesCourseIdRoute: typeof AuthenticatedCoursesCourseIdRoute
+}
+
+const AuthenticatedCoursesRouteChildren: AuthenticatedCoursesRouteChildren = {
+  AuthenticatedCoursesCourseIdRoute: AuthenticatedCoursesCourseIdRoute,
+}
+
+const AuthenticatedCoursesRouteWithChildren =
+  AuthenticatedCoursesRoute._addFileChildren(AuthenticatedCoursesRouteChildren)
 
 interface AuthenticatedTeachCoursesRouteChildren {
   AuthenticatedTeachCoursesCourseIdRoute: typeof AuthenticatedTeachCoursesCourseIdRoute
@@ -377,7 +408,7 @@ const AuthenticatedTeachCoursesRouteWithChildren =
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAnalysisRoute: typeof AuthenticatedAnalysisRoute
   AuthenticatedCalendarRoute: typeof AuthenticatedCalendarRoute
-  AuthenticatedCoursesRoute: typeof AuthenticatedCoursesRoute
+  AuthenticatedCoursesRoute: typeof AuthenticatedCoursesRouteWithChildren
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedLecturesRoute: typeof AuthenticatedLecturesRoute
   AuthenticatedMaterialsRoute: typeof AuthenticatedMaterialsRoute
@@ -393,7 +424,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAnalysisRoute: AuthenticatedAnalysisRoute,
   AuthenticatedCalendarRoute: AuthenticatedCalendarRoute,
-  AuthenticatedCoursesRoute: AuthenticatedCoursesRoute,
+  AuthenticatedCoursesRoute: AuthenticatedCoursesRouteWithChildren,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedLecturesRoute: AuthenticatedLecturesRoute,
   AuthenticatedMaterialsRoute: AuthenticatedMaterialsRoute,
