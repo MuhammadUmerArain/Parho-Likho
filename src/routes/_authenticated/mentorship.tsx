@@ -88,7 +88,7 @@ function MyMentorships({ userId, isTeacher, onOpen }: { userId: string; isTeache
       const { data, error } = await supabase
         .from("mentorships")
         .select("*")
-        .eq("status", "accepted")
+        .eq("status", "active")
         .order("created_at", { ascending: false });
       if (error) throw error;
       const rows = (data ?? []) as Mentorship[];
@@ -155,7 +155,7 @@ function TeacherRequests({ userId, onOpen }: { userId: string; onOpen: (id: stri
   });
 
   const respond = useMutation({
-    mutationFn: async ({ id, status }: { id: string; status: "accepted" | "declined" }) => {
+    mutationFn: async ({ id, status }: { id: string; status: "active" | "declined" }) => {
       const { error } = await supabase.from("mentorships").update({ status }).eq("id", id);
       if (error) throw error;
       return { id, status };
@@ -163,8 +163,8 @@ function TeacherRequests({ userId, onOpen }: { userId: string; onOpen: (id: stri
     onSuccess: ({ status, id }) => {
       qc.invalidateQueries({ queryKey: ["mentorship-requests", userId] });
       qc.invalidateQueries({ queryKey: ["mentorships", userId] });
-      toast.success(status === "accepted" ? "Request accepted" : "Request declined");
-      if (status === "accepted") onOpen(id);
+      toast.success(status === "active" ? "Request accepted" : "Request declined");
+      if (status === "active") onOpen(id);
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -193,7 +193,7 @@ function TeacherRequests({ userId, onOpen }: { userId: string; onOpen: (id: stri
               <Button size="sm" variant="outline" onClick={() => respond.mutate({ id: m.id, status: "declined" })} disabled={respond.isPending}>
                 <X className="h-4 w-4 mr-1" /> Decline
               </Button>
-              <Button size="sm" onClick={() => respond.mutate({ id: m.id, status: "accepted" })} disabled={respond.isPending}>
+              <Button size="sm" onClick={() => respond.mutate({ id: m.id, status: "active" })} disabled={respond.isPending}>
                 <Check className="h-4 w-4 mr-1" /> Accept
               </Button>
             </div>
@@ -274,7 +274,7 @@ function FindTeachers({ studentId }: { studentId: string }) {
                     <p className="font-medium truncate">{t.full_name ?? "Teacher"}</p>
                     <p className="text-xs text-muted-foreground line-clamp-2">{t.bio ?? "No bio yet."}</p>
                     <div className="mt-3">
-                      {status === "accepted" ? (
+                      {status === "active" ? (
                         <Badge variant="secondary">Connected</Badge>
                       ) : status === "pending" ? (
                         <Badge variant="outline">Requested</Badge>
