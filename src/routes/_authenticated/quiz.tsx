@@ -229,9 +229,11 @@ function QuizGame() {
               </div>
             </div>
 
-            <Button onClick={start} disabled={phase === "loading"} className="w-full" size="lg">
+            <Button onClick={start} disabled={phase === "loading" || limitReached} className="w-full" size="lg">
               {phase === "loading" ? (
                 <><Loader2 className="mr-2 size-4 animate-spin" /> Generating questions…</>
+              ) : limitReached ? (
+                <>Daily limit reached — try again tomorrow</>
               ) : (
                 <><Sparkles className="mr-2 size-4" /> Start Quiz</>
               )}
