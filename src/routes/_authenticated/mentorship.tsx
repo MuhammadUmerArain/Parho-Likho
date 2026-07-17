@@ -360,21 +360,10 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
   const [loaded, setLoaded] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editValue, setEditValue] = useState("");
-  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
-  const [pickerFor, setPickerFor] = useState<string | null>(null);
-  const scrollRootRef = useRef<HTMLDivElement>(null);
-  const bottomRef = useRef<HTMLDivElement>(null);
-  const didInitialScrollRef = useRef(false);
+  const [pressedId, setPressedId] = useState<string | null>(null);
+  const bottomRefLocal = useRef<HTMLDivElement>(null);
   const longPressTimerRef = useRef<number | null>(null);
   const longPressFiredRef = useRef(false);
-  const [pressedId, setPressedId] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!pickerFor) return;
-    const close = () => setPickerFor(null);
-    document.addEventListener("pointerdown", close);
-    return () => document.removeEventListener("pointerdown", close);
-  }, [pickerFor]);
 
   const clearLongPress = () => {
     if (longPressTimerRef.current !== null) {
