@@ -166,7 +166,7 @@ function ActionCard({ to, icon: Icon, title, body, featured }: { to: string; ico
   return (
     <Link
       to={to}
-      className={`group relative block overflow-hidden rounded-2xl border p-5 shadow-soft transition hover:-translate-y-0.5 hover:shadow-elegant ${
+      className={`group relative block overflow-hidden rounded-2xl border p-5 shadow-soft transition duration-200 hover:-translate-y-0.5 hover:shadow-elegant animate-fade-in ${
         featured
           ? "border-transparent bg-gradient-emerald text-primary-foreground"
           : "border-border/60 bg-card"
