@@ -11,9 +11,13 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "sonner";
-import { Send, UserPlus, Check, CheckCheck, X, MessageSquare, Search, ArrowLeft, Pencil, Trash2, Paperclip, FileText, Loader2, Download } from "lucide-react";
+import { Send, UserPlus, Check, CheckCheck, X, MessageSquare, Search, ArrowLeft, Pencil, Trash2, Paperclip, FileText, Loader2, Download, MoreVertical, Ban, Flag } from "lucide-react";
 import { markMentorshipRead, useUnreadPerMentorship } from "@/hooks/use-unread-mentorships";
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from "@/components/ui/context-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 import { containsProfanity } from "@/lib/profanity";
 
 import {
