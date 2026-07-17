@@ -120,7 +120,7 @@ function LectureList({ items, mode, empty }: { items: LectureRow[]; mode: "upcom
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <div className="font-medium truncate">{l.title}</div>
-                  <div className="text-xs text-muted-foreground">by {l.profiles?.full_name ?? "Teacher"}</div>
+                  <div className="text-xs text-muted-foreground">by {l.teacher_name ?? "Teacher"}</div>
                 </div>
                 {mode === "upcoming" && live && <Badge className="bg-red-500 hover:bg-red-500 text-white">Live</Badge>}
               </div>
