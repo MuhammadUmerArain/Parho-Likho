@@ -23,11 +23,9 @@ function AuthedLayout() {
           <SidebarTrigger />
           <Separator orientation="vertical" className="h-5" />
           <span className="font-display text-sm font-semibold tracking-tight">Parho Likho</span>
-          <span className="ml-2 hidden rounded-full border border-gold/30 bg-gold/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-gold-foreground sm:inline-block">
-            <span className="text-[oklch(0.5_0.11_85)] dark:text-gold">Prep</span>
-          </span>
         </header>
         <div className="p-4 sm:p-6 lg:p-8"><Outlet /></div>
+
       </SidebarInset>
     </SidebarProvider>
   );
