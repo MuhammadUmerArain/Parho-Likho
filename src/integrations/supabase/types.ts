@@ -368,6 +368,8 @@ export type Database = {
         Row: {
           avatar_url: string | null
           bio: string | null
+          cnic: string | null
+          cnic_dob: string | null
           created_at: string
           cv_confidence: number | null
           cv_note: string | null
@@ -383,6 +385,8 @@ export type Database = {
         Insert: {
           avatar_url?: string | null
           bio?: string | null
+          cnic?: string | null
+          cnic_dob?: string | null
           created_at?: string
           cv_confidence?: number | null
           cv_note?: string | null
@@ -398,6 +402,8 @@ export type Database = {
         Update: {
           avatar_url?: string | null
           bio?: string | null
+          cnic?: string | null
+          cnic_dob?: string | null
           created_at?: string
           cv_confidence?: number | null
           cv_note?: string | null
