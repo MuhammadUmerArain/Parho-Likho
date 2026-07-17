@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import {
   Brain, BookOpen, LineChart, MessageSquareHeart, Sparkles, Video, LibraryBig,
   Calendar as CalIcon, ListChecks, Presentation, Flame, Trophy, Medal,
-  Sigma, Atom, FlaskConical, Dna, Languages, Cpu,
+  Sigma, Atom, FlaskConical, Dna, Languages, Cpu, MessageCircleQuestion,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
@@ -168,6 +168,7 @@ function Dashboard() {
           ) : (
             <>
               <ActionCard to="/mock-tests" icon={Brain} title="Take a mock test" body="AI generates it for you." featured />
+              <ActionCard to="/doubts" icon={MessageCircleQuestion} title="Instant doubt solver" body="Ask the AI tutor anything." featured />
               <ActionCard to="/study-plan" icon={Sparkles} title="Get a study plan" body="Personalized to your gaps." />
               <ActionCard to="/materials" icon={LibraryBig} title="Browse materials" body="Past papers, notes, guides." />
               <ActionCard to="/courses" icon={BookOpen} title="Explore courses" body="Learn from teachers." />
