@@ -678,41 +678,43 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
                         </div>
                       </PopoverAnchor>
                       <PopoverContent
-                        className="w-auto p-0 rounded-2xl border shadow-xl overflow-hidden bg-popover animate-in fade-in-0 zoom-in-95"
+                        className="w-auto p-0 border-0 bg-transparent shadow-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95 data-[state=open]:slide-in-from-bottom-2 data-[state=open]:duration-200 data-[state=closed]:duration-150"
                         align={mine ? "end" : "start"}
                         side="top"
-                        sideOffset={8}
+                        sideOffset={10}
                       >
-                        <div className="flex items-center gap-0.5 px-2 py-2 border-b bg-background/50">
-                          {REACTION_EMOJIS.map((e) => (
-                            <button
-                              key={e}
-                              type="button"
-                              className="text-xl leading-none p-1.5 rounded-full hover:bg-muted active:scale-90 transition-all"
-                              onClick={() => { toggleReaction(m.id, e); setPickerFor(null); }}
-                            >
-                              {e}
-                            </button>
-                          ))}
-                        </div>
-                        {mine && !deleted && !editing && (
-                          <div className="flex flex-col p-1 min-w-[160px]">
-                            <button
-                              type="button"
-                              className="flex items-center gap-2 px-3 py-2 text-sm rounded-lg hover:bg-muted transition-colors text-left"
-                              onClick={() => { beginEdit(m); setPickerFor(null); }}
-                            >
-                              <Pencil className="h-4 w-4" /> Edit message
-                            </button>
-                            <button
-                              type="button"
-                              className="flex items-center gap-2 px-3 py-2 text-sm rounded-lg hover:bg-destructive/10 text-destructive transition-colors text-left"
-                              onClick={() => { setConfirmDeleteId(m.id); setPickerFor(null); }}
-                            >
-                              <Trash2 className="h-4 w-4" /> Delete
-                            </button>
+                        <div className="flex flex-col gap-1.5 items-stretch">
+                          <div className="flex items-center gap-0.5 px-1.5 py-1 rounded-full bg-popover border border-border/60 shadow-lg backdrop-blur">
+                            {REACTION_EMOJIS.map((e) => (
+                              <button
+                                key={e}
+                                type="button"
+                                className="text-[20px] leading-none h-9 w-9 flex items-center justify-center rounded-full hover:bg-muted active:scale-90 transition-all duration-150"
+                                onClick={() => { toggleReaction(m.id, e); setPickerFor(null); }}
+                              >
+                                {e}
+                              </button>
+                            ))}
                           </div>
-                        )}
+                          {mine && !deleted && !editing && (
+                            <div className={`flex flex-col p-1 min-w-[180px] rounded-2xl bg-popover border border-border/60 shadow-lg overflow-hidden ${mine ? "self-end" : "self-start"}`}>
+                              <button
+                                type="button"
+                                className="flex items-center gap-2.5 px-3 py-2 text-sm rounded-xl hover:bg-muted transition-colors text-left"
+                                onClick={() => { beginEdit(m); setPickerFor(null); }}
+                              >
+                                <Pencil className="h-4 w-4" /> Edit
+                              </button>
+                              <button
+                                type="button"
+                                className="flex items-center gap-2.5 px-3 py-2 text-sm rounded-xl hover:bg-destructive/10 text-destructive transition-colors text-left"
+                                onClick={() => { setConfirmDeleteId(m.id); setPickerFor(null); }}
+                              >
+                                <Trash2 className="h-4 w-4" /> Delete
+                              </button>
+                            </div>
+                          )}
+                        </div>
                       </PopoverContent>
                     </Popover>
                   </div>
