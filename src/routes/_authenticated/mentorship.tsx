@@ -783,6 +783,94 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <AlertDialog open={confirmBlockOpen} onOpenChange={setConfirmBlockOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Block {other?.full_name ?? "this user"}?</AlertDialogTitle>
+            <AlertDialogDescription>
+              They will no longer be able to message you, and this conversation will be closed. You can unblock them later from settings.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={doBlockUser} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              Block
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={confirmDeleteChatOpen} onOpenChange={setConfirmDeleteChatOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete entire chat?</AlertDialogTitle>
+            <AlertDialogDescription>
+              All messages in this conversation will be permanently deleted for both participants. This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={doDeleteChat} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              Delete chat
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <Dialog open={reportOpen} onOpenChange={setReportOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Report {other?.full_name ?? "user"}</DialogTitle>
+            <DialogDescription>
+              Tell us what's wrong. Our team reviews every report.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div className="space-y-2">
+              <Label>Reason</Label>
+              <div className="grid grid-cols-1 gap-1.5">
+                {[
+                  "Harassment or bullying",
+                  "Inappropriate content",
+                  "Spam or scam",
+                  "Impersonation",
+                  "Hate speech",
+                  "Other",
+                ].map((r) => (
+                  <label key={r} className="flex items-center gap-2 rounded-md border p-2 text-sm cursor-pointer hover:bg-accent">
+                    <input
+                      type="radio"
+                      name="report-reason"
+                      value={r}
+                      checked={reportReason === r}
+                      onChange={(e) => setReportReason(e.target.value)}
+                    />
+                    {r}
+                  </label>
+                ))}
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="report-details">Details (optional)</Label>
+              <Textarea
+                id="report-details"
+                placeholder="Add any context that will help our team…"
+                value={reportDetails}
+                onChange={(e) => setReportDetails(e.target.value)}
+                rows={3}
+                maxLength={1000}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setReportOpen(false)}>Cancel</Button>
+            <Button onClick={submitReport} disabled={!reportReason || reportSubmitting}>
+              {reportSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Submit report"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </Card>
   );
 }
