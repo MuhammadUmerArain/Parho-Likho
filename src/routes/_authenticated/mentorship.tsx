@@ -155,7 +155,7 @@ function TeacherRequests({ userId, onOpen }: { userId: string; onOpen: (id: stri
   });
 
   const respond = useMutation({
-    mutationFn: async ({ id, status }: { id: string; status: "accepted" | "declined" }) => {
+    mutationFn: async ({ id, status }: { id: string; status: "active" | "declined" }) => {
       const { error } = await supabase.from("mentorships").update({ status }).eq("id", id);
       if (error) throw error;
       return { id, status };
@@ -163,8 +163,8 @@ function TeacherRequests({ userId, onOpen }: { userId: string; onOpen: (id: stri
     onSuccess: ({ status, id }) => {
       qc.invalidateQueries({ queryKey: ["mentorship-requests", userId] });
       qc.invalidateQueries({ queryKey: ["mentorships", userId] });
-      toast.success(status === "accepted" ? "Request accepted" : "Request declined");
-      if (status === "accepted") onOpen(id);
+      toast.success(status === "active" ? "Request accepted" : "Request declined");
+      if (status === "active") onOpen(id);
     },
     onError: (e: Error) => toast.error(e.message),
   });
