@@ -259,25 +259,36 @@ function CalendarPage() {
   );
 }
 
-function EventRow({ event, onEdit, onDelete, showDate }: { event: CEvent; onEdit: () => void; onDelete: () => void; showDate?: boolean }) {
+function EventRow({ event, onEdit, onDelete, showDate }: { event: DisplayEvent; onEdit: () => void; onDelete: () => void; showDate?: boolean }) {
   const start = parseISO(event.starts_at);
+  const isPublic = event.source === "public";
   return (
     <div className="flex items-start gap-3 p-3 rounded-lg border hover:bg-muted/50 transition-colors">
       <button onClick={onEdit} className="flex-1 min-w-0 text-left">
         <div className="flex items-center gap-2 flex-wrap">
-          <Badge variant="outline" className={cn("text-xs", KIND_COLORS[event.kind] ?? "")}>{event.kind}</Badge>
+          <Badge variant="outline" className={cn("text-xs", KIND_COLORS[event.kind] ?? "")}>
+            {isPublic ? event.exam ?? "Exam" : event.kind}
+          </Badge>
           <span className="font-medium truncate">{event.title}</span>
         </div>
         <div className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
           <Clock className="h-3 w-3" />
-          {showDate ? format(start, "MMM d, h:mm a") : format(start, "h:mm a")}
-          {event.ends_at && ` – ${format(parseISO(event.ends_at), "h:mm a")}`}
+          {showDate ? format(start, "MMM d, yyyy") : format(start, "h:mm a")}
+          {!isPublic && event.ends_at && ` – ${format(parseISO(event.ends_at), "h:mm a")}`}
         </div>
         {event.description && <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{event.description}</p>}
       </button>
-      <Button variant="ghost" size="icon" onClick={onDelete} className="shrink-0">
-        <Trash2 className="h-4 w-4" />
-      </Button>
+      {isPublic ? (
+        event.url ? (
+          <a href={event.url} target="_blank" rel="noreferrer" className="shrink-0">
+            <Button variant="ghost" size="icon" asChild={false}><ExternalLink className="h-4 w-4" /></Button>
+          </a>
+        ) : null
+      ) : (
+        <Button variant="ghost" size="icon" onClick={onDelete} className="shrink-0">
+          <Trash2 className="h-4 w-4" />
+        </Button>
+      )}
     </div>
   );
 }
