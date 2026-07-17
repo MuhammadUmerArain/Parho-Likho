@@ -356,3 +356,95 @@ function QuizGame() {
     </div>
   );
 }
+
+/* -------------------- Quiz Leaderboard -------------------- */
+
+type QuizRow = {
+  user_id: string;
+  full_name: string;
+  avatar_url: string | null;
+  plays: number;
+  best_score: number;
+  avg_score: number;
+  best_streak: number;
+};
+
+function QuizLeaderboard({ currentUserId }: { currentUserId: string | null }) {
+  const [period, setPeriod] = useState<"weekly" | "all">("weekly");
+
+  const { data, isLoading } = useQuery({
+    queryKey: ["quiz-leaderboard", period],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("get_quiz_leaderboard", { p_period: period, p_limit: 10 });
+      if (error) throw error;
+      return (data ?? []) as QuizRow[];
+    },
+  });
+
+  return (
+    <Card className="shadow-elegant">
+      <CardHeader className="pb-3">
+        <div className="flex items-center justify-between gap-3">
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <Globe2 className="size-5 text-primary" /> Global Quiz Leaderboard
+          </CardTitle>
+          <Tabs value={period} onValueChange={(v) => setPeriod(v as "weekly" | "all")}>
+            <TabsList className="h-8">
+              <TabsTrigger value="weekly" className="text-xs">This week</TabsTrigger>
+              <TabsTrigger value="all" className="text-xs">All-time</TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </div>
+        <CardDescription>Top players by best single-game score.</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-2">
+        {isLoading ? (
+          Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-12 w-full rounded-lg" />)
+        ) : !data || data.length === 0 ? (
+          <p className="py-6 text-center text-sm text-muted-foreground">
+            No scores yet — be the first to play!
+          </p>
+        ) : (
+          data.map((row, i) => {
+            const isMe = row.user_id === currentUserId;
+            const rankIcon =
+              i === 0 ? <Crown className="size-4 text-yellow-500" /> :
+              i === 1 ? <Medal className="size-4 text-slate-400" /> :
+              i === 2 ? <Medal className="size-4 text-amber-700" /> : null;
+            return (
+              <div
+                key={row.user_id}
+                className={`flex items-center gap-3 rounded-lg border p-2.5 transition-colors ${
+                  isMe ? "border-primary bg-primary/5" : "border-border"
+                }`}
+              >
+                <div className="grid size-8 shrink-0 place-items-center rounded-lg border font-display text-sm font-bold">
+                  {rankIcon ?? i + 1}
+                </div>
+                <Avatar className="size-8">
+                  <AvatarImage src={row.avatar_url ?? undefined} />
+                  <AvatarFallback>{row.full_name.charAt(0).toUpperCase()}</AvatarFallback>
+                </Avatar>
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-sm font-semibold">
+                    {row.full_name}{isMe && <span className="ml-1.5 text-xs text-primary">(you)</span>}
+                  </div>
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <span>{row.plays} play{row.plays === 1 ? "" : "s"}</span>
+                    <span>·</span>
+                    <span className="flex items-center gap-0.5"><Flame className="size-3 text-orange-500" />{row.best_streak}</span>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <div className="font-display text-base font-bold text-primary">{row.best_score}</div>
+                  <div className="text-[10px] text-muted-foreground">avg {row.avg_score}</div>
+                </div>
+              </div>
+            );
+          })
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
