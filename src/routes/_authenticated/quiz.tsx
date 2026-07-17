@@ -61,7 +61,7 @@ function QuizGame() {
       const { questions: qs } = await runGen({ data: { subject, difficulty, count: 10 } });
       setQuestions(qs);
       setQi(0); setScore(0); setStreak(0); setBestStreak(0); setCorrectCount(0);
-      setChosen(null); setLocked(false); setLastGain(null);
+      setChosen(null); setLocked(false); setLastGain(null); setSubmitted(false);
       setTimeLeft(PER_Q_SECONDS);
       setPhase("playing");
     } catch (e) {
@@ -70,7 +70,27 @@ function QuizGame() {
     }
   };
 
-  // Timer
+  const submitScore = async (finalScore: number, finalCorrect: number, finalBestStreak: number) => {
+    if (submitted || !user) return;
+    setSubmitted(true);
+    const total = questions.length;
+    const accuracy = total > 0 ? Math.round((finalCorrect / total) * 100) : 0;
+    const { error } = await supabase.from("quiz_scores").insert({
+      user_id: user.id,
+      subject, difficulty,
+      score: finalScore,
+      correct_count: finalCorrect,
+      total_questions: total,
+      best_streak: finalBestStreak,
+      accuracy,
+    });
+    if (error) toast.error("Couldn't post score to leaderboard");
+    else {
+      qc.invalidateQueries({ queryKey: ["quiz-leaderboard"] });
+    }
+  };
+
+
   useEffect(() => {
     if (phase !== "playing" || locked) return;
     clearTick();
