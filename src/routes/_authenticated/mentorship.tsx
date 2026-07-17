@@ -650,6 +650,21 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
     onBack();
   };
 
+  const doUnblock = async () => {
+    if (!other) return;
+    const { error } = await supabase
+      .from("user_blocks")
+      .delete()
+      .eq("blocker_id", userId)
+      .eq("blocked_id", other.id);
+    if (error) return toast.error(error.message);
+    await supabase.from("mentorships").update({ status: "active" }).eq("id", mentorshipId);
+    setBlockState("none");
+    toast.success(`${other.full_name ?? "User"} unblocked`);
+  };
+
+  const isBlocked = blockState !== "none";
+
   return (
     <Card className="flex flex-col h-[calc(100vh-12rem)]">
       <CardHeader className="border-b py-3">
@@ -657,7 +672,14 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
           <Button variant="ghost" size="icon" onClick={onBack}><ArrowLeft className="h-4 w-4" /></Button>
           <Avatar className="h-9 w-9"><AvatarImage src={other?.avatar_url ?? undefined} /><AvatarFallback>{initials(other?.full_name)}</AvatarFallback></Avatar>
           <div className="flex-1 min-w-0">
-            <CardTitle className="text-base truncate">{other?.full_name ?? "Chat"}</CardTitle>
+            <CardTitle className="text-base truncate flex items-center gap-2">
+              <span className="truncate">{other?.full_name ?? "Chat"}</span>
+              {isBlocked && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-destructive/10 text-destructive text-[10px] font-medium px-2 py-0.5">
+                  <Ban className="h-3 w-3" /> Blocked
+                </span>
+              )}
+            </CardTitle>
             <p className="text-xs text-muted-foreground truncate">{other?.bio ?? ""}</p>
           </div>
           <DropdownMenu>
@@ -670,9 +692,19 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
               <DropdownMenuItem onSelect={() => setReportOpen(true)}>
                 <Flag className="h-4 w-4 mr-2" /> Report user
               </DropdownMenuItem>
-              <DropdownMenuItem onSelect={() => setConfirmBlockOpen(true)} className="text-destructive focus:text-destructive">
-                <Ban className="h-4 w-4 mr-2" /> Block user
-              </DropdownMenuItem>
+              {blockState === "byMe" ? (
+                <DropdownMenuItem onSelect={doUnblock}>
+                  <Ban className="h-4 w-4 mr-2" /> Unblock user
+                </DropdownMenuItem>
+              ) : (
+                <DropdownMenuItem
+                  onSelect={() => setConfirmBlockOpen(true)}
+                  disabled={blockState === "byThem"}
+                  className="text-destructive focus:text-destructive"
+                >
+                  <Ban className="h-4 w-4 mr-2" /> Block user
+                </DropdownMenuItem>
+              )}
               <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={() => setConfirmDeleteChatOpen(true)} className="text-destructive focus:text-destructive">
                 <Trash2 className="h-4 w-4 mr-2" /> Delete chat
