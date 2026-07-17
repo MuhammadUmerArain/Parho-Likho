@@ -451,7 +451,7 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
           </div>
         </div>
       </CardHeader>
-      <ScrollArea className="flex-1" ref={scrollRef as never}>
+      <ScrollArea className="flex-1" ref={scrollRootRef as never}>
         <div className="p-4 space-y-3">
           {messages.length === 0 ? (
             <p className="text-center text-sm text-muted-foreground py-8">Say hi to start the conversation.</p>
