@@ -25,6 +25,7 @@ export const Route = createFileRoute("/_authenticated/quiz")({
 
 const PER_Q_SECONDS = 15;
 const BASE_POINTS = 100;
+const DAILY_LIMIT = 5;
 
 type Phase = "setup" | "loading" | "playing" | "done";
 
@@ -55,7 +56,28 @@ function QuizGame() {
 
   useEffect(() => () => clearTick(), []);
 
+  const { data: todayCount = 0, refetch: refetchTodayCount } = useQuery({
+    queryKey: ["quiz-today-count", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const start = new Date(); start.setHours(0, 0, 0, 0);
+      const { count, error } = await supabase
+        .from("quiz_scores")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user!.id)
+        .gte("created_at", start.toISOString());
+      if (error) throw error;
+      return count ?? 0;
+    },
+  });
+  const remaining = Math.max(0, DAILY_LIMIT - todayCount);
+  const limitReached = remaining === 0;
+
   const start = async () => {
+    if (limitReached) {
+      toast.error(`Daily limit reached (${DAILY_LIMIT}/day). Come back tomorrow!`);
+      return;
+    }
     setPhase("loading");
     try {
       const { questions: qs } = await runGen({ data: { subject, difficulty, count: 10 } });
@@ -87,6 +109,7 @@ function QuizGame() {
     if (error) toast.error("Couldn't post score to leaderboard");
     else {
       qc.invalidateQueries({ queryKey: ["quiz-leaderboard"] });
+      refetchTodayCount();
     }
   };
 
@@ -161,6 +184,9 @@ function QuizGame() {
           </div>
           <h1 className="font-display text-3xl font-bold tracking-tight">Quiz Rush</h1>
           <p className="text-muted-foreground">10 rapid-fire questions · 15s each · streak bonuses</p>
+          <Badge variant={limitReached ? "destructive" : "outline"} className="mt-1">
+            {remaining} / {DAILY_LIMIT} quizzes left today
+          </Badge>
         </div>
 
         <Card className="shadow-elegant">
@@ -203,9 +229,11 @@ function QuizGame() {
               </div>
             </div>
 
-            <Button onClick={start} disabled={phase === "loading"} className="w-full" size="lg">
+            <Button onClick={start} disabled={phase === "loading" || limitReached} className="w-full" size="lg">
               {phase === "loading" ? (
                 <><Loader2 className="mr-2 size-4 animate-spin" /> Generating questions…</>
+              ) : limitReached ? (
+                <>Daily limit reached — try again tomorrow</>
               ) : (
                 <><Sparkles className="mr-2 size-4" /> Start Quiz</>
               )}
@@ -258,8 +286,8 @@ function QuizGame() {
             <Button variant="outline" className="flex-1" onClick={() => setPhase("setup")}>
               <RotateCcw className="mr-2 size-4" /> Change subject
             </Button>
-            <Button className="flex-1" onClick={start}>
-              <Zap className="mr-2 size-4" /> Play again
+            <Button className="flex-1" onClick={start} disabled={limitReached}>
+              <Zap className="mr-2 size-4" /> {limitReached ? "Limit reached" : "Play again"}
             </Button>
           </div>
         </Card>
