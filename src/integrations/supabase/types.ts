@@ -369,6 +369,11 @@ export type Database = {
           avatar_url: string | null
           bio: string | null
           created_at: string
+          cv_confidence: number | null
+          cv_note: string | null
+          cv_path: string | null
+          cv_status: string
+          cv_submitted_at: string | null
           exam_target: string | null
           full_name: string | null
           id: string
@@ -379,6 +384,11 @@ export type Database = {
           avatar_url?: string | null
           bio?: string | null
           created_at?: string
+          cv_confidence?: number | null
+          cv_note?: string | null
+          cv_path?: string | null
+          cv_status?: string
+          cv_submitted_at?: string | null
           exam_target?: string | null
           full_name?: string | null
           id: string
@@ -389,6 +399,11 @@ export type Database = {
           avatar_url?: string | null
           bio?: string | null
           created_at?: string
+          cv_confidence?: number | null
+          cv_note?: string | null
+          cv_path?: string | null
+          cv_status?: string
+          cv_submitted_at?: string | null
           exam_target?: string | null
           full_name?: string | null
           id?: string

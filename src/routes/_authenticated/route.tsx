@@ -1,10 +1,12 @@
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { createFileRoute, Outlet, redirect, useLocation, useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
 import { Separator } from "@/components/ui/separator";
 import { RouteProgress } from "@/components/route-progress";
 import { ThemeSwitcher } from "@/components/theme-switcher";
+import { useProfile, useIsTeacher } from "@/hooks/use-auth";
 
 
 export const Route = createFileRoute("/_authenticated")({
@@ -17,10 +19,26 @@ export const Route = createFileRoute("/_authenticated")({
   component: AuthedLayout,
 });
 
+function TeacherCvGate() {
+  const { data: profile } = useProfile();
+  const isTeacher = useIsTeacher();
+  const location = useLocation();
+  const navigate = useNavigate();
+  useEffect(() => {
+    if (!profile || !isTeacher) return;
+    const status = (profile as any).cv_status;
+    if (status !== "verified" && location.pathname !== "/teacher-verification") {
+      navigate({ to: "/teacher-verification", replace: true });
+    }
+  }, [profile, isTeacher, location.pathname, navigate]);
+  return null;
+}
+
 function AuthedLayout() {
   return (
     <SidebarProvider>
       <RouteProgress />
+      <TeacherCvGate />
       <AppSidebar />
       <SidebarInset className="bg-[radial-gradient(ellipse_at_top_left,_oklch(0.42_0.11_165_/_0.06),transparent_55%)]">
 
@@ -36,4 +54,3 @@ function AuthedLayout() {
     </SidebarProvider>
   );
 }
-
