@@ -357,6 +357,8 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
   const [other, setOther] = useState<Profile | null>(null);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [loaded, setLoaded] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editValue, setEditValue] = useState("");
