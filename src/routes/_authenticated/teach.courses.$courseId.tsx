@@ -49,7 +49,7 @@ function EditCoursePage() {
   });
 
   const updateCourse = useMutation({
-    mutationFn: async (patch: Partial<{ title: string; description: string | null; subject: string | null; published: boolean }>) => {
+    mutationFn: async (patch: Partial<{ title: string; description: string | null; subject: string | null; exam: string | null; level: string | null; published: boolean }>) => {
       const { error } = await supabase.from("courses").update(patch).eq("id", courseId);
       if (error) throw error;
     },
