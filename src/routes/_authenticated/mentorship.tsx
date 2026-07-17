@@ -615,8 +615,10 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
                         <Popover open={pickerFor === m.id} onOpenChange={(o) => setPickerFor(o ? m.id : null)}>
                           <PopoverAnchor asChild>
                             <div
-                              onDoubleClick={() => { if (!deleted && !editing) setPickerFor(m.id); }}
-                              className={`relative rounded-lg px-3 py-2 max-w-[75%] text-sm cursor-pointer select-none ${mine ? "bg-primary text-primary-foreground" : "bg-muted"} ${deleted ? "italic opacity-70" : ""}`}
+                              onPointerUp={(e) => { if (e.pointerType !== "mouse" || e.button === 0) handleBubbleTap(m.id, deleted || editing); }}
+                              onDoubleClick={(e) => { if ((e as unknown as PointerEvent).pointerType === "mouse" && !deleted && !editing) setPickerFor(m.id); }}
+                              className={`relative rounded-lg px-3 py-2 max-w-[75%] text-sm cursor-pointer select-none transition-transform duration-150 ${tappedId === m.id ? "scale-95" : "scale-100"} ${mine ? "bg-primary text-primary-foreground" : "bg-muted"} ${deleted ? "italic opacity-70" : ""}`}
+
                             >
                               {editing ? (
                                 <div className="flex flex-col gap-2 min-w-[200px]">
