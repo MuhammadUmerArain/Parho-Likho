@@ -1,6 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { useCurrentUser } from "@/hooks/use-auth";
 import { generateQuizGame, type QuizQuestion } from "@/lib/quiz.functions";
 import { SUBJECTS, LEVELS } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
@@ -9,12 +12,16 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Label } from "@/components/ui/label";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "sonner";
-import { Loader2, Trophy, Zap, Flame, CheckCircle2, XCircle, Timer, RotateCcw, Sparkles } from "lucide-react";
+import { Loader2, Trophy, Zap, Flame, CheckCircle2, XCircle, Timer, RotateCcw, Sparkles, Globe2, Medal, Crown } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/quiz")({
   component: QuizGame,
 });
+
 
 const PER_Q_SECONDS = 15;
 const BASE_POINTS = 100;
