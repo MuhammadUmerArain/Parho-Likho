@@ -103,8 +103,10 @@ function TeacherVerificationPage() {
                 <li>Full name and contact details</li>
                 <li>Academic qualifications (at least bachelor's) or documented teaching experience</li>
                 <li>Relevant subject expertise for competitive exams</li>
+                <li><span className="text-foreground font-medium">CNIC number</span> (13 digits, e.g. 12345-1234567-1) clearly printed on the CV</li>
+                <li><span className="text-foreground font-medium">Date of birth</span> — you must be 18 or older</li>
               </ul>
-              <p className="mt-2 text-xs">PDF or image, up to 8 MB. Verification is AI-driven and strict.</p>
+              <p className="mt-2 text-xs">PDF or image, up to 8 MB. Each CNIC can only be used once. Verification is AI-driven and strict.</p>
             </div>
 
             <div className="space-y-2">
