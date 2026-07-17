@@ -5,6 +5,7 @@ import { getStudyPlan, generateStudyPlan, type StudyPlan } from "@/lib/study-pla
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Sparkles, Clock, Target, Lightbulb, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
