@@ -13,6 +13,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiDoubtsRouteImport } from './routes/api/doubts'
+import { Route as AuthenticatedTeacherVerificationRouteImport } from './routes/_authenticated/teacher-verification'
 import { Route as AuthenticatedTasksRouteImport } from './routes/_authenticated/tasks'
 import { Route as AuthenticatedStudyPlanRouteImport } from './routes/_authenticated/study-plan'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
@@ -50,6 +51,12 @@ const ApiDoubtsRoute = ApiDoubtsRouteImport.update({
   path: '/api/doubts',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedTeacherVerificationRoute =
+  AuthenticatedTeacherVerificationRouteImport.update({
+    id: '/teacher-verification',
+    path: '/teacher-verification',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedTasksRoute = AuthenticatedTasksRouteImport.update({
   id: '/tasks',
   path: '/tasks',
@@ -156,6 +163,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AuthenticatedSettingsRoute
   '/study-plan': typeof AuthenticatedStudyPlanRoute
   '/tasks': typeof AuthenticatedTasksRoute
+  '/teacher-verification': typeof AuthenticatedTeacherVerificationRoute
   '/api/doubts': typeof ApiDoubtsRoute
   '/courses/$courseId': typeof AuthenticatedCoursesCourseIdRoute
   '/teach/courses': typeof AuthenticatedTeachCoursesRouteWithChildren
@@ -178,6 +186,7 @@ export interface FileRoutesByTo {
   '/settings': typeof AuthenticatedSettingsRoute
   '/study-plan': typeof AuthenticatedStudyPlanRoute
   '/tasks': typeof AuthenticatedTasksRoute
+  '/teacher-verification': typeof AuthenticatedTeacherVerificationRoute
   '/api/doubts': typeof ApiDoubtsRoute
   '/courses/$courseId': typeof AuthenticatedCoursesCourseIdRoute
   '/teach/courses': typeof AuthenticatedTeachCoursesRouteWithChildren
@@ -202,6 +211,7 @@ export interface FileRoutesById {
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/study-plan': typeof AuthenticatedStudyPlanRoute
   '/_authenticated/tasks': typeof AuthenticatedTasksRoute
+  '/_authenticated/teacher-verification': typeof AuthenticatedTeacherVerificationRoute
   '/api/doubts': typeof ApiDoubtsRoute
   '/_authenticated/courses/$courseId': typeof AuthenticatedCoursesCourseIdRoute
   '/_authenticated/teach/courses': typeof AuthenticatedTeachCoursesRouteWithChildren
@@ -226,6 +236,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/study-plan'
     | '/tasks'
+    | '/teacher-verification'
     | '/api/doubts'
     | '/courses/$courseId'
     | '/teach/courses'
@@ -248,6 +259,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/study-plan'
     | '/tasks'
+    | '/teacher-verification'
     | '/api/doubts'
     | '/courses/$courseId'
     | '/teach/courses'
@@ -271,6 +283,7 @@ export interface FileRouteTypes {
     | '/_authenticated/settings'
     | '/_authenticated/study-plan'
     | '/_authenticated/tasks'
+    | '/_authenticated/teacher-verification'
     | '/api/doubts'
     | '/_authenticated/courses/$courseId'
     | '/_authenticated/teach/courses'
@@ -314,6 +327,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/doubts'
       preLoaderRoute: typeof ApiDoubtsRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/teacher-verification': {
+      id: '/_authenticated/teacher-verification'
+      path: '/teacher-verification'
+      fullPath: '/teacher-verification'
+      preLoaderRoute: typeof AuthenticatedTeacherVerificationRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/tasks': {
       id: '/_authenticated/tasks'
@@ -477,6 +497,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedStudyPlanRoute: typeof AuthenticatedStudyPlanRoute
   AuthenticatedTasksRoute: typeof AuthenticatedTasksRoute
+  AuthenticatedTeacherVerificationRoute: typeof AuthenticatedTeacherVerificationRoute
   AuthenticatedTeachCoursesRoute: typeof AuthenticatedTeachCoursesRouteWithChildren
   AuthenticatedTeachLecturesRoute: typeof AuthenticatedTeachLecturesRoute
 }
@@ -495,6 +516,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedStudyPlanRoute: AuthenticatedStudyPlanRoute,
   AuthenticatedTasksRoute: AuthenticatedTasksRoute,
+  AuthenticatedTeacherVerificationRoute: AuthenticatedTeacherVerificationRoute,
   AuthenticatedTeachCoursesRoute: AuthenticatedTeachCoursesRouteWithChildren,
   AuthenticatedTeachLecturesRoute: AuthenticatedTeachLecturesRoute,
 }
