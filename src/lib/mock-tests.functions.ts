@@ -80,36 +80,57 @@ Rules:
 - correct_index is 0-based index into options.
 - Keep questions concise and unambiguous.`;
 
+    function extractQuestions(text: string): Question[] {
+      const parsed = safeParseJson(text) as { questions?: Question[] } | null;
+      if (parsed?.questions?.length) return parsed.questions;
+      // Fallback: parse individual question objects from possibly-truncated JSON.
+      const results: Question[] = [];
+      const regex = /\{\s*"question"\s*:[\s\S]*?"explanation"\s*:\s*"[^"]*"\s*\}/g;
+      const matches = text.match(regex) ?? [];
+      for (const m of matches) {
+        try {
+          const q = JSON.parse(m) as Question;
+          if (q && Array.isArray(q.options) && q.options.length === 4) results.push(q);
+        } catch {
+          // skip
+        }
+      }
+      return results;
+    }
+
     async function generateBatch(n: number, startIndex: number): Promise<Question[]> {
       try {
         const { text } = await generateText({
           model,
           prompt: buildPrompt(n, startIndex),
-          providerOptions: { lovable: { max_tokens: 8192 } },
+          maxOutputTokens: 8192,
         });
-        const parsed = safeParseJson(text) as { questions?: Question[] } | null;
-        return parsed?.questions ?? [];
+        return extractQuestions(text);
       } catch (error) {
         if (NoObjectGeneratedError.isInstance(error)) {
-          const parsed = safeParseJson(error.text ?? "") as { questions?: Question[] } | null;
-          return parsed?.questions ?? [];
+          return extractQuestions(error.text ?? "");
         }
-        throw error;
+        console.error("generateBatch failed:", error);
+        return [];
       }
     }
 
     // Chunk large requests to avoid output-token truncation.
-    const CHUNK = 20;
+    const CHUNK = 10;
     let questions: Question[] = [];
     let produced = 0;
-    while (produced < data.count) {
+    let failures = 0;
+    while (produced < data.count && failures < 2) {
       const remaining = data.count - produced;
       const n = Math.min(CHUNK, remaining);
       const batch = await generateBatch(n, produced);
-      if (!batch.length) break;
+      if (!batch.length) {
+        failures += 1;
+        continue;
+      }
       questions = questions.concat(batch);
       produced = questions.length;
-      if (batch.length < n) break; // model refused/truncated; stop early with what we have
+      if (batch.length < n) break;
     }
 
 
