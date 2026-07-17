@@ -11,9 +11,13 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "sonner";
-import { Send, UserPlus, Check, CheckCheck, X, MessageSquare, Search, ArrowLeft, Pencil, Trash2, Paperclip, FileText, Loader2, Download } from "lucide-react";
+import { Send, UserPlus, Check, CheckCheck, X, MessageSquare, Search, ArrowLeft, Pencil, Trash2, Paperclip, FileText, Loader2, Download, MoreVertical, Ban, Flag } from "lucide-react";
 import { markMentorshipRead, useUnreadPerMentorship } from "@/hooks/use-unread-mentorships";
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from "@/components/ui/context-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 import { containsProfanity } from "@/lib/profanity";
 
 import {
@@ -370,6 +374,12 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
   const didInitialScrollRef = useRef(false);
   const longPressTimerRef = useRef<number | null>(null);
   const longPressFiredRef = useRef(false);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportReason, setReportReason] = useState("");
+  const [reportDetails, setReportDetails] = useState("");
+  const [reportSubmitting, setReportSubmitting] = useState(false);
+  const [confirmBlockOpen, setConfirmBlockOpen] = useState(false);
+  const [confirmDeleteChatOpen, setConfirmDeleteChatOpen] = useState(false);
 
   const clearLongPress = () => {
     if (longPressTimerRef.current !== null) {
@@ -502,7 +512,12 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
     setSending(true);
     const { error } = await supabase.from("mentorship_messages").insert({ mentorship_id: mentorshipId, sender_id: userId, body });
     setSending(false);
-    if (error) return toast.error(error.message);
+    if (error) {
+      const msg = /disabled between these users/i.test(error.message)
+        ? "You can't message this user (blocked)."
+        : error.message;
+      return toast.error(msg);
+    }
     setInput("");
   };
 
@@ -572,6 +587,43 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
     if (error) toast.error(error.message);
   };
 
+  const doBlockUser = async () => {
+    if (!other) return;
+    setConfirmBlockOpen(false);
+    const { error } = await supabase.from("user_blocks").insert({ blocker_id: userId, blocked_id: other.id });
+    if (error) return toast.error(error.message);
+    // Also end the mentorship so it disappears from active list
+    await supabase.from("mentorships").update({ status: "blocked" }).eq("id", mentorshipId);
+    toast.success(`${other.full_name ?? "User"} blocked`);
+    onBack();
+  };
+
+  const submitReport = async () => {
+    if (!other || !reportReason) return;
+    setReportSubmitting(true);
+    const { error } = await supabase.from("user_reports").insert({
+      reporter_id: userId,
+      reported_id: other.id,
+      mentorship_id: mentorshipId,
+      reason: reportReason,
+      details: reportDetails.trim() || null,
+    });
+    setReportSubmitting(false);
+    if (error) return toast.error(error.message);
+    setReportOpen(false);
+    setReportReason("");
+    setReportDetails("");
+    toast.success("Report submitted. Our team will review it.");
+  };
+
+  const doDeleteChat = async () => {
+    setConfirmDeleteChatOpen(false);
+    const { error } = await supabase.from("mentorship_messages").delete().eq("mentorship_id", mentorshipId);
+    if (error) return toast.error(error.message);
+    toast.success("Chat deleted");
+    setMessages([]);
+    onBack();
+  };
 
   return (
     <Card className="flex flex-col h-[calc(100vh-12rem)]">
@@ -583,6 +635,25 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
             <CardTitle className="text-base truncate">{other?.full_name ?? "Chat"}</CardTitle>
             <p className="text-xs text-muted-foreground truncate">{other?.bio ?? ""}</p>
           </div>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" aria-label="More options">
+                <MoreVertical className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="min-w-[180px]">
+              <DropdownMenuItem onSelect={() => setReportOpen(true)}>
+                <Flag className="h-4 w-4 mr-2" /> Report user
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => setConfirmBlockOpen(true)} className="text-destructive focus:text-destructive">
+                <Ban className="h-4 w-4 mr-2" /> Block user
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={() => setConfirmDeleteChatOpen(true)} className="text-destructive focus:text-destructive">
+                <Trash2 className="h-4 w-4 mr-2" /> Delete chat
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </CardHeader>
       <ScrollArea className="flex-1" ref={scrollRootRef as never}>
@@ -717,6 +788,94 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <AlertDialog open={confirmBlockOpen} onOpenChange={setConfirmBlockOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Block {other?.full_name ?? "this user"}?</AlertDialogTitle>
+            <AlertDialogDescription>
+              They will no longer be able to message you, and this conversation will be closed. You can unblock them later from settings.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={doBlockUser} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              Block
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={confirmDeleteChatOpen} onOpenChange={setConfirmDeleteChatOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete entire chat?</AlertDialogTitle>
+            <AlertDialogDescription>
+              All messages in this conversation will be permanently deleted for both participants. This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={doDeleteChat} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              Delete chat
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <Dialog open={reportOpen} onOpenChange={setReportOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Report {other?.full_name ?? "user"}</DialogTitle>
+            <DialogDescription>
+              Tell us what's wrong. Our team reviews every report.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div className="space-y-2">
+              <Label>Reason</Label>
+              <div className="grid grid-cols-1 gap-1.5">
+                {[
+                  "Harassment or bullying",
+                  "Inappropriate content",
+                  "Spam or scam",
+                  "Impersonation",
+                  "Hate speech",
+                  "Other",
+                ].map((r) => (
+                  <label key={r} className="flex items-center gap-2 rounded-md border p-2 text-sm cursor-pointer hover:bg-accent">
+                    <input
+                      type="radio"
+                      name="report-reason"
+                      value={r}
+                      checked={reportReason === r}
+                      onChange={(e) => setReportReason(e.target.value)}
+                    />
+                    {r}
+                  </label>
+                ))}
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="report-details">Details (optional)</Label>
+              <Textarea
+                id="report-details"
+                placeholder="Add any context that will help our team…"
+                value={reportDetails}
+                onChange={(e) => setReportDetails(e.target.value)}
+                rows={3}
+                maxLength={1000}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setReportOpen(false)}>Cancel</Button>
+            <Button onClick={submitReport} disabled={!reportReason || reportSubmitting}>
+              {reportSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Submit report"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </Card>
   );
 }
