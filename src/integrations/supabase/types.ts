@@ -394,6 +394,45 @@ export type Database = {
         }
         Relationships: []
       }
+      quiz_scores: {
+        Row: {
+          accuracy: number
+          best_streak: number
+          correct_count: number
+          created_at: string
+          difficulty: string
+          id: string
+          score: number
+          subject: string
+          total_questions: number
+          user_id: string
+        }
+        Insert: {
+          accuracy?: number
+          best_streak?: number
+          correct_count: number
+          created_at?: string
+          difficulty: string
+          id?: string
+          score: number
+          subject: string
+          total_questions: number
+          user_id: string
+        }
+        Update: {
+          accuracy?: number
+          best_streak?: number
+          correct_count?: number
+          created_at?: string
+          difficulty?: string
+          id?: string
+          score?: number
+          subject?: string
+          total_questions?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       study_plans: {
         Row: {
           generated_at: string
@@ -530,6 +569,18 @@ export type Database = {
           best_score: number
           full_name: string
           student_id: string
+        }[]
+      }
+      get_quiz_leaderboard: {
+        Args: { p_limit?: number; p_period?: string }
+        Returns: {
+          avatar_url: string
+          avg_score: number
+          best_score: number
+          best_streak: number
+          full_name: string
+          plays: number
+          user_id: string
         }[]
       }
       has_role: {
