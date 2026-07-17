@@ -42,10 +42,25 @@ function Dashboard() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-8">
-      <div>
-        <h1 className="font-display text-3xl font-semibold">Welcome back{profile?.full_name ? `, ${profile.full_name.split(" ")[0]}` : ""} 👋</h1>
-        <p className="mt-1 text-muted-foreground">{isTeacher ? "Here's what's happening in your classroom." : "Your prep at a glance."}</p>
-      </div>
+      {/* Hero */}
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-emerald p-6 text-primary-foreground shadow-elegant sm:p-8">
+        <div className="pointer-events-none absolute -right-16 -top-16 size-64 rounded-full bg-gold/25 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 -left-10 size-72 rounded-full bg-[oklch(0.62_0.14_165_/_0.35)] blur-3xl" />
+        <div className="relative">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/85 backdrop-blur">
+            <Sparkles className="size-3" /> {isTeacher ? "Teacher console" : "Your prep, curated"}
+          </span>
+          <h1 className="mt-4 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+            {isTeacher ? "Welcome back" : "Welcome back"}
+            {profile?.full_name ? <span className="text-gold">, {profile.full_name.split(" ")[0]}</span> : ""}
+          </h1>
+          <p className="mt-2 max-w-xl text-sm text-white/75 sm:text-base">
+            {isTeacher
+              ? "Manage your courses, lectures, and mentees from one place."
+              : "AI mock tests, personalized study plans, and everything you need for competitive exams."}
+          </p>
+        </div>
+      </section>
 
       {isTeacher ? (
         <div className="grid gap-4 md:grid-cols-3">
@@ -54,8 +69,8 @@ function Dashboard() {
           <StatCard label="Enrolled students" value={stats?.students ?? 0} icon={MessageSquareHeart} />
         </div>
       ) : (
-        <div className="grid gap-4 md:grid-cols-4">
-          <StatCard label="Avg. mock score" value={`${stats?.avg ?? 0}%`} icon={LineChart} />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <StatCard label="Avg. mock score" value={`${stats?.avg ?? 0}%`} icon={LineChart} accent />
           <StatCard label="Attempts" value={stats?.attempts ?? 0} icon={Brain} />
           <StatCard label="Courses enrolled" value={stats?.enrollments ?? 0} icon={BookOpen} />
           <StatCard label="Open tasks" value={stats?.openTasks ?? 0} icon={ListChecks} />
@@ -63,20 +78,23 @@ function Dashboard() {
       )}
 
       {!isTeacher && (
-        <Card className="p-6">
-          <div className="flex items-center justify-between">
-            <div>
+        <Card className="overflow-hidden border-border/60 p-6 shadow-soft">
+          <div className="flex items-center justify-between gap-4">
+            <div className="min-w-0">
               <h3 className="font-display text-lg font-semibold">Overall progress</h3>
               <p className="text-sm text-muted-foreground">Based on your recent attempts and study plan completion.</p>
             </div>
-            <span className="text-2xl font-semibold">{stats?.avg ?? 0}%</span>
+            <span className="font-display text-3xl font-bold tabular-nums text-primary">{stats?.avg ?? 0}%</span>
           </div>
-          <Progress value={stats?.avg ?? 0} className="mt-4" />
+          <Progress value={stats?.avg ?? 0} className="mt-5 h-2" />
         </Card>
       )}
 
       <div>
-        <h2 className="font-display text-xl font-semibold mb-4">Quick actions</h2>
+        <div className="mb-4 flex items-end justify-between">
+          <h2 className="font-display text-xl font-semibold tracking-tight">Quick actions</h2>
+          <span className="text-xs text-muted-foreground">Jump back in</span>
+        </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {isTeacher ? (
             <>
@@ -88,7 +106,7 @@ function Dashboard() {
             </>
           ) : (
             <>
-              <ActionCard to="/mock-tests" icon={Brain} title="Take a mock test" body="AI generates it for you." />
+              <ActionCard to="/mock-tests" icon={Brain} title="Take a mock test" body="AI generates it for you." featured />
               <ActionCard to="/study-plan" icon={Sparkles} title="Get a study plan" body="Personalized to your gaps." />
               <ActionCard to="/materials" icon={LibraryBig} title="Browse materials" body="Past papers, notes, guides." />
               <ActionCard to="/courses" icon={BookOpen} title="Explore courses" body="Learn from teachers." />
@@ -102,25 +120,42 @@ function Dashboard() {
   );
 }
 
-function StatCard({ label, value, icon: Icon }: { label: string; value: number | string; icon: React.ComponentType<{ className?: string }> }) {
+function StatCard({ label, value, icon: Icon, accent }: { label: string; value: number | string; icon: React.ComponentType<{ className?: string }>; accent?: boolean }) {
   return (
-    <Card className="p-5">
+    <Card className="group relative overflow-hidden border-border/60 p-5 shadow-soft transition hover:-translate-y-0.5 hover:shadow-elegant">
       <div className="flex items-center justify-between">
-        <span className="text-sm text-muted-foreground">{label}</span>
-        <Icon className="size-4 text-muted-foreground" />
+        <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">{label}</span>
+        <div className={`grid size-8 place-items-center rounded-lg ${accent ? "bg-gradient-gold text-gold-foreground shadow-gold" : "bg-primary/10 text-primary"}`}>
+          <Icon className="size-4" />
+        </div>
       </div>
-      <div className="mt-2 font-display text-3xl font-semibold">{value}</div>
+      <div className="mt-3 font-display text-3xl font-bold tabular-nums tracking-tight">{value}</div>
     </Card>
   );
 }
 
-function ActionCard({ to, icon: Icon, title, body }: { to: string; icon: React.ComponentType<{ className?: string }>; title: string; body: string }) {
+function ActionCard({ to, icon: Icon, title, body, featured }: { to: string; icon: React.ComponentType<{ className?: string }>; title: string; body: string; featured?: boolean }) {
   return (
-    <Card className="p-5 hover:shadow-[var(--shadow-soft)] transition">
-      <div className="grid size-10 place-items-center rounded-lg bg-primary/10 text-primary"><Icon className="size-5" /></div>
-      <h3 className="mt-3 font-semibold">{title}</h3>
-      <p className="mt-1 text-sm text-muted-foreground">{body}</p>
-      <Button asChild variant="link" className="mt-2 px-0"><Link to={to}>Open →</Link></Button>
-    </Card>
+    <Link
+      to={to}
+      className={`group relative block overflow-hidden rounded-2xl border p-5 shadow-soft transition hover:-translate-y-0.5 hover:shadow-elegant ${
+        featured
+          ? "border-transparent bg-gradient-emerald text-primary-foreground"
+          : "border-border/60 bg-card"
+      }`}
+    >
+      {featured && <div className="pointer-events-none absolute -right-12 -top-12 size-40 rounded-full bg-gold/20 blur-2xl" />}
+      <div className="relative">
+        <div className={`grid size-10 place-items-center rounded-xl ${featured ? "bg-white/15 text-white backdrop-blur" : "bg-primary/10 text-primary"}`}>
+          <Icon className="size-5" />
+        </div>
+        <h3 className={`mt-4 font-display text-base font-semibold ${featured ? "text-white" : ""}`}>{title}</h3>
+        <p className={`mt-1 text-sm ${featured ? "text-white/75" : "text-muted-foreground"}`}>{body}</p>
+        <div className={`mt-3 inline-flex items-center gap-1 text-sm font-medium ${featured ? "text-gold" : "text-primary"}`}>
+          Open <span aria-hidden className="transition group-hover:translate-x-0.5">→</span>
+        </div>
+      </div>
+    </Link>
   );
 }
+
