@@ -68,12 +68,27 @@ function MaterialsPage() {
   });
 
   async function download(m: { file_path: string | null; file_url: string | null; title: string }) {
-    if (m.file_path) {
-      const { data, error } = await supabase.storage.from("materials").createSignedUrl(m.file_path, 60);
-      if (error) return toast.error(error.message);
-      window.open(data.signedUrl, "_blank");
-    } else if (m.file_url) {
-      window.open(m.file_url, "_blank");
+    try {
+      let url: string | null = null;
+      if (m.file_path) {
+        const { data, error } = await supabase.storage
+          .from("materials")
+          .createSignedUrl(m.file_path, 60, { download: m.title || true });
+        if (error) throw error;
+        url = data.signedUrl;
+      } else if (m.file_url) {
+        url = m.file_url;
+      }
+      if (!url) return;
+      const a = document.createElement("a");
+      a.href = url;
+      a.rel = "noopener";
+      a.download = m.title || "";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    } catch (e: any) {
+      toast.error(e?.message ?? "Download failed");
     }
   }
 
