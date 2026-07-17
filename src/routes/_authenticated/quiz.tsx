@@ -25,6 +25,7 @@ export const Route = createFileRoute("/_authenticated/quiz")({
 
 const PER_Q_SECONDS = 15;
 const BASE_POINTS = 100;
+const DAILY_LIMIT = 5;
 
 type Phase = "setup" | "loading" | "playing" | "done";
 
