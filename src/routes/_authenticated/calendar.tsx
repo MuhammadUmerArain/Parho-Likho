@@ -180,8 +180,11 @@ function CalendarPage() {
               mode="single"
               selected={selectedDate}
               onSelect={(d) => d && setSelectedDate(startOfDay(d))}
-              modifiers={{ hasEvent: eventDates }}
-              modifiersClassNames={{ hasEvent: "font-bold underline decoration-primary decoration-2 underline-offset-4" }}
+              modifiers={{ hasEvent: eventDates, isExam: examDates }}
+              modifiersClassNames={{
+                hasEvent: "font-bold underline decoration-primary decoration-2 underline-offset-4",
+                isExam: "bg-rose-500/10 text-rose-700 dark:text-rose-300",
+              }}
               className={cn("pointer-events-auto")}
             />
           </CardContent>
@@ -217,6 +220,26 @@ function CalendarPage() {
                 <div className="space-y-2">
                   {upcoming.map((e) => (
                     <EventRow key={e.id} event={e} onEdit={() => openEdit(e)} onDelete={() => remove.mutate(e.id)} showDate />
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {upcomingExams.length > 0 && (
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <GraduationCap className="h-5 w-5" /> Competitive exam schedule
+                </CardTitle>
+                <p className="text-xs text-muted-foreground">
+                  Typical dates for major admission tests. Confirm official dates on each board's website.
+                </p>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-2">
+                  {upcomingExams.map((e) => (
+                    <EventRow key={e.id} event={e} onEdit={() => setSelectedDate(startOfDay(parseISO(e.starts_at)))} onDelete={() => {}} showDate />
                   ))}
                 </div>
               </CardContent>
