@@ -12,10 +12,11 @@ import { Badge } from "@/components/ui/badge";
 import { Calendar } from "@/components/ui/calendar";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogTrigger } from "@/components/ui/dialog";
-import { CalendarIcon, Plus, Trash2, Clock } from "lucide-react";
+import { CalendarIcon, Plus, Trash2, Clock, ExternalLink, GraduationCap } from "lucide-react";
 import { toast } from "sonner";
 import { format, isSameDay, parseISO, startOfDay } from "date-fns";
 import { cn } from "@/lib/utils";
+import { PUBLIC_EXAMS, type PublicExam } from "@/lib/constants";
 
 export const Route = createFileRoute("/_authenticated/calendar")({
   head: () => ({ meta: [{ title: "Calendar — Parho Likho" }] }),
@@ -32,6 +33,12 @@ type CEvent = {
   ends_at: string | null;
 };
 
+type DisplayEvent = CEvent & {
+  source: "user" | "public";
+  exam?: string;
+  url?: string;
+};
+
 const KINDS = [
   { value: "study", label: "Study" },
   { value: "exam", label: "Exam" },
@@ -46,6 +53,7 @@ const KIND_COLORS: Record<string, string> = {
   lecture: "bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30",
   deadline: "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30",
   reminder: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30",
+  public_exam: "bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30",
 };
 
 function toLocalInputValue(iso: string) {
@@ -61,7 +69,7 @@ function CalendarPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<CEvent | null>(null);
 
-  const { data: events = [], isLoading } = useQuery({
+  const { data: userEvents = [], isLoading } = useQuery({
     queryKey: ["calendar-events", user?.id],
     enabled: !!user,
     queryFn: async () => {
@@ -74,8 +82,33 @@ function CalendarPage() {
     },
   });
 
+  const publicExamEvents = useMemo<DisplayEvent[]>(
+    () =>
+      PUBLIC_EXAMS.map((p) => ({
+        id: `public:${p.id}`,
+        user_id: "public",
+        title: p.title,
+        description: p.description,
+        kind: "public_exam",
+        starts_at: new Date(p.starts_at).toISOString(),
+        ends_at: p.ends_at ? new Date(p.ends_at).toISOString() : null,
+        source: "public" as const,
+        exam: p.exam,
+        url: p.url,
+      })),
+    [],
+  );
+
+  const events = useMemo<DisplayEvent[]>(
+    () =>
+      [...userEvents.map((e) => ({ ...e, source: "user" as const })), ...publicExamEvents].sort(
+        (a, b) => a.starts_at.localeCompare(b.starts_at),
+      ),
+    [userEvents, publicExamEvents],
+  );
+
   const eventsByDay = useMemo(() => {
-    const map = new Map<string, CEvent[]>();
+    const map = new Map<string, DisplayEvent[]>();
     events.forEach((e) => {
       const key = format(parseISO(e.starts_at), "yyyy-MM-dd");
       map.set(key, [...(map.get(key) ?? []), e]);
@@ -84,6 +117,10 @@ function CalendarPage() {
   }, [events]);
 
   const eventDates = useMemo(() => Array.from(eventsByDay.keys()).map((k) => parseISO(k)), [eventsByDay]);
+  const examDates = useMemo(
+    () => publicExamEvents.map((e) => parseISO(e.starts_at)),
+    [publicExamEvents],
+  );
 
   const dayEvents = useMemo(() => {
     return events.filter((e) => isSameDay(parseISO(e.starts_at), selectedDate));
@@ -91,8 +128,16 @@ function CalendarPage() {
 
   const upcoming = useMemo(() => {
     const now = new Date();
-    return events.filter((e) => parseISO(e.starts_at) >= now).slice(0, 5);
+    return events.filter((e) => parseISO(e.starts_at) >= now).slice(0, 6);
   }, [events]);
+
+  const upcomingExams = useMemo(() => {
+    const now = new Date();
+    return publicExamEvents
+      .filter((e) => parseISO(e.starts_at) >= now)
+      .sort((a, b) => a.starts_at.localeCompare(b.starts_at))
+      .slice(0, 6);
+  }, [publicExamEvents]);
 
   const remove = useMutation({
     mutationFn: async (id: string) => {
@@ -111,7 +156,8 @@ function CalendarPage() {
     setDialogOpen(true);
   };
 
-  const openEdit = (ev: CEvent) => {
+  const openEdit = (ev: DisplayEvent) => {
+    if (ev.source === "public") return; // read-only
     setEditing(ev);
     setDialogOpen(true);
   };
@@ -135,8 +181,11 @@ function CalendarPage() {
               mode="single"
               selected={selectedDate}
               onSelect={(d) => d && setSelectedDate(startOfDay(d))}
-              modifiers={{ hasEvent: eventDates }}
-              modifiersClassNames={{ hasEvent: "font-bold underline decoration-primary decoration-2 underline-offset-4" }}
+              modifiers={{ hasEvent: eventDates, isExam: examDates }}
+              modifiersClassNames={{
+                hasEvent: "font-bold underline decoration-primary decoration-2 underline-offset-4",
+                isExam: "bg-rose-500/10 text-rose-700 dark:text-rose-300",
+              }}
               className={cn("pointer-events-auto")}
             />
           </CardContent>
@@ -177,6 +226,26 @@ function CalendarPage() {
               </CardContent>
             </Card>
           )}
+
+          {upcomingExams.length > 0 && (
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <GraduationCap className="h-5 w-5" /> Competitive exam schedule
+                </CardTitle>
+                <p className="text-xs text-muted-foreground">
+                  Typical dates for major admission tests. Confirm official dates on each board's website.
+                </p>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-2">
+                  {upcomingExams.map((e) => (
+                    <EventRow key={e.id} event={e} onEdit={() => setSelectedDate(startOfDay(parseISO(e.starts_at)))} onDelete={() => {}} showDate />
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          )}
         </div>
       </div>
 
@@ -191,25 +260,36 @@ function CalendarPage() {
   );
 }
 
-function EventRow({ event, onEdit, onDelete, showDate }: { event: CEvent; onEdit: () => void; onDelete: () => void; showDate?: boolean }) {
+function EventRow({ event, onEdit, onDelete, showDate }: { event: DisplayEvent; onEdit: () => void; onDelete: () => void; showDate?: boolean }) {
   const start = parseISO(event.starts_at);
+  const isPublic = event.source === "public";
   return (
     <div className="flex items-start gap-3 p-3 rounded-lg border hover:bg-muted/50 transition-colors">
       <button onClick={onEdit} className="flex-1 min-w-0 text-left">
         <div className="flex items-center gap-2 flex-wrap">
-          <Badge variant="outline" className={cn("text-xs", KIND_COLORS[event.kind] ?? "")}>{event.kind}</Badge>
+          <Badge variant="outline" className={cn("text-xs", KIND_COLORS[event.kind] ?? "")}>
+            {isPublic ? event.exam ?? "Exam" : event.kind}
+          </Badge>
           <span className="font-medium truncate">{event.title}</span>
         </div>
         <div className="flex items-center gap-1 text-xs text-muted-foreground mt-1">
           <Clock className="h-3 w-3" />
-          {showDate ? format(start, "MMM d, h:mm a") : format(start, "h:mm a")}
-          {event.ends_at && ` – ${format(parseISO(event.ends_at), "h:mm a")}`}
+          {showDate ? format(start, "MMM d, yyyy") : format(start, "h:mm a")}
+          {!isPublic && event.ends_at && ` – ${format(parseISO(event.ends_at), "h:mm a")}`}
         </div>
         {event.description && <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{event.description}</p>}
       </button>
-      <Button variant="ghost" size="icon" onClick={onDelete} className="shrink-0">
-        <Trash2 className="h-4 w-4" />
-      </Button>
+      {isPublic ? (
+        event.url ? (
+          <a href={event.url} target="_blank" rel="noreferrer" className="shrink-0">
+            <Button variant="ghost" size="icon" asChild={false}><ExternalLink className="h-4 w-4" /></Button>
+          </a>
+        ) : null
+      ) : (
+        <Button variant="ghost" size="icon" onClick={onDelete} className="shrink-0">
+          <Trash2 className="h-4 w-4" />
+        </Button>
+      )}
     </div>
   );
 }
