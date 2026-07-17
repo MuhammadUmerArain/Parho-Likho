@@ -384,17 +384,21 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
     setPressedId(null);
   };
 
-  const startLongPress = (id: string, disabled: boolean) => {
+  const startLongPress = (id: string, disabled: boolean, target: HTMLElement) => {
     if (disabled) return;
-    // Close any currently-open popup so only one exists at a time.
-    setPickerFor((prev) => (prev && prev !== id ? null : prev));
     longPressFiredRef.current = false;
     setPressedId(id);
     longPressTimerRef.current = window.setTimeout(() => {
       longPressFiredRef.current = true;
-      setPickerFor(id);
       setPressedId(null);
       if (navigator.vibrate) navigator.vibrate(15);
+      const rect = target.getBoundingClientRect();
+      target.dispatchEvent(new MouseEvent("contextmenu", {
+        bubbles: true,
+        cancelable: true,
+        clientX: rect.left + rect.width / 2,
+        clientY: rect.top + rect.height / 2,
+      }));
     }, 450);
   };
 
