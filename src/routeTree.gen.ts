@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ApiDoubtsRouteImport } from './routes/api/doubts'
 import { Route as AuthenticatedTasksRouteImport } from './routes/_authenticated/tasks'
 import { Route as AuthenticatedStudyPlanRouteImport } from './routes/_authenticated/study-plan'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
@@ -40,6 +41,11 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiDoubtsRoute = ApiDoubtsRouteImport.update({
+  id: '/api/doubts',
+  path: '/api/doubts',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedTasksRoute = AuthenticatedTasksRouteImport.update({
@@ -136,6 +142,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AuthenticatedSettingsRoute
   '/study-plan': typeof AuthenticatedStudyPlanRoute
   '/tasks': typeof AuthenticatedTasksRoute
+  '/api/doubts': typeof ApiDoubtsRoute
   '/courses/$courseId': typeof AuthenticatedCoursesCourseIdRoute
   '/teach/courses': typeof AuthenticatedTeachCoursesRouteWithChildren
   '/teach/lectures': typeof AuthenticatedTeachLecturesRoute
@@ -155,6 +162,7 @@ export interface FileRoutesByTo {
   '/settings': typeof AuthenticatedSettingsRoute
   '/study-plan': typeof AuthenticatedStudyPlanRoute
   '/tasks': typeof AuthenticatedTasksRoute
+  '/api/doubts': typeof ApiDoubtsRoute
   '/courses/$courseId': typeof AuthenticatedCoursesCourseIdRoute
   '/teach/courses': typeof AuthenticatedTeachCoursesRouteWithChildren
   '/teach/lectures': typeof AuthenticatedTeachLecturesRoute
@@ -176,6 +184,7 @@ export interface FileRoutesById {
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/study-plan': typeof AuthenticatedStudyPlanRoute
   '/_authenticated/tasks': typeof AuthenticatedTasksRoute
+  '/api/doubts': typeof ApiDoubtsRoute
   '/_authenticated/courses/$courseId': typeof AuthenticatedCoursesCourseIdRoute
   '/_authenticated/teach/courses': typeof AuthenticatedTeachCoursesRouteWithChildren
   '/_authenticated/teach/lectures': typeof AuthenticatedTeachLecturesRoute
@@ -197,6 +206,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/study-plan'
     | '/tasks'
+    | '/api/doubts'
     | '/courses/$courseId'
     | '/teach/courses'
     | '/teach/lectures'
@@ -216,6 +226,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/study-plan'
     | '/tasks'
+    | '/api/doubts'
     | '/courses/$courseId'
     | '/teach/courses'
     | '/teach/lectures'
@@ -236,6 +247,7 @@ export interface FileRouteTypes {
     | '/_authenticated/settings'
     | '/_authenticated/study-plan'
     | '/_authenticated/tasks'
+    | '/api/doubts'
     | '/_authenticated/courses/$courseId'
     | '/_authenticated/teach/courses'
     | '/_authenticated/teach/lectures'
@@ -246,6 +258,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  ApiDoubtsRoute: typeof ApiDoubtsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -269,6 +282,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/doubts': {
+      id: '/api/doubts'
+      path: '/api/doubts'
+      fullPath: '/api/doubts'
+      preLoaderRoute: typeof ApiDoubtsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/tasks': {
@@ -444,6 +464,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  ApiDoubtsRoute: ApiDoubtsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

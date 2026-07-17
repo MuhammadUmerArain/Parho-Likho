@@ -28,7 +28,7 @@ export const Route = createFileRoute("/api/doubts")({
         const result = streamText({
           model: gateway("google/gemini-3-flash-preview"),
           system: SYSTEM,
-          messages: convertToModelMessages(messages),
+          messages: await convertToModelMessages(messages),
         });
 
         return result.toTextStreamResponse();
