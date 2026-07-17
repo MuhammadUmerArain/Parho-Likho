@@ -108,7 +108,7 @@ export function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton asChild size="lg">
-              <Link to="/settings">
+              <Link to="/profile">
                 <Avatar className="size-7">
                   {profile?.avatar_url ? <AvatarImage src={profile.avatar_url} /> : null}
                   <AvatarFallback className="text-xs">{initials}</AvatarFallback>
