@@ -12,7 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "sonner";
 import { Send, UserPlus, Check, X, MessageSquare, Search, ArrowLeft } from "lucide-react";
-import { markMentorshipRead } from "@/hooks/use-unread-mentorships";
+import { markMentorshipRead, useUnreadPerMentorship } from "@/hooks/use-unread-mentorships";
 
 export const Route = createFileRoute("/_authenticated/mentorship")({
   head: () => ({ meta: [{ title: "Mentorship — Parho Likho" }] }),
@@ -101,6 +101,9 @@ function MyMentorships({ userId, isTeacher, onOpen }: { userId: string; isTeache
     },
   });
 
+  const ids = useMemo(() => (data ?? []).map((m) => m.id), [data]);
+  const unread = useUnreadPerMentorship(ids);
+
   if (isLoading) return <p className="text-sm text-muted-foreground">Loading…</p>;
   if (!data?.length) {
     return (
@@ -114,18 +117,29 @@ function MyMentorships({ userId, isTeacher, onOpen }: { userId: string; isTeache
     <div className="grid gap-3 md:grid-cols-2">
       {data.map((m) => {
         const other = userId === m.student_id ? m.teacher : m.student;
+        const count = unread[m.id] ?? 0;
         return (
           <Card key={m.id} className="cursor-pointer hover:border-primary transition-colors" onClick={() => onOpen(m.id)}>
             <CardContent className="p-4 flex items-center gap-3">
-              <Avatar>
-                <AvatarImage src={other?.avatar_url ?? undefined} />
-                <AvatarFallback>{initials(other?.full_name)}</AvatarFallback>
-              </Avatar>
+              <div className="relative">
+                <Avatar>
+                  <AvatarImage src={other?.avatar_url ?? undefined} />
+                  <AvatarFallback>{initials(other?.full_name)}</AvatarFallback>
+                </Avatar>
+                {count > 0 && (
+                  <span className="absolute -top-1 -right-1 h-5 min-w-5 px-1 rounded-full bg-destructive text-destructive-foreground text-[10px] font-semibold flex items-center justify-center ring-2 ring-background">
+                    {count > 9 ? "9+" : count}
+                  </span>
+                )}
+              </div>
               <div className="flex-1 min-w-0">
-                <p className="font-medium truncate">{other?.full_name ?? "Unknown"}</p>
+                <div className="flex items-center gap-2">
+                  <p className={`truncate ${count > 0 ? "font-semibold" : "font-medium"}`}>{other?.full_name ?? "Unknown"}</p>
+                  {count > 0 && <Badge variant="destructive" className="h-5 px-1.5 text-[10px]">{count > 9 ? "9+ new" : `${count} new`}</Badge>}
+                </div>
                 <p className="text-xs text-muted-foreground truncate">{other?.bio ?? (userId === m.student_id ? "Teacher" : "Student")}</p>
               </div>
-              <MessageSquare className="h-4 w-4 text-muted-foreground" />
+              <MessageSquare className={`h-4 w-4 ${count > 0 ? "text-primary" : "text-muted-foreground"}`} />
             </CardContent>
           </Card>
         );

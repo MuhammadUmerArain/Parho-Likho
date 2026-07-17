@@ -89,3 +89,62 @@ export function useUnreadMentorships() {
 
   return state;
 }
+
+/**
+ * Returns a map of mentorshipId -> unread message count for the current user.
+ */
+export function useUnreadPerMentorship(mentorshipIds: string[]) {
+  const { data: user } = useCurrentUser();
+  const [counts, setCounts] = useState<Record<string, number>>({});
+  const key = mentorshipIds.slice().sort().join(",");
+
+  const recompute = useCallback(async () => {
+    if (!user || mentorshipIds.length === 0) {
+      setCounts({});
+      return;
+    }
+    const { data: msgs } = await supabase
+      .from("mentorship_messages")
+      .select("mentorship_id, sender_id, created_at")
+      .in("mentorship_id", mentorshipIds)
+      .neq("sender_id", user.id);
+
+    const per: Record<string, number> = {};
+    (msgs ?? []).forEach((m) => {
+      const mid = m.mentorship_id as string;
+      const t = Date.parse(m.created_at as string);
+      const lr = getLastRead(mid);
+      if (t > lr) per[mid] = (per[mid] ?? 0) + 1;
+    });
+    setCounts(per);
+  }, [user, key]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    void recompute();
+    if (!user || mentorshipIds.length === 0) return;
+
+    const channel = supabase
+      .channel(`unread-per-mentorship-${user.id}`)
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "mentorship_messages" },
+        (payload) => {
+          const mid = (payload.new as { mentorship_id?: string }).mentorship_id;
+          if (mid && mentorshipIds.includes(mid)) void recompute();
+        },
+      )
+      .subscribe();
+
+    const onRead = () => { void recompute(); };
+    window.addEventListener(READ_EVENT, onRead);
+    window.addEventListener("focus", onRead);
+
+    return () => {
+      supabase.removeChannel(channel);
+      window.removeEventListener(READ_EVENT, onRead);
+      window.removeEventListener("focus", onRead);
+    };
+  }, [user, key, recompute]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  return counts;
+}
