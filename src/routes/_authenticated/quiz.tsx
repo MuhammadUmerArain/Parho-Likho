@@ -212,9 +212,12 @@ function QuizGame() {
             </Button>
           </CardContent>
         </Card>
+
+        <QuizLeaderboard currentUserId={user?.id ?? null} />
       </div>
     );
   }
+
 
   // ---------- DONE ----------
   if (phase === "done") {
