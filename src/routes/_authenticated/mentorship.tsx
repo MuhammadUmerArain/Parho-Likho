@@ -44,7 +44,7 @@ type Mentorship = {
   student?: Profile | null;
   teacher?: Profile | null;
 };
-type Msg = { id: string; mentorship_id: string; sender_id: string; body: string; created_at: string; read_at?: string | null; edited_at?: string | null; deleted_at?: string | null };
+type Msg = { id: string; mentorship_id: string; sender_id: string; body: string; created_at: string; read_at?: string | null; edited_at?: string | null; deleted_at?: string | null; attachment_path?: string | null; attachment_name?: string | null; attachment_type?: string | null; attachment_size?: number | null };
 
 function initials(name?: string | null) {
   if (!name) return "?";
