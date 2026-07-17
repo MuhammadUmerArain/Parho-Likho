@@ -1,5 +1,4 @@
-import { createFileRoute, Outlet, redirect, useLocation, useNavigate } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
@@ -7,7 +6,6 @@ import { Separator } from "@/components/ui/separator";
 import { RouteProgress } from "@/components/route-progress";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { ScreenGuard } from "@/components/screen-guard";
-import { useProfile, useIsTeacher } from "@/hooks/use-auth";
 
 
 export const Route = createFileRoute("/_authenticated")({
@@ -20,20 +18,6 @@ export const Route = createFileRoute("/_authenticated")({
   component: AuthedLayout,
 });
 
-function TeacherCvGate() {
-  const { data: profile } = useProfile();
-  const isTeacher = useIsTeacher();
-  const location = useLocation();
-  const navigate = useNavigate();
-  useEffect(() => {
-    if (!profile || !isTeacher) return;
-    const status = (profile as any).cv_status;
-    if (status !== "verified" && location.pathname !== "/teacher-verification") {
-      navigate({ to: "/teacher-verification", replace: true });
-    }
-  }, [profile, isTeacher, location.pathname, navigate]);
-  return null;
-}
 
 function AuthedLayout() {
   return (
