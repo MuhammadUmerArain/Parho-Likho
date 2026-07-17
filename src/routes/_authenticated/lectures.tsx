@@ -25,11 +25,16 @@ function LecturesPage() {
   const { data: lectures, isLoading } = useQuery({
     queryKey: ["lectures", subject],
     queryFn: async () => {
-      let query = supabase.from("lectures").select("*, profiles:teacher_id(full_name)");
+      let query = supabase.from("lectures").select("*");
       if (subject !== ANY) query = query.eq("subject", subject);
       const { data, error } = await query.order("scheduled_at", { ascending: true, nullsFirst: false });
       if (error) throw error;
-      return data;
+      const teacherIds = Array.from(new Set((data ?? []).map((l) => l.teacher_id)));
+      const profiles = teacherIds.length
+        ? (await supabase.from("profiles").select("id, full_name").in("id", teacherIds)).data ?? []
+        : [];
+      const nameMap = new Map(profiles.map((p) => [p.id, p.full_name]));
+      return (data ?? []).map((l) => ({ ...l, teacher_name: nameMap.get(l.teacher_id) ?? null }));
     },
   });
 
