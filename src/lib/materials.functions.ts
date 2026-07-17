@@ -53,21 +53,26 @@ Type: ${TYPE_LABEL[mat.type] ?? mat.type}
 Subject: ${mat.subject ?? "(unspecified)"}
 Description: ${mat.description ?? "(none)"}`;
 
-    const prompt = `A student uploaded a study material file. Judge whether the file CONTENTS actually match the declared metadata below.
+    const prompt = `You are a strict content verifier for a study-materials library. A student uploaded a file and declared this metadata:
 
 ${declared}
 
-Return STRICT JSON only, no prose:
-{"matches": true|false, "confidence": 0..1, "reason": "one short sentence"}
+Inspect the ACTUAL file contents and decide whether they genuinely match ALL of the declared metadata:
+- Subject: the document must clearly be about the declared subject. A file about a different subject is a MISMATCH, even if it is educational.
+- Type: "Past Paper" = an actual exam/question paper with questions (and optionally marks/time). "Notes" = study notes/explanations on the topic. "Guide" = a structured study guide. If the document is a resume, invoice, random article, blank/near-empty, or any unrelated document, it is a MISMATCH.
+- Title: should plausibly describe the contents.
 
-- "matches" is true only if the file's subject matter and document type reasonably match the declared title, subject, and type.
-- Ignore layout/quality issues. Focus on whether the content topic + document kind align.`;
+Be STRICT. Do NOT give the benefit of the doubt. If you cannot clearly see subject-matter content matching the declared subject AND document type, return matches=false.
+
+Return STRICT JSON only, no prose, no markdown:
+{"matches": true|false, "confidence": 0..1, "reason": "one short sentence citing what you saw in the file"}`;
 
     const { createLovableAiGatewayProvider } = await import("./ai-gateway.server");
     const gateway = createLovableAiGatewayProvider(key);
     const model = gateway("google/gemini-2.5-flash");
 
     let verdict: { matches: boolean; confidence: number; reason: string } | null = null;
+    let contentInspected = false;
 
     const canSendFile =
       blob.size <= MAX_BYTES &&
@@ -89,23 +94,25 @@ Return STRICT JSON only, no prose:
       });
       const parsed = safeParseJson(res.text);
       if (parsed && typeof parsed === "object") verdict = parsed as any;
+      contentInspected = true;
     } else {
-      // Fallback: judge from metadata + filename only
-      const res = await generateText({
-        model,
-        prompt: `${prompt}\n\n(File contents unavailable — file too large or unsupported type "${mediaType}". Judge only from metadata plausibility; if unsure, set matches=true with low confidence.)`,
-      });
-      const parsed = safeParseJson(res.text);
-      if (parsed && typeof parsed === "object") verdict = parsed as any;
+      // Cannot inspect contents — do NOT auto-verify. Mark as mismatch/needs review.
+      verdict = {
+        matches: false,
+        confidence: 0,
+        reason: `File contents could not be inspected (type "${mediaType}", size ${blob.size} bytes). Please upload PDF, image, or text.`,
+      };
     }
 
     if (!verdict || typeof verdict.matches !== "boolean") {
       throw new Error("AI verification failed");
     }
 
-    const status = verdict.matches ? "verified" : "mismatch";
     const confidence = Math.max(0, Math.min(1, Number(verdict.confidence) || 0));
+    // Require both a positive verdict AND reasonable confidence to mark as verified.
+    const status = verdict.matches && contentInspected && confidence >= 0.6 ? "verified" : "mismatch";
     const note = String(verdict.reason ?? "").slice(0, 500);
+
 
     const upd = await context.supabase
       .from("materials")
