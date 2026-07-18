@@ -676,32 +676,38 @@ export type Database = {
       }
       user_reports: {
         Row: {
+          category: string | null
           created_at: string
           details: string | null
+          evidence_urls: string[]
           id: string
           mentorship_id: string | null
           reason: string
-          reported_id: string
+          reported_id: string | null
           reporter_id: string
           status: string
         }
         Insert: {
+          category?: string | null
           created_at?: string
           details?: string | null
+          evidence_urls?: string[]
           id?: string
           mentorship_id?: string | null
           reason: string
-          reported_id: string
+          reported_id?: string | null
           reporter_id: string
           status?: string
         }
         Update: {
+          category?: string | null
           created_at?: string
           details?: string | null
+          evidence_urls?: string[]
           id?: string
           mentorship_id?: string | null
           reason?: string
-          reported_id?: string
+          reported_id?: string | null
           reporter_id?: string
           status?: string
         }
