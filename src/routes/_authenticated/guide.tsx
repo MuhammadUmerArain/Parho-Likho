@@ -1,13 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 import {
   BookOpen, Brain, Calendar, Handshake, LibraryBig, LineChart, ListChecks,
   MessageCircleQuestion, Presentation, ShieldAlert, Sparkles, Video, Zap,
-  GraduationCap, CheckCircle2, XCircle,
+  GraduationCap, CheckCircle2, XCircle, Flag,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
-import { useIsTeacher } from "@/hooks/use-auth";
+import { Button } from "@/components/ui/button";
+import { useCurrentUser, useIsTeacher } from "@/hooks/use-auth";
+import { ReportDialog } from "@/components/report-dialog";
 
 export const Route = createFileRoute("/_authenticated/guide")({
   component: GuidePage,
@@ -83,6 +86,8 @@ function TipCard({ icon: Icon, title, body }: Item) {
 
 function GuidePage() {
   const isTeacher = useIsTeacher();
+  const { data: user } = useCurrentUser();
+  const [reportOpen, setReportOpen] = useState(false);
   const defaultTab = isTeacher ? "teacher" : "student";
 
   return (
@@ -92,6 +97,24 @@ function GuidePage() {
         <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">Guide & Community Rules</h1>
         <p className="text-sm text-muted-foreground">A brief manual for getting the most out of Parho Likho — and the ground rules that keep it useful for everyone.</p>
       </header>
+
+      <Card className="border-destructive/40 bg-destructive/5">
+        <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex gap-3">
+            <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-destructive/15 text-destructive">
+              <Flag className="size-4" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-sm font-semibold">Report harassment or a rule violation</div>
+              <p className="text-xs text-muted-foreground">Confidential. Attach screenshots or documents — our team reviews every report.</p>
+            </div>
+          </div>
+          <Button variant="destructive" size="sm" className="sm:shrink-0" onClick={() => setReportOpen(true)}>
+            <Flag className="mr-1.5 size-4" /> Report an issue
+          </Button>
+        </CardContent>
+      </Card>
+
 
       <Tabs defaultValue={defaultTab} className="w-full">
         <TabsList className="grid w-full grid-cols-2">
@@ -171,6 +194,13 @@ function GuidePage() {
           <div className="flex gap-2"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" /> Show up prepared — for lectures, mentorship, and tests.</div>
         </CardContent>
       </Card>
+
+      <ReportDialog
+        open={reportOpen}
+        onOpenChange={setReportOpen}
+        reporterId={user?.id}
+        category="general"
+      />
     </div>
   );
 }
