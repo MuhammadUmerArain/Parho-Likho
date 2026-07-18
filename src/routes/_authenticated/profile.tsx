@@ -416,15 +416,25 @@ function ProfilePage() {
                 </span>
               </div>
               <div className="mt-3 h-40">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={stats?.taskSeries ?? []} margin={{ top: 6, right: 4, left: -20, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.4} vertical={false} />
-                    <XAxis dataKey="date" tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} interval={4} tickLine={false} axisLine={false} />
-                    <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} tickLine={false} axisLine={false} width={24} />
-                    <Tooltip content={<TaskTip />} />
-                    <Bar dataKey="done" fill="hsl(var(--primary))" radius={[3, 3, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
+                {statsLoading ? (
+                  <ChartSkeleton variant="bar" />
+                ) : (stats?.taskSeries ?? []).some((d) => d.done > 0) ? (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={stats?.taskSeries ?? []} margin={{ top: 6, right: 4, left: -20, bottom: 0 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.4} vertical={false} />
+                      <XAxis dataKey="date" tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} interval={4} tickLine={false} axisLine={false} />
+                      <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} tickLine={false} axisLine={false} width={24} />
+                      <Tooltip content={<TaskTip />} />
+                      <Bar dataKey="done" fill="hsl(var(--primary))" radius={[3, 3, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <EmptyChart
+                    icon={<Award className="h-5 w-5" />}
+                    title="No completed tasks yet"
+                    hint="Tick off a task to see your rhythm build."
+                  />
+                )}
               </div>
             </div>
           </div>
