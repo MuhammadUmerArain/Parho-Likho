@@ -185,6 +185,7 @@ function LectureForm({ initial, userId, onDone }: { initial: Lecture | null; use
   const [recordingUrl, setRecordingUrl] = useState(initial?.recording_url ?? "");
   const [isLive, setIsLive] = useState(initial?.is_live ?? false);
   const [busy, setBusy] = useState(false);
+  const [ownershipOk, setOwnershipOk] = useState(false);
 
   async function logAudit(outcome: "accepted" | "rejected", reason: string | null, lectureId?: string | null) {
     if (!userId) return;
