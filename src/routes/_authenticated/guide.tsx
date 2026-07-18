@@ -1,13 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 import {
   BookOpen, Brain, Calendar, Handshake, LibraryBig, LineChart, ListChecks,
   MessageCircleQuestion, Presentation, ShieldAlert, Sparkles, Video, Zap,
-  GraduationCap, CheckCircle2, XCircle,
+  GraduationCap, CheckCircle2, XCircle, Flag,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
-import { useIsTeacher } from "@/hooks/use-auth";
+import { Button } from "@/components/ui/button";
+import { useCurrentUser, useIsTeacher } from "@/hooks/use-auth";
+import { ReportDialog } from "@/components/report-dialog";
 
 export const Route = createFileRoute("/_authenticated/guide")({
   component: GuidePage,
