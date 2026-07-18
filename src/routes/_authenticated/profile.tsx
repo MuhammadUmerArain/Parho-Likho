@@ -102,7 +102,7 @@ function useSharedProfileState() {
   const saveEdits = async (opts?: { includeExamTarget?: boolean }) => {
     if (!user) return;
     setSaving(true);
-    const payload: Record<string, string | null> = {
+    const payload: { full_name: string | null; bio: string | null; exam_target?: string | null } = {
       full_name: fullName.trim() || null,
       bio: bio.trim() || null,
     };
