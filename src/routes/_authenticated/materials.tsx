@@ -356,8 +356,12 @@ function UploadDialog({ userId, onDone }: { userId: string | undefined; onDone: 
           <Label htmlFor="m-file">File (PDF, image, doc — up to 25 MB)</Label>
           <Input id="m-file" ref={fileRef} type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,image/*" required />
         </div>
+        <label htmlFor="m-own" className="flex items-start gap-2 rounded-md border p-3 text-xs cursor-pointer bg-muted/30">
+          <Checkbox id="m-own" className="mt-0.5 shrink-0" checked={ownershipOk} onCheckedChange={(v) => setOwnershipOk(v === true)} />
+          <span className="leading-relaxed">{OWNERSHIP_CONFIRMATION_TEXT}</span>
+        </label>
         <DialogFooter>
-          <Button type="submit" disabled={busy}>
+          <Button type="submit" disabled={busy || !ownershipOk}>
             {status === "uploading" ? "Uploading…" : status === "verifying" ? "Verifying content…" : "Upload"}
           </Button>
         </DialogFooter>
