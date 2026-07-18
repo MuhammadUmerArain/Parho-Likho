@@ -141,7 +141,7 @@ function CourseBuilderPage() {
       </div>
 
       {/* Stepper */}
-      <ol className="grid grid-cols-3 gap-2">
+      <ol className="grid grid-cols-3 gap-1.5 sm:gap-2">
         {STEPS.map((s, i) => {
           const Icon = s.icon;
           const done = i < stepIdx;
@@ -153,7 +153,7 @@ function CourseBuilderPage() {
                 onClick={() => (i <= stepIdx ? setStepIdx(i) : null)}
                 disabled={i > stepIdx}
                 className={cn(
-                  "w-full text-left rounded-lg border p-3 transition-colors",
+                  "w-full text-left rounded-lg border p-2 sm:p-3 transition-colors",
                   active && "border-primary bg-primary/5",
                   done && "border-primary/40 bg-primary/5",
                   !active && !done && "border-border bg-card",
@@ -161,17 +161,17 @@ function CourseBuilderPage() {
                 )}
                 aria-current={active ? "step" : undefined}
               >
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 sm:flex-row flex-col sm:text-left text-center">
                   <span className={cn(
-                    "grid size-7 place-items-center rounded-full border text-xs font-semibold",
+                    "grid size-6 sm:size-7 place-items-center rounded-full border text-[11px] sm:text-xs font-semibold shrink-0",
                     done ? "bg-primary text-primary-foreground border-primary" :
                     active ? "border-primary text-primary" : "border-border text-muted-foreground",
                   )}>
                     {done ? <Check className="size-3.5" /> : i + 1}
                   </span>
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium flex items-center gap-1.5"><Icon className="size-3.5" />{s.label}</p>
-                    <p className="text-[11px] text-muted-foreground truncate">{s.hint}</p>
+                  <div className="min-w-0 w-full">
+                    <p className="text-xs sm:text-sm font-medium flex items-center justify-center sm:justify-start gap-1.5"><Icon className="size-3.5 hidden sm:inline" />{s.label}</p>
+                    <p className="hidden sm:block text-[11px] text-muted-foreground truncate">{s.hint}</p>
                   </div>
                 </div>
               </button>
@@ -323,59 +323,63 @@ function CurriculumStep({
 
   return (
     <Card>
-      <CardHeader className="flex flex-row items-start justify-between gap-3">
-        <div>
+      <CardHeader className="flex flex-col sm:flex-row items-start justify-between gap-3">
+        <div className="min-w-0">
           <CardTitle>Curriculum</CardTitle>
-          <p className="text-xs text-muted-foreground mt-1">
-            <Badge variant="secondary" className="mr-1">{modules.length} modules</Badge>
+          <p className="text-xs text-muted-foreground mt-1 flex flex-wrap gap-1">
+            <Badge variant="secondary">{modules.length} modules</Badge>
             <Badge variant="secondary">{totalLessons} lessons</Badge>
           </p>
         </div>
-        <Button size="sm" onClick={addModule}><Plus className="size-4" /> Add module</Button>
+        <Button size="sm" onClick={addModule} className="w-full sm:w-auto shrink-0"><Plus className="size-4" /> Add module</Button>
       </CardHeader>
       <CardContent className="space-y-4">
         {modules.map((m, mi) => (
           <div key={m.id} className="rounded-lg border border-border bg-card/40">
-            <div className="flex items-center gap-2 border-b border-border p-3">
-              <GripVertical className="size-4 text-muted-foreground shrink-0" />
-              <span className="text-xs text-muted-foreground shrink-0">Module {mi + 1}</span>
+            <div className="flex flex-wrap items-center gap-2 border-b border-border p-3">
+              <GripVertical className="size-4 text-muted-foreground shrink-0 hidden sm:block" />
+              <span className="text-xs text-muted-foreground shrink-0">M{mi + 1}</span>
               <Input
                 value={m.title}
                 onChange={(e) => patchModule(m.id, { title: e.target.value })}
                 placeholder="Module title"
-                className="flex-1 h-8"
+                className="flex-1 min-w-0 h-8"
               />
-              <Button variant="ghost" size="icon" onClick={() => moveModule(m.id, -1)} disabled={mi === 0} aria-label="Move up">
-                <ChevronUp className="size-4" />
-              </Button>
-              <Button variant="ghost" size="icon" onClick={() => moveModule(m.id, 1)} disabled={mi === modules.length - 1} aria-label="Move down">
-                <ChevronDown className="size-4" />
-              </Button>
-              <Button variant="ghost" size="icon" onClick={() => removeModule(m.id)} disabled={modules.length === 1} aria-label="Delete module">
-                <Trash2 className="size-4 text-destructive" />
-              </Button>
+              <div className="flex items-center gap-0.5 ml-auto">
+                <Button variant="ghost" size="icon" className="size-8" onClick={() => moveModule(m.id, -1)} disabled={mi === 0} aria-label="Move up">
+                  <ChevronUp className="size-4" />
+                </Button>
+                <Button variant="ghost" size="icon" className="size-8" onClick={() => moveModule(m.id, 1)} disabled={mi === modules.length - 1} aria-label="Move down">
+                  <ChevronDown className="size-4" />
+                </Button>
+                <Button variant="ghost" size="icon" className="size-8" onClick={() => removeModule(m.id)} disabled={modules.length === 1} aria-label="Delete module">
+                  <Trash2 className="size-4 text-destructive" />
+                </Button>
+              </div>
             </div>
 
             <div className="space-y-3 p-3">
               {m.lessons.map((l, li) => (
                 <div key={l.id} className="rounded-md border border-border p-3 space-y-2 bg-background/40">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs text-muted-foreground shrink-0">Lesson {li + 1}</span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs text-muted-foreground shrink-0">L{li + 1}</span>
                     <Input
                       value={l.title}
                       onChange={(e) => patchLesson(m.id, l.id, { title: e.target.value })}
                       placeholder="Lesson title"
-                      className="h-8 flex-1"
+                      className="h-8 flex-1 min-w-0"
                     />
-                    <Button variant="ghost" size="icon" onClick={() => moveLesson(m.id, l.id, -1)} disabled={li === 0}>
-                      <ChevronUp className="size-4" />
-                    </Button>
-                    <Button variant="ghost" size="icon" onClick={() => moveLesson(m.id, l.id, 1)} disabled={li === m.lessons.length - 1}>
-                      <ChevronDown className="size-4" />
-                    </Button>
-                    <Button variant="ghost" size="icon" onClick={() => removeLesson(m.id, l.id)} disabled={m.lessons.length === 1}>
-                      <Trash2 className="size-4 text-destructive" />
-                    </Button>
+                    <div className="flex items-center gap-0.5 ml-auto">
+                      <Button variant="ghost" size="icon" className="size-8" onClick={() => moveLesson(m.id, l.id, -1)} disabled={li === 0}>
+                        <ChevronUp className="size-4" />
+                      </Button>
+                      <Button variant="ghost" size="icon" className="size-8" onClick={() => moveLesson(m.id, l.id, 1)} disabled={li === m.lessons.length - 1}>
+                        <ChevronDown className="size-4" />
+                      </Button>
+                      <Button variant="ghost" size="icon" className="size-8" onClick={() => removeLesson(m.id, l.id)} disabled={m.lessons.length === 1}>
+                        <Trash2 className="size-4 text-destructive" />
+                      </Button>
+                    </div>
                   </div>
                   <div className="grid gap-2 sm:grid-cols-2">
                     <div className="relative">
@@ -399,7 +403,7 @@ function CurriculumStep({
                   </div>
                 </div>
               ))}
-              <Button variant="outline" size="sm" onClick={() => addLesson(m.id)}>
+              <Button variant="outline" size="sm" onClick={() => addLesson(m.id)} className="w-full sm:w-auto">
                 <Plus className="size-4" /> Add lesson
               </Button>
             </div>
