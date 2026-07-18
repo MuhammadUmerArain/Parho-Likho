@@ -25,7 +25,7 @@ function LecturesPage() {
 
   useEffect(() => {
     const channel = supabase
-      .channel("lectures-public")
+      .channel(`lectures-public-${Math.random().toString(36).slice(2, 8)}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "lectures" }, () => {
         qc.invalidateQueries({ queryKey: ["lectures"] });
       })
