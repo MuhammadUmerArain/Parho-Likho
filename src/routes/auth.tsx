@@ -11,6 +11,9 @@ import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Checkbox } from "@/components/ui/checkbox";
 
 const search = z.object({
   mode: z.enum(["signin", "signup"]).optional(),
@@ -33,6 +36,8 @@ function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
+  const [termsOpen, setTermsOpen] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -62,12 +67,18 @@ function AuthPage() {
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
     if (password.length < 6) { toast.error("Password must be at least 6 characters"); return; }
+    setTermsAccepted(false);
+    setTermsOpen(true);
+  };
+
+  const finalizeSignUp = async () => {
+    setTermsOpen(false);
     setLoading(true);
     const { error } = await supabase.auth.signUp({
       email, password,
       options: {
         emailRedirectTo: window.location.origin,
-        data: { full_name: fullName, role: selectedRole },
+        data: { full_name: fullName, role: selectedRole, terms_accepted_at: new Date().toISOString() },
       },
     });
     setLoading(false);
@@ -149,6 +160,37 @@ function AuthPage() {
           </Tabs>
         </Card>
       </div>
+
+      <Dialog open={termsOpen} onOpenChange={setTermsOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Terms of Service & Privacy Policy</DialogTitle>
+            <DialogDescription>Please read and accept before creating your account.</DialogDescription>
+          </DialogHeader>
+          <ScrollArea className="h-[45vh] rounded-md border p-4 text-sm leading-relaxed">
+            <div className="space-y-3">
+              <p><strong>1. Acceptance.</strong> By creating an account on Parho Likho you agree to these terms and confirm you are at least 13 years old (18+ for teachers).</p>
+              <p><strong>2. Conduct.</strong> No harassment, hate speech, profanity (English or Roman Urdu), impersonation, or academic dishonesty. Violations may lead to warning, suspension, or ban.</p>
+              <p><strong>3. Content ownership.</strong> You retain rights to material you upload but grant Parho Likho a license to host and display it within the platform. Do not upload copyrighted material without permission.</p>
+              <p><strong>4. Mentorship & chat.</strong> Conversations are private between the two parties but may be reviewed if reported. Messages containing inappropriate content are blocked automatically.</p>
+              <p><strong>5. AI features.</strong> Mock tests, analyses, and study plans are AI-generated and may contain errors. Verify critical information with authoritative sources.</p>
+              <p><strong>6. Privacy.</strong> We store your profile, activity, and uploaded materials to operate the service. We do not sell your data. See the in-app Guide for full details.</p>
+              <p><strong>7. Termination.</strong> You may delete your account any time. We may suspend accounts that violate these terms.</p>
+              <p><strong>8. Changes.</strong> These terms may be updated; continued use constitutes acceptance.</p>
+            </div>
+          </ScrollArea>
+          <label className="flex items-center gap-2 text-sm">
+            <Checkbox checked={termsAccepted} onCheckedChange={(v) => setTermsAccepted(v === true)} />
+            I have read and agree to the Terms of Service and Privacy Policy.
+          </label>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setTermsOpen(false)} disabled={loading}>Cancel</Button>
+            <Button onClick={finalizeSignUp} disabled={!termsAccepted || loading}>
+              {loading ? "Creating account…" : "Accept & create account"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
