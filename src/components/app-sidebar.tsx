@@ -1,7 +1,7 @@
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
 import {
   BookOpen, Brain, Calendar, GraduationCap, LayoutDashboard, LibraryBig,
-  LineChart, ListChecks, LogOut, MessageCircleQuestion, Handshake as HandshakeIcon, Presentation, Sparkles, Video, Zap,
+  LineChart, ListChecks, LogOut, MessageCircleQuestion, Handshake as HandshakeIcon, Presentation, Sparkles, Video, Zap, BookMarked,
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -26,6 +26,7 @@ const studentNav = [
   { title: "Mentorship", url: "/mentorship", icon: HandshakeIcon },
   { title: "Calendar", url: "/calendar", icon: Calendar },
   { title: "Tasks", url: "/tasks", icon: ListChecks },
+  { title: "Guide & Rules", url: "/guide", icon: BookMarked },
 ];
 
 const teacherNav = [
@@ -35,6 +36,7 @@ const teacherNav = [
   { title: "Materials", url: "/materials", icon: LibraryBig },
   { title: "Mentorship", url: "/mentorship", icon: HandshakeIcon },
   { title: "Calendar", url: "/calendar", icon: Calendar },
+  { title: "Guide & Rules", url: "/guide", icon: BookMarked },
 ];
 
 export function AppSidebar() {
