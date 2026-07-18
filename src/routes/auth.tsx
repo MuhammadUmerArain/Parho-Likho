@@ -59,6 +59,7 @@ function AuthPage() {
 
   const handleGoogle = async () => {
     setTermsAccepted(false);
+    setShowTermsDetails(false);
     setPendingAction("google");
     setTermsOpen(true);
   };
