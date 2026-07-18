@@ -32,7 +32,7 @@ export function MessageNotifier() {
       if (ids.length === 0) return;
 
       channel = supabase
-        .channel(`msg-notify-${user.id}`)
+        .channel(`msg-notify-${user.id}-${Math.random().toString(36).slice(2, 8)}`)
         .on(
           "postgres_changes",
           { event: "INSERT", schema: "public", table: "mentorship_messages" },
