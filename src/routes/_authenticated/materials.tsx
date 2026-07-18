@@ -17,6 +17,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SUBJECTS } from "@/lib/constants";
+import { Checkbox } from "@/components/ui/checkbox";
+import { OWNERSHIP_CONFIRMATION_TEXT } from "@/lib/ownership-confirmation";
 
 
 export const Route = createFileRoute("/_authenticated/materials")({
