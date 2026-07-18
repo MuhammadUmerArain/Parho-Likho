@@ -141,7 +141,7 @@ function CourseBuilderPage() {
       </div>
 
       {/* Stepper */}
-      <ol className="grid grid-cols-3 gap-2">
+      <ol className="grid grid-cols-3 gap-1.5 sm:gap-2">
         {STEPS.map((s, i) => {
           const Icon = s.icon;
           const done = i < stepIdx;
@@ -153,7 +153,7 @@ function CourseBuilderPage() {
                 onClick={() => (i <= stepIdx ? setStepIdx(i) : null)}
                 disabled={i > stepIdx}
                 className={cn(
-                  "w-full text-left rounded-lg border p-3 transition-colors",
+                  "w-full text-left rounded-lg border p-2 sm:p-3 transition-colors",
                   active && "border-primary bg-primary/5",
                   done && "border-primary/40 bg-primary/5",
                   !active && !done && "border-border bg-card",
@@ -161,17 +161,17 @@ function CourseBuilderPage() {
                 )}
                 aria-current={active ? "step" : undefined}
               >
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 sm:flex-row flex-col sm:text-left text-center">
                   <span className={cn(
-                    "grid size-7 place-items-center rounded-full border text-xs font-semibold",
+                    "grid size-6 sm:size-7 place-items-center rounded-full border text-[11px] sm:text-xs font-semibold shrink-0",
                     done ? "bg-primary text-primary-foreground border-primary" :
                     active ? "border-primary text-primary" : "border-border text-muted-foreground",
                   )}>
                     {done ? <Check className="size-3.5" /> : i + 1}
                   </span>
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium flex items-center gap-1.5"><Icon className="size-3.5" />{s.label}</p>
-                    <p className="text-[11px] text-muted-foreground truncate">{s.hint}</p>
+                  <div className="min-w-0 w-full">
+                    <p className="text-xs sm:text-sm font-medium flex items-center justify-center sm:justify-start gap-1.5"><Icon className="size-3.5 hidden sm:inline" />{s.label}</p>
+                    <p className="hidden sm:block text-[11px] text-muted-foreground truncate">{s.hint}</p>
                   </div>
                 </div>
               </button>
