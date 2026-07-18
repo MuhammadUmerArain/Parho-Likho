@@ -83,6 +83,9 @@ function CourseBuilderPage() {
           level: level || null,
           cover_url: coverUrl.trim() || null,
           published: publish,
+          ownership_confirmed: true,
+          ownership_confirmed_at: new Date().toISOString(),
+          ownership_confirmation_text: OWNERSHIP_CONFIRMATION_TEXT,
         })
         .select("id")
         .single();
