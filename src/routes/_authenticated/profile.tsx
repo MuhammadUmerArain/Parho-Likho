@@ -548,7 +548,7 @@ function TaskTip({ active, payload }: { active?: boolean; payload?: TipPayload[]
   const p = payload[0].payload;
   return <TipShell title={p.label ?? p.date ?? ""} value={`${p.done ?? 0} task${(p.done ?? 0) === 1 ? "" : "s"}`} />;
 }
-function EmptyChart({ icon, title, hint }: { icon: React.ReactNode; title: string; hint?: string }) {
+function EmptyChart({ icon, title, hint }: { icon: ReactNode; title: string; hint?: string }) {
   return (
     <div className="flex h-full flex-col items-center justify-center gap-1.5 rounded-md border border-dashed px-4 text-center">
       <div className="grid h-9 w-9 place-items-center rounded-full bg-primary/10 text-primary">{icon}</div>
