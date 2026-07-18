@@ -17,6 +17,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SUBJECTS } from "@/lib/constants";
+import { Checkbox } from "@/components/ui/checkbox";
+import { OWNERSHIP_CONFIRMATION_TEXT } from "@/lib/ownership-confirmation";
 
 
 export const Route = createFileRoute("/_authenticated/materials")({
@@ -219,6 +221,7 @@ function UploadDialog({ userId, onDone }: { userId: string | undefined; onDone: 
   const [type, setType] = useState<string>("notes");
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<"idle" | "uploading" | "verifying">("idle");
+  const [ownershipOk, setOwnershipOk] = useState(false);
   const verify = useServerFn(verifyMaterial);
 
   async function submit(e: React.FormEvent) {
@@ -228,6 +231,7 @@ function UploadDialog({ userId, onDone }: { userId: string | undefined; onDone: 
     if (!title.trim()) return toast.error("Title is required");
     if (!file) return toast.error("Please choose a file");
     if (file.size > 25 * 1024 * 1024) return toast.error("File must be under 25 MB");
+    if (!ownershipOk) return toast.error("Please confirm you own or have permission to share this content");
     setBusy(true);
     setStatus("uploading");
     try {
@@ -266,6 +270,9 @@ function UploadDialog({ userId, onDone }: { userId: string | undefined; onDone: 
         type,
         file_path: path,
         file_hash: fileHash,
+        ownership_confirmed: true,
+        ownership_confirmed_at: new Date().toISOString(),
+        ownership_confirmation_text: OWNERSHIP_CONFIRMATION_TEXT,
       }).select("id").single();
       if (ins.error) {
         await supabase.storage.from("materials").remove([path]);
@@ -349,8 +356,12 @@ function UploadDialog({ userId, onDone }: { userId: string | undefined; onDone: 
           <Label htmlFor="m-file">File (PDF, image, doc — up to 25 MB)</Label>
           <Input id="m-file" ref={fileRef} type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,image/*" required />
         </div>
+        <label htmlFor="m-own" className="flex items-start gap-2 rounded-md border p-3 text-xs cursor-pointer bg-muted/30">
+          <Checkbox id="m-own" className="mt-0.5 shrink-0" checked={ownershipOk} onCheckedChange={(v) => setOwnershipOk(v === true)} />
+          <span className="leading-relaxed">{OWNERSHIP_CONFIRMATION_TEXT}</span>
+        </label>
         <DialogFooter>
-          <Button type="submit" disabled={busy}>
+          <Button type="submit" disabled={busy || !ownershipOk}>
             {status === "uploading" ? "Uploading…" : status === "verifying" ? "Verifying content…" : "Upload"}
           </Button>
         </DialogFooter>

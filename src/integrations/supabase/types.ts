@@ -125,6 +125,9 @@ export type Database = {
           exam: string | null
           id: string
           level: string | null
+          ownership_confirmation_text: string | null
+          ownership_confirmed: boolean
+          ownership_confirmed_at: string | null
           published: boolean
           subject: string | null
           teacher_id: string
@@ -138,6 +141,9 @@ export type Database = {
           exam?: string | null
           id?: string
           level?: string | null
+          ownership_confirmation_text?: string | null
+          ownership_confirmed?: boolean
+          ownership_confirmed_at?: string | null
           published?: boolean
           subject?: string | null
           teacher_id: string
@@ -151,6 +157,9 @@ export type Database = {
           exam?: string | null
           id?: string
           level?: string | null
+          ownership_confirmation_text?: string | null
+          ownership_confirmed?: boolean
+          ownership_confirmed_at?: string | null
           published?: boolean
           subject?: string | null
           teacher_id?: string
@@ -246,6 +255,9 @@ export type Database = {
           id: string
           is_live: boolean
           meeting_url: string | null
+          ownership_confirmation_text: string | null
+          ownership_confirmed: boolean
+          ownership_confirmed_at: string | null
           recording_url: string | null
           scheduled_at: string | null
           subject: string | null
@@ -258,6 +270,9 @@ export type Database = {
           id?: string
           is_live?: boolean
           meeting_url?: string | null
+          ownership_confirmation_text?: string | null
+          ownership_confirmed?: boolean
+          ownership_confirmed_at?: string | null
           recording_url?: string | null
           scheduled_at?: string | null
           subject?: string | null
@@ -270,6 +285,9 @@ export type Database = {
           id?: string
           is_live?: boolean
           meeting_url?: string | null
+          ownership_confirmation_text?: string | null
+          ownership_confirmed?: boolean
+          ownership_confirmed_at?: string | null
           recording_url?: string | null
           scheduled_at?: string | null
           subject?: string | null
@@ -286,6 +304,9 @@ export type Database = {
           file_path: string | null
           file_url: string | null
           id: string
+          ownership_confirmation_text: string | null
+          ownership_confirmed: boolean
+          ownership_confirmed_at: string | null
           subject: string | null
           title: string
           type: string
@@ -301,6 +322,9 @@ export type Database = {
           file_path?: string | null
           file_url?: string | null
           id?: string
+          ownership_confirmation_text?: string | null
+          ownership_confirmed?: boolean
+          ownership_confirmed_at?: string | null
           subject?: string | null
           title: string
           type: string
@@ -316,6 +340,9 @@ export type Database = {
           file_path?: string | null
           file_url?: string | null
           id?: string
+          ownership_confirmation_text?: string | null
+          ownership_confirmed?: boolean
+          ownership_confirmed_at?: string | null
           subject?: string | null
           title?: string
           type?: string

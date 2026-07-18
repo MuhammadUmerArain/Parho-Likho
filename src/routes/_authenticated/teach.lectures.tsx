@@ -15,6 +15,8 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { SUBJECTS } from "@/lib/constants";
+import { Checkbox } from "@/components/ui/checkbox";
+import { OWNERSHIP_CONFIRMATION_TEXT } from "@/lib/ownership-confirmation";
 
 export const Route = createFileRoute("/_authenticated/teach/lectures")({
   head: () => ({ meta: [{ title: "My Lectures — Parho Likho" }] }),
@@ -183,6 +185,7 @@ function LectureForm({ initial, userId, onDone }: { initial: Lecture | null; use
   const [recordingUrl, setRecordingUrl] = useState(initial?.recording_url ?? "");
   const [isLive, setIsLive] = useState(initial?.is_live ?? false);
   const [busy, setBusy] = useState(false);
+  const [ownershipOk, setOwnershipOk] = useState(false);
 
   async function logAudit(outcome: "accepted" | "rejected", reason: string | null, lectureId?: string | null) {
     if (!userId) return;
@@ -226,9 +229,13 @@ function LectureForm({ initial, userId, onDone }: { initial: Lecture | null; use
       await logAudit("rejected", `Recording URL: ${recErr}`);
       return toast.error(recErr);
     }
+    if (!initial && !ownershipOk) {
+      await logAudit("rejected", "Ownership confirmation not ticked");
+      return toast.error("Please confirm you own or have permission to share this content");
+    }
     setBusy(true);
     try {
-      const payload = {
+      const basePayload = {
         teacher_id: userId,
         title: title.trim(),
         description: description.trim() || null,
@@ -238,6 +245,14 @@ function LectureForm({ initial, userId, onDone }: { initial: Lecture | null; use
         recording_url: recordingUrl.trim() || null,
         is_live: isLive,
       };
+      const payload = initial
+        ? basePayload
+        : {
+            ...basePayload,
+            ownership_confirmed: true,
+            ownership_confirmed_at: new Date().toISOString(),
+            ownership_confirmation_text: OWNERSHIP_CONFIRMATION_TEXT,
+          };
       const q = initial
         ? supabase.from("lectures").update(payload).eq("id", initial.id).select("id").single()
         : supabase.from("lectures").insert(payload).select("id").single();
@@ -300,8 +315,14 @@ function LectureForm({ initial, userId, onDone }: { initial: Lecture | null; use
           </div>
           <Switch checked={isLive} onCheckedChange={setIsLive} />
         </div>
+        {!initial && (
+          <label htmlFor="l-own" className="flex items-start gap-2 rounded-md border p-3 text-xs cursor-pointer bg-muted/30">
+            <Checkbox id="l-own" className="mt-0.5 shrink-0" checked={ownershipOk} onCheckedChange={(v) => setOwnershipOk(v === true)} />
+            <span className="leading-relaxed">{OWNERSHIP_CONFIRMATION_TEXT}</span>
+          </label>
+        )}
         <DialogFooter>
-          <Button type="submit" disabled={busy}>{busy ? "Saving…" : initial ? "Save changes" : "Create lecture"}</Button>
+          <Button type="submit" disabled={busy || (!initial && !ownershipOk)}>{busy ? "Saving…" : initial ? "Save changes" : "Create lecture"}</Button>
         </DialogFooter>
       </form>
     </DialogContent>

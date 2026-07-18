@@ -17,6 +17,8 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { SUBJECTS, EXAMS, LEVELS } from "@/lib/constants";
+import { Checkbox } from "@/components/ui/checkbox";
+import { OWNERSHIP_CONFIRMATION_TEXT } from "@/lib/ownership-confirmation";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/teach/courses/new")({
@@ -57,6 +59,7 @@ function CourseBuilderPage() {
 
   // Publish flag
   const [publish, setPublish] = useState(false);
+  const [ownershipOk, setOwnershipOk] = useState(false);
 
   const totalLessons = useMemo(() => modules.reduce((n, m) => n + m.lessons.length, 0), [modules]);
   const basicsValid = title.trim().length >= 3;
@@ -80,6 +83,9 @@ function CourseBuilderPage() {
           level: level || null,
           cover_url: coverUrl.trim() || null,
           published: publish,
+          ownership_confirmed: true,
+          ownership_confirmed_at: new Date().toISOString(),
+          ownership_confirmation_text: OWNERSHIP_CONFIRMATION_TEXT,
         })
         .select("id")
         .single();
@@ -200,6 +206,7 @@ function CourseBuilderPage() {
           title={title} description={description} subject={subject} exam={exam} level={level}
           coverUrl={coverUrl} modules={modules} totalLessons={totalLessons}
           publish={publish} setPublish={setPublish}
+          ownershipOk={ownershipOk} setOwnershipOk={setOwnershipOk}
         />
       )}
 
@@ -216,7 +223,7 @@ function CourseBuilderPage() {
             Continue <ArrowRight className="size-4" />
           </Button>
         ) : (
-          <Button onClick={() => create.mutate()} disabled={create.isPending || !basicsValid || !curriculumValid}>
+          <Button onClick={() => create.mutate()} disabled={create.isPending || !basicsValid || !curriculumValid || !ownershipOk}>
             {create.isPending ? "Saving…" : publish ? (<><Rocket className="size-4" /> Publish course</>) : (<><Check className="size-4" /> Save as draft</>)}
           </Button>
         )}
@@ -416,10 +423,12 @@ function CurriculumStep({
 
 function ReviewStep({
   title, description, subject, exam, level, coverUrl, modules, totalLessons, publish, setPublish,
+  ownershipOk, setOwnershipOk,
 }: {
   title: string; description: string; subject: string; exam: string; level: string; coverUrl: string;
   modules: DraftModule[]; totalLessons: number;
   publish: boolean; setPublish: (v: boolean) => void;
+  ownershipOk: boolean; setOwnershipOk: (v: boolean) => void;
 }) {
   return (
     <div className="space-y-4">
@@ -465,6 +474,15 @@ function ReviewStep({
             <p className="text-xs text-muted-foreground">Students can discover and enroll. You can also save as draft.</p>
           </div>
           <Switch checked={publish} onCheckedChange={setPublish} />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent className="pt-6">
+          <label htmlFor="c-own" className="flex items-start gap-2 text-xs cursor-pointer">
+            <Checkbox id="c-own" className="mt-0.5 shrink-0" checked={ownershipOk} onCheckedChange={(v) => setOwnershipOk(v === true)} />
+            <span className="leading-relaxed">{OWNERSHIP_CONFIRMATION_TEXT}</span>
+          </label>
         </CardContent>
       </Card>
     </div>
