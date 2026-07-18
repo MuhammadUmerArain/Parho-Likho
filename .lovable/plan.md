@@ -1,89 +1,53 @@
+# Bulletproof Terms of Service & Privacy Policy
 
-# EduPlatform MVP — Build Plan
+## Scope
 
-Full MVP across every feature in the PRD, on the Lovable stack (TanStack Start + Lovable Cloud + Lovable AI Gateway). This is a large build; I'll ship it in 4 milestones so each is reviewable in the preview before I move on. You can steer or reprioritize between milestones.
+Rewrite the Terms & Privacy content shown in the sign-up dialog in `src/routes/auth.tsx` (the `<ScrollArea>` block inside the `<Dialog>`). No schema, backend, or auth-flow changes — only the legal copy plus a couple of small UX touches around it.
 
-## Stack mapping (PRD → Lovable)
+Note: This produces strong, standard protective language, but it is not a substitute for a lawyer. Enforceability depends on how the app is actually operated. Company name and legal contact email are left as placeholders you can fill in later.
 
-- Frontend: TanStack Start (React 19 + Vite) — replaces "React + Vite"
-- Backend: TanStack server functions on Cloudflare Workers — replaces "Node/Express"
-- Database: Postgres via Lovable Cloud (Supabase) — replaces MongoDB
-- Auth: Lovable Cloud Auth (email/password + Google) — replaces Firebase
-- AI: Lovable AI Gateway (Gemini) for mock test gen, analysis, study plans — replaces TensorFlow/PyTorch (no in-house model training in scope)
-- Storage: Lovable Cloud Storage (materials, course videos as uploaded MP4, lecture recordings)
+## What the new document will include
 
-## Roles & data model
+Governing law: **Pakistan** (courts of Lahore, with binding arbitration under the Arbitration Act, 1940 as an alternative).
 
-Roles stored in `user_roles` (never on profile). Roles: `student`, `teacher`, `admin`.
+Sections (concise but comprehensive):
 
-Tables (all in `public` with GRANTs + RLS):
-- `profiles` (id → auth.users, full_name, avatar_url, exam_target, level, bio)
-- `user_roles` (user_id, role)
-- `materials` (id, uploader_id, title, subject, type: past_paper|notes|guide, file_path, description, created_at)
-- `courses` (id, teacher_id, title, description, subject, cover_url, published)
-- `course_modules` (id, course_id, title, order)
-- `course_lessons` (id, module_id, title, video_url, content, order)
-- `enrollments` (student_id, course_id, progress)
-- `lectures` (id, teacher_id, title, subject, scheduled_at, is_live, recording_url, meeting_url)
-- `mentorships` (id, student_id, teacher_id, status: pending|active|ended, created_at)
-- `mentorship_messages` (id, mentorship_id, sender_id, body, created_at)
-- `mock_tests` (id, student_id, subject, topic, difficulty, questions jsonb, created_at)
-- `test_attempts` (id, test_id, student_id, answers jsonb, score, analysis jsonb, submitted_at)
-- `study_plans` (id, student_id, plan jsonb, generated_at)
-- `calendar_events` (id, user_id, title, description, starts_at, ends_at, kind: exam|deadline|lecture|task)
-- `tasks` (id, user_id, title, done, due_at)
+1. **Acceptance & eligibility** — 13+ (students), 18+ (teachers), authority to bind, one account per person, accurate info.
+2. **Nature of the service** — Parho Likho is a platform that connects students and teachers; we are **not** a school, tutoring agency, examination body, or employer of teachers. Mentors/teachers are independent users, not our staff or agents.
+3. **User content & license** — you keep ownership; you grant Parho Likho a worldwide, royalty-free, sublicensable license to host, display, distribute, and create derivative works of your content solely to operate and promote the service; you warrant you have the rights to everything you upload.
+4. **Prohibited conduct** — harassment, hate speech, profanity (English/Roman Urdu), sexual content involving minors, doxxing, cheating/exam-leaks, copyright infringement, malware, scraping, reverse engineering, impersonation, off-platform payment solicitation, spam.
+5. **AI features disclaimer** — mock tests, analysis, and study plans are AI-generated, provided "as is", may be inaccurate or biased, and are **not** professional/academic/medical/legal advice; users must independently verify.
+6. **Mentorship disclaimer** — Parho Likho does not vet, endorse, employ, or supervise mentors; interactions are between users at their own risk; no guarantee of exam outcomes, grades, admissions, or income.
+7. **Third-party links & content** — no responsibility for external sites (Zoom, YouTube, Google Drive, etc.).
+8. **DMCA / copyright takedown** — how to report, counter-notice, repeat-infringer termination.
+9. **Disclaimers** — service provided "AS IS" and "AS AVAILABLE"; **all** warranties (merchantability, fitness, non-infringement, accuracy, uptime, security, data loss) disclaimed to the maximum extent permitted by law.
+10. **Limitation of liability** — no indirect/incidental/consequential/special/punitive damages; aggregate cap = the greater of (a) fees you paid us in the 12 months prior or (b) PKR 1,000; carve-outs only where law forbids waiver.
+11. **Indemnification** — user indemnifies Parho Likho, its owners, officers, employees, and affiliates against all claims arising from their content, conduct, or breach of these terms.
+12. **Assumption of risk** — user acknowledges risks of online interactions, exam prep outcomes, and reliance on AI output.
+13. **Account suspension/termination** — at our sole discretion, with or without notice, no liability for termination; user can delete anytime.
+14. **Privacy summary** — data we store (profile, uploads, chat, activity, device metadata), purposes (operate/improve/moderate), lawful bases, retention (until deletion request + 30 days for backups), no sale of personal data, disclosure only to processors/legal authorities, cross-border transfer consent, user rights (access, correction, deletion via in-app Delete Account), cookies/analytics notice.
+15. **Children's data** — under-13 not allowed; parental-consent language.
+16. **Security** — reasonable measures, but no guarantee; user is responsible for account credentials.
+17. **Modifications** — we may change terms anytime; continued use = acceptance; material changes surfaced in-app.
+18. **Governing law & dispute resolution** — laws of the **Islamic Republic of Pakistan**; exclusive jurisdiction courts of **Lahore**; parties agree to attempt binding arbitration (single arbitrator, Lahore, English) before litigation; **class-action waiver**; **jury-trial waiver** where applicable.
+19. **Force majeure** — no liability for events beyond reasonable control (outages, strikes, government action, cyberattack, natural disaster, war).
+20. **Severability, entire agreement, no waiver, assignment** — standard boilerplate.
+21. **Contact** — legal notices to a placeholder email (`legal@parholikho.app` — to replace later).
 
-Storage buckets: `materials` (private, RLS-signed), `course-media` (private), `avatars` (public).
+## UX touches in the dialog
 
-## Design
+- Rename dialog title to **"Terms of Service, Privacy Policy & User Agreement"**.
+- Increase the `ScrollArea` height (`h-[45vh]` → `h-[60vh]`) so the longer copy is readable.
+- Keep the single "I have read and agree…" checkbox but expand its label to also cover: *"…and I confirm I am at least 13 years old (18+ if signing up as a teacher), and I accept the disclaimers, limitation of liability, indemnification, class-action waiver, and Pakistan governing-law/arbitration clauses."*
+- Add a small last-updated date line at the top of the scroll area (today's date, hardcoded string).
+- No new routes, no DB, no additional acceptance record beyond the existing `terms_accepted_at` metadata (already saved on sign-up).
 
-Sidebar-nav app shell (shadcn `sidebar`), calm modern palette (deep indigo + soft teal accent, off-white surfaces, high-contrast text), Inter for UI + a subtle display font for headings. Semantic tokens in `src/styles.css`. Progress rings for analysis; card-grid for materials/courses.
+## Files to edit
 
-## Milestones
+- `src/routes/auth.tsx` — replace the copy inside the `<ScrollArea>`, update the dialog title, checkbox label, and scroll-area height.
 
-### M1 — Foundations (this batch)
-1. Enable Lovable Cloud.
-2. Landing page at `/` (marketing + CTA) with real head metadata.
-3. Auth: `/auth` (email/password + Google), profile trigger, role selection during signup (student/teacher), `_authenticated` gate.
-4. Design system tokens + sidebar shell with role-aware nav.
-5. Student dashboard + Teacher dashboard skeletons (real routes, mock content in analysis widgets).
-6. DB schema migration for all tables above with RLS + GRANTs.
+## Out of scope
 
-### M2 — Content & scheduling
-- Study Materials: upload/browse/search/download, subject filters, my-uploads.
-- Courses: teacher CRUD (course/module/lesson), student browse + enroll + player.
-- Lectures: teacher schedule/list, student view, recordings.
-- Calendar: month/week view driven by `calendar_events` + auto entries for lectures/deadlines.
-- Task bar: sidebar-attached tasks widget + full tasks page.
-- Guides: filtered view of materials.type = 'guide'.
-
-### M3 — AI & mentorship
-- AI Mock Tests: pick subject/topic/difficulty → Gemini generates MCQ+short-answer set → student takes it → AI grades and produces `analysis` (strengths, weaknesses, per-topic accuracy).
-- AI Test Analysis dashboard: aggregate over attempts, per-topic mastery.
-- AI Study Plan: from recent attempts + profile, generate weekly plan; write into calendar.
-- Mentorship: student requests → teacher accepts → 1:1 realtime chat (Supabase realtime).
-- Overall Analysis Bar in student dashboard (progress rings + trend).
-
-### M4 — Polish
-- Notifications/toasts, empty states, loading/skeletons.
-- SEO metadata per route, `/llms.txt`, sitemap.
-- Security scan pass, RLS re-review.
-- Accessibility + mobile responsiveness sweep.
-
-## Technical notes
-
-- Server functions in `src/lib/*.functions.ts`; admin operations behind `requireSupabaseAuth` + role check via `has_role`.
-- AI calls via `createLovableAiGatewayProvider` with `google/gemini-3-flash-preview`; structured output for tests + analysis + plan.
-- File uploads through signed URLs from server fns; storage RLS by owner.
-- Realtime for mentorship chat only.
-- Mock test AI grading is deterministic for MCQ; short-answer graded by Gemini with rubric.
-
-## Out of scope (per PRD)
-
-- Offline access, third-party LMS integrations.
-- Live video streaming infra — "live lecture" stores a meeting URL (Google Meet/Zoom link teacher pastes); recordings are uploaded MP4s.
-- Payments.
-
-## What I need from you
-
-Nothing blocking — I'll start M1 as soon as you approve. If you want to name the product or pin an exam vertical (JEE/NEET/UPSC/SAT/etc.) so copy and default subjects are tailored, drop it in your approval message; otherwise I'll use generic "competitive exam prep" copy and common subjects (Math, Physics, Chemistry, Biology, English, Reasoning).
+- Standalone `/terms` and `/privacy` public routes (can be added later if you want shareable URLs).
+- Re-consent flow for existing users (they've already accepted the prior version).
+- Legal review by a Pakistani attorney — recommended before launch.
