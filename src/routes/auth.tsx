@@ -178,15 +178,15 @@ function AuthPage() {
       </div>
 
       <Dialog open={termsOpen} onOpenChange={setTermsOpen}>
-        <DialogContent className="max-w-lg">
-          <DialogHeader>
-            <DialogTitle>Terms of Service, Privacy Policy & User Agreement</DialogTitle>
-            <DialogDescription>
-              Please read carefully before {pendingAction === "google" ? "continuing with Google" : "creating your account"}. By ticking the box below you agree to be legally bound.
+        <DialogContent className="max-w-lg p-0 gap-0 max-h-[92vh] flex flex-col">
+          <DialogHeader className="p-5 pb-3 border-b">
+            <DialogTitle className="text-base">Terms & Privacy</DialogTitle>
+            <DialogDescription className="text-xs">
+              Read and accept to {pendingAction === "google" ? "continue with Google" : "create your account"}.
             </DialogDescription>
           </DialogHeader>
-          <ScrollArea className="h-[60vh] rounded-md border p-4 text-sm leading-relaxed">
-            <div className="space-y-3">
+          <ScrollArea className="flex-1 min-h-0 px-5 py-4 text-sm leading-relaxed">
+            <div className="space-y-3 pr-2">
               <p className="text-xs text-muted-foreground">Last updated: 18 July 2026 · Governing law: Islamic Republic of Pakistan</p>
 
               <p><strong>1. Acceptance & eligibility.</strong> By creating or using a Parho Likho account ("Service") you enter into a binding agreement with Parho Likho ("we", "us"). You confirm you are at least 13 years old (18+ if registering as a teacher), that all information you provide is accurate, that you have authority to accept these terms, and that you will maintain only one account. If you do not agree, do not use the Service.</p>
@@ -205,49 +205,53 @@ function AuthPage() {
 
               <p><strong>7. Third-party services.</strong> The Service may link to or embed third-party services (e.g., Zoom, Google Meet, YouTube, Google Drive). We do not control and are not responsible for third-party content, availability, terms, or privacy practices.</p>
 
-              <p><strong>8. Copyright complaints & takedown (notice-and-takedown procedure).</strong> Parho Likho respects intellectual-property rights and complies with valid takedown notices under Pakistani law, the DMCA (17 U.S.C. § 512), and equivalent regimes. If you believe content on the Service infringes your copyright or other rights, send a written notice to <em>legal@parholikho.app</em> including: (a) your identity and contact information; (b) identification of the copyrighted work; (c) the specific URL/location of the allegedly infringing content; (d) a good-faith statement that the use is not authorised; (e) a statement, under penalty of perjury, that the information is accurate and that you are (or are authorised to act for) the rights-holder; and (f) your physical or electronic signature. Upon receipt of a compliant notice we will expeditiously remove or disable access to the material and, where required, notify the uploader, who may submit a counter-notice. We terminate the accounts of repeat infringers. Filing knowingly false notices may expose you to liability for damages. Nothing in these terms creates any obligation on Parho Likho to monitor, filter, or proactively police user uploads.</p>
+              <p><strong>8. Copyright complaints & takedown.</strong> Parho Likho complies with valid takedown notices under Pakistani law, the DMCA (17 U.S.C. § 512), and equivalent regimes. If you believe content infringes your copyright or other rights, email <em>legal@parholikho.app</em> with: (a) your contact details; (b) the copyrighted work; (c) the infringing URL; (d) a good-faith statement the use is unauthorised; (e) a statement under penalty of perjury that the info is accurate and you are the rights-holder or authorised agent; and (f) your signature. We remove infringing material promptly and terminate repeat infringers. Knowingly false notices may expose you to liability. Nothing here obligates us to monitor or pre-screen uploads.</p>
 
-              <p><strong>8A. Uploader indemnity for infringement.</strong> If you upload any content that infringes any third-party right (including copyright, trademark, patent, trade secret, moral rights, right of publicity, or privacy), you agree to (i) fully indemnify and hold harmless Parho Likho and its owners, directors, employees, and affiliates from any claim, damages, fines, settlements, and legal fees arising from that content, (ii) be solely responsible for defending any resulting action, and (iii) reimburse Parho Likho for any cost incurred in removing the content, responding to a takedown notice, or cooperating with law enforcement or a rights-holder.</p>
+              <p><strong>8A. Uploader indemnity for infringement.</strong> If you upload any content that infringes any third-party right (copyright, trademark, patent, trade secret, moral rights, publicity, privacy), you agree to (i) fully indemnify and hold harmless Parho Likho and its owners, directors, employees, and affiliates from any claim, damages, fines, settlements, and legal fees, (ii) be solely responsible for defending any resulting action, and (iii) reimburse Parho Likho for any cost incurred in removing the content or responding to a takedown notice.</p>
 
               <p><strong>9. Disclaimers.</strong> THE SERVICE IS PROVIDED "AS IS" AND "AS AVAILABLE" WITHOUT WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, NON-INFRINGEMENT, ACCURACY, RELIABILITY, UPTIME, SECURITY, OR THAT DATA WILL NOT BE LOST. USE OF THE SERVICE IS AT YOUR SOLE RISK.</p>
 
-              <p><strong>10. Limitation of liability.</strong> TO THE MAXIMUM EXTENT PERMITTED BY LAW, PARHO LIKHO AND ITS OWNERS, DIRECTORS, EMPLOYEES, AGENTS, AND AFFILIATES SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, CONSEQUENTIAL, SPECIAL, EXEMPLARY, OR PUNITIVE DAMAGES, OR FOR LOSS OF PROFITS, DATA, GOODWILL, EXAM RESULTS, OR ADMISSION OPPORTUNITIES, ARISING OUT OF OR RELATING TO THE SERVICE. OUR TOTAL AGGREGATE LIABILITY FOR ANY CLAIM SHALL NOT EXCEED THE GREATER OF (A) THE FEES YOU PAID US IN THE 12 MONTHS BEFORE THE CLAIM, OR (B) PKR 1,000.</p>
+              <p><strong>10. Limitation of liability.</strong> TO THE MAXIMUM EXTENT PERMITTED BY LAW, PARHO LIKHO AND ITS OWNERS, DIRECTORS, EMPLOYEES, AGENTS, AND AFFILIATES SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, CONSEQUENTIAL, SPECIAL, EXEMPLARY, OR PUNITIVE DAMAGES, OR FOR LOSS OF PROFITS, DATA, GOODWILL, EXAM RESULTS, OR ADMISSION OPPORTUNITIES, ARISING OUT OF OR RELATING TO THE SERVICE. OUR TOTAL AGGREGATE LIABILITY SHALL NOT EXCEED THE GREATER OF (A) FEES YOU PAID US IN THE 12 MONTHS BEFORE THE CLAIM, OR (B) PKR 1,000.</p>
 
-              <p><strong>11. Indemnification.</strong> You agree to defend, indemnify, and hold harmless Parho Likho and its owners, directors, employees, and affiliates from any claim, demand, loss, liability, damage, or expense (including reasonable legal fees) arising from your content, your use of the Service, your conduct toward any user, your violation of these terms, or your violation of any law or third-party right.</p>
+              <p><strong>11. Indemnification.</strong> You agree to defend, indemnify, and hold harmless Parho Likho and its owners, directors, employees, and affiliates from any claim, damage, liability, or expense (including legal fees) arising from your content, use of the Service, conduct toward other users, or breach of these terms or any law.</p>
 
-              <p><strong>12. Assumption of risk.</strong> You acknowledge that online communication, user-generated content, and AI output carry inherent risks. You accept those risks and agree that you are solely responsible for how you act on information obtained through the Service.</p>
+              <p><strong>12. Assumption of risk.</strong> You accept the inherent risks of online interactions, user-generated content, and AI output, and take sole responsibility for how you act on information from the Service.</p>
 
-              <p><strong>13. Suspension & termination.</strong> We may suspend or terminate any account at our sole discretion, with or without notice, for any reason, including suspected violation of these terms. We are not liable for any loss arising from suspension or termination. You may delete your account at any time from the Profile page.</p>
+              <p><strong>13. Suspension & termination.</strong> We may suspend or terminate any account at our sole discretion, with or without notice, and are not liable for any resulting loss. You may delete your account anytime from the Profile page.</p>
 
-              <p><strong>14. Privacy.</strong> We store your profile information, uploaded materials, chat messages, quiz activity, and technical/device metadata to operate, secure, moderate, and improve the Service. We do not sell your personal data. We may share limited data with processors (hosting, AI, analytics), with authorities where legally required, or with your consent. Data may be processed outside Pakistan; by using the Service you consent to such transfers. You may access, correct, or delete your data through the app; residual copies may remain in backups for up to 30 days.</p>
+              <p><strong>14. Privacy.</strong> We store profile info, uploaded materials, chat messages, activity, and device metadata to operate, secure, moderate, and improve the Service. We do not sell your personal data. We may share limited data with processors, authorities where legally required, or with your consent. Data may be processed outside Pakistan; you consent to such transfers. Deletion residuals may remain in backups up to 30 days.</p>
 
-              <p><strong>15. Children.</strong> The Service is not directed to children under 13. If we learn we have collected data from a child under 13 without verifiable parental consent, we will delete it. Parents/guardians of users aged 13–17 accept these terms on their behalf.</p>
+              <p><strong>15. Children.</strong> Not directed to children under 13. Parents/guardians of users 13–17 accept these terms on their behalf.</p>
 
-              <p><strong>16. Security.</strong> We use commercially reasonable measures to protect your account, but no online service is perfectly secure. You are responsible for keeping your credentials confidential and for all activity under your account.</p>
+              <p><strong>16. Security.</strong> We use commercially reasonable measures but no online service is perfectly secure. You are responsible for your credentials and all activity under your account.</p>
 
-              <p><strong>17. Modifications.</strong> We may modify these terms at any time. Material changes will be surfaced in the app. Your continued use of the Service after changes constitutes acceptance of the updated terms.</p>
+              <p><strong>17. Modifications.</strong> We may modify these terms at any time. Continued use after changes constitutes acceptance.</p>
 
-              <p><strong>18. Governing law & dispute resolution.</strong> These terms are governed by the laws of the <strong>Islamic Republic of Pakistan</strong>, without regard to conflict-of-laws principles. Any dispute shall first be attempted to be resolved through good-faith negotiation, then by <strong>binding arbitration</strong> before a single arbitrator seated in <strong>Lahore, Pakistan</strong>, conducted in English under the Arbitration Act, 1940 (or its successor). Where arbitration is unavailable, the <strong>courts of Lahore shall have exclusive jurisdiction</strong>. YOU AND PARHO LIKHO EACH WAIVE ANY RIGHT TO PARTICIPATE IN A CLASS, COLLECTIVE, OR REPRESENTATIVE ACTION, AND WAIVE ANY RIGHT TO A JURY TRIAL WHERE APPLICABLE.</p>
+              <p><strong>18. Governing law & dispute resolution.</strong> These terms are governed by the laws of the <strong>Islamic Republic of Pakistan</strong>. Disputes shall first be attempted through good-faith negotiation, then by <strong>binding arbitration</strong> before a single arbitrator seated in <strong>Lahore, Pakistan</strong>, conducted in English under the Arbitration Act, 1940. Where arbitration is unavailable, the <strong>courts of Lahore have exclusive jurisdiction</strong>. YOU AND PARHO LIKHO EACH WAIVE ANY RIGHT TO PARTICIPATE IN A CLASS, COLLECTIVE, OR REPRESENTATIVE ACTION, AND ANY RIGHT TO A JURY TRIAL WHERE APPLICABLE.</p>
 
-              <p><strong>19. Force majeure.</strong> We are not liable for any failure or delay caused by events beyond our reasonable control, including outages, cyberattacks, strikes, government action, internet or utility failures, natural disasters, epidemics, or war.</p>
+              <p><strong>19. Force majeure.</strong> No liability for failures caused by events beyond reasonable control (outages, cyberattacks, strikes, government action, natural disasters, war).</p>
 
-              <p><strong>20. General.</strong> If any provision is held unenforceable, the rest remains in effect. Our failure to enforce a right is not a waiver. You may not assign these terms; we may. These terms are the entire agreement between you and Parho Likho regarding the Service and supersede any prior agreement.</p>
+              <p><strong>20. General.</strong> If any provision is unenforceable, the rest stays in effect. No waiver by non-enforcement. You may not assign; we may. Entire agreement.</p>
 
-              <p><strong>21. Contact.</strong> Legal and privacy notices: <em>legal@parholikho.app</em>.</p>
+              <p><strong>21. Contact.</strong> Legal & privacy notices: <em>legal@parholikho.app</em>.</p>
 
-              <p className="text-xs text-muted-foreground">This document is provided for informational purposes and does not constitute legal advice. If a court finds any waiver or limitation above unenforceable, that specific provision shall be limited only to the extent necessary, and the remainder of these terms shall remain in full force.</p>
+              <p className="text-xs text-muted-foreground">Informational only; not legal advice. If any waiver or limitation is held unenforceable, it shall be limited only to the extent necessary and the remainder of these terms shall remain in full force.</p>
             </div>
           </ScrollArea>
-          <label className="flex items-start gap-2 text-sm">
-            <Checkbox className="mt-0.5" checked={termsAccepted} onCheckedChange={(v) => setTermsAccepted(v === true)} />
-            <span>I have read and agree to the Terms of Service and Privacy Policy. I confirm I am at least 13 years old (18+ if signing up as a teacher), and I accept the disclaimers, limitation of liability, indemnification, class-action waiver, and Pakistan governing-law and arbitration clauses.</span>
-          </label>
-          <DialogFooter>
-            <Button variant="ghost" onClick={() => setTermsOpen(false)} disabled={loading}>Cancel</Button>
-            <Button onClick={finalizeSignUp} disabled={!termsAccepted || loading}>
-              {loading ? (pendingAction === "google" ? "Continuing…" : "Creating account…") : (pendingAction === "google" ? "Accept & continue with Google" : "Accept & create account")}
-            </Button>
-          </DialogFooter>
+          <div className="border-t p-4 space-y-3 bg-background">
+            <label htmlFor="terms-accept" className="flex items-start gap-3 text-xs cursor-pointer">
+              <Checkbox id="terms-accept" className="mt-0.5 shrink-0" checked={termsAccepted} onCheckedChange={(v) => setTermsAccepted(v === true)} />
+              <span className="leading-relaxed">
+                I have read and agree to the Terms & Privacy Policy. I confirm I am 13+ (18+ for teachers) and accept the disclaimers, liability limits, indemnification, class-action waiver, and Pakistan governing-law and arbitration clauses.
+              </span>
+            </label>
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
+              <Button variant="ghost" onClick={() => setTermsOpen(false)} disabled={loading} className="w-full sm:w-auto">Cancel</Button>
+              <Button onClick={finalizeSignUp} disabled={!termsAccepted || loading} className="w-full sm:w-auto">
+                {loading ? (pendingAction === "google" ? "Continuing…" : "Creating account…") : (pendingAction === "google" ? "Accept & continue" : "Accept & create account")}
+              </Button>
+            </div>
+          </div>
         </DialogContent>
       </Dialog>
     </div>
