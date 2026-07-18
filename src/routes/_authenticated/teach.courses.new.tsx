@@ -361,23 +361,25 @@ function CurriculumStep({
             <div className="space-y-3 p-3">
               {m.lessons.map((l, li) => (
                 <div key={l.id} className="rounded-md border border-border p-3 space-y-2 bg-background/40">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs text-muted-foreground shrink-0">Lesson {li + 1}</span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs text-muted-foreground shrink-0">L{li + 1}</span>
                     <Input
                       value={l.title}
                       onChange={(e) => patchLesson(m.id, l.id, { title: e.target.value })}
                       placeholder="Lesson title"
-                      className="h-8 flex-1"
+                      className="h-8 flex-1 min-w-0"
                     />
-                    <Button variant="ghost" size="icon" onClick={() => moveLesson(m.id, l.id, -1)} disabled={li === 0}>
-                      <ChevronUp className="size-4" />
-                    </Button>
-                    <Button variant="ghost" size="icon" onClick={() => moveLesson(m.id, l.id, 1)} disabled={li === m.lessons.length - 1}>
-                      <ChevronDown className="size-4" />
-                    </Button>
-                    <Button variant="ghost" size="icon" onClick={() => removeLesson(m.id, l.id)} disabled={m.lessons.length === 1}>
-                      <Trash2 className="size-4 text-destructive" />
-                    </Button>
+                    <div className="flex items-center gap-0.5 ml-auto">
+                      <Button variant="ghost" size="icon" className="size-8" onClick={() => moveLesson(m.id, l.id, -1)} disabled={li === 0}>
+                        <ChevronUp className="size-4" />
+                      </Button>
+                      <Button variant="ghost" size="icon" className="size-8" onClick={() => moveLesson(m.id, l.id, 1)} disabled={li === m.lessons.length - 1}>
+                        <ChevronDown className="size-4" />
+                      </Button>
+                      <Button variant="ghost" size="icon" className="size-8" onClick={() => removeLesson(m.id, l.id)} disabled={m.lessons.length === 1}>
+                        <Trash2 className="size-4 text-destructive" />
+                      </Button>
+                    </div>
                   </div>
                   <div className="grid gap-2 sm:grid-cols-2">
                     <div className="relative">
@@ -401,7 +403,7 @@ function CurriculumStep({
                   </div>
                 </div>
               ))}
-              <Button variant="outline" size="sm" onClick={() => addLesson(m.id)}>
+              <Button variant="outline" size="sm" onClick={() => addLesson(m.id)} className="w-full sm:w-auto">
                 <Plus className="size-4" /> Add lesson
               </Button>
             </div>
