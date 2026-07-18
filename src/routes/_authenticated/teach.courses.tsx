@@ -61,6 +61,15 @@ function TeachCoursesPage() {
     onError: (e: Error) => toast.error(e.message),
   });
 
+  const remove = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("courses").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => { toast.success("Course deleted"); qc.invalidateQueries({ queryKey: ["my-courses"] }); },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
   if (!isTeacher) {
     return <div className="mx-auto max-w-2xl"><Card className="p-6">Only teachers can access this page.</Card></div>;
   }
