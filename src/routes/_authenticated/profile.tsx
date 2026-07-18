@@ -548,10 +548,44 @@ function TaskTip({ active, payload }: { active?: boolean; payload?: TipPayload[]
   const p = payload[0].payload;
   return <TipShell title={p.label ?? p.date ?? ""} value={`${p.done ?? 0} task${(p.done ?? 0) === 1 ? "" : "s"}`} />;
 }
-function EmptyChart({ label }: { label: string }) {
+function EmptyChart({ icon, title, hint }: { icon: React.ReactNode; title: string; hint?: string }) {
   return (
-    <div className="grid h-full place-items-center rounded-md border border-dashed text-xs text-muted-foreground">
-      {label}
+    <div className="flex h-full flex-col items-center justify-center gap-1.5 rounded-md border border-dashed px-4 text-center">
+      <div className="grid h-9 w-9 place-items-center rounded-full bg-primary/10 text-primary">{icon}</div>
+      <div className="text-xs font-medium text-foreground">{title}</div>
+      {hint ? <div className="text-[11px] text-muted-foreground">{hint}</div> : null}
+    </div>
+  );
+}
+
+function ChartSkeleton({ variant }: { variant: "area" | "line" | "bar" }) {
+  if (variant === "bar") {
+    return (
+      <div className="flex h-full items-end gap-1.5 rounded-md border border-dashed p-3">
+        {Array.from({ length: 14 }).map((_, i) => (
+          <div
+            key={i}
+            className="flex-1 animate-pulse rounded-sm bg-primary/15"
+            style={{ height: `${25 + ((i * 37) % 60)}%`, animationDelay: `${i * 60}ms` }}
+          />
+        ))}
+      </div>
+    );
+  }
+  return (
+    <div className="relative h-full overflow-hidden rounded-md border border-dashed">
+      <div className="absolute inset-0 animate-pulse bg-[linear-gradient(180deg,hsl(var(--primary)/0.12),transparent_70%)]" />
+      <div className="absolute inset-x-3 bottom-3 h-px bg-border" />
+      <div className="absolute inset-x-3 top-1/2 h-px bg-border/60" />
+      <svg viewBox="0 0 100 40" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
+        <path
+          d={variant === "area" ? "M0,30 L15,22 L30,26 L45,14 L60,20 L75,10 L100,16 L100,40 L0,40 Z" : "M0,28 L15,20 L30,24 L45,12 L60,18 L75,8 L100,14"}
+          fill={variant === "area" ? "hsl(var(--primary) / 0.18)" : "none"}
+          stroke="hsl(var(--primary) / 0.55)"
+          strokeWidth="0.8"
+          className="animate-pulse"
+        />
+      </svg>
     </div>
   );
 }
