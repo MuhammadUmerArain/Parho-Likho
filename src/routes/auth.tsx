@@ -214,7 +214,7 @@ function AuthPage() {
               Hide details
             </button>
           </div>
-          <ScrollArea className="flex-1 min-h-0 h-[55vh] px-5 py-4 text-sm leading-relaxed">
+          <div className="overflow-y-auto overscroll-contain h-[55vh] px-5 py-4 text-sm leading-relaxed">
 
             <div className="space-y-3 pr-2">
               <p className="text-xs text-muted-foreground">Last updated: 18 July 2026 · Governing law: Islamic Republic of Pakistan</p>
@@ -267,7 +267,7 @@ function AuthPage() {
 
               <p className="text-xs text-muted-foreground">Informational only; not legal advice. If any waiver or limitation is held unenforceable, it shall be limited only to the extent necessary and the remainder of these terms shall remain in full force.</p>
             </div>
-          </ScrollArea>
+          </div>
           </>
           )}
           <div className="border-t p-4 space-y-3 bg-background">
