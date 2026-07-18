@@ -1,7 +1,7 @@
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
 import {
   BookOpen, Brain, Calendar, GraduationCap, LayoutDashboard, LibraryBig,
-  LineChart, ListChecks, LogOut, MessageCircleQuestion, MessageSquareHeart, Presentation, Sparkles, Video, Zap,
+  LineChart, ListChecks, LogOut, MessageCircleQuestion, Handshake as HandshakeIcon, HandshakeIcon, Presentation, Sparkles, Video, Zap,
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -23,7 +23,7 @@ const studentNav = [
   { title: "Doubt Solver", url: "/doubts", icon: MessageCircleQuestion },
   { title: "Analysis", url: "/analysis", icon: LineChart },
   { title: "Study Plan", url: "/study-plan", icon: Sparkles },
-  { title: "Mentorship", url: "/mentorship", icon: MessageSquareHeart },
+  { title: "Mentorship", url: "/mentorship", icon: HandshakeIcon },
   { title: "Calendar", url: "/calendar", icon: Calendar },
   { title: "Tasks", url: "/tasks", icon: ListChecks },
 ];
@@ -33,7 +33,7 @@ const teacherNav = [
   { title: "My Courses", url: "/teach/courses", icon: BookOpen },
   { title: "My Lectures", url: "/teach/lectures", icon: Presentation },
   { title: "Materials", url: "/materials", icon: LibraryBig },
-  { title: "Mentorship", url: "/mentorship", icon: MessageSquareHeart },
+  { title: "Mentorship", url: "/mentorship", icon: HandshakeIcon },
   { title: "Calendar", url: "/calendar", icon: Calendar },
 ];
 
