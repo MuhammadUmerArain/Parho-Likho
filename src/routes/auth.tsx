@@ -267,7 +267,7 @@ function AuthPage() {
 
               <p className="text-xs text-muted-foreground">Informational only; not legal advice. If any waiver or limitation is held unenforceable, it shall be limited only to the extent necessary and the remainder of these terms shall remain in full force.</p>
             </div>
-          </ScrollArea>
+          </div>
           </>
           )}
           <div className="border-t p-4 space-y-3 bg-background">
