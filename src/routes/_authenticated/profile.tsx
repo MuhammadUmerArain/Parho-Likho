@@ -497,3 +497,35 @@ function ScoreBar({ value }: { value: number }) {
     </div>
   );
 }
+
+type TipPayload = { payload: { label?: string; date?: string; active?: number; score?: number; done?: number } };
+function TipShell({ title, value }: { title: string; value: React.ReactNode }) {
+  return (
+    <div className="rounded-md border border-border bg-popover px-2.5 py-1.5 text-xs shadow-md">
+      <div className="text-[10px] uppercase tracking-wider text-muted-foreground">{title}</div>
+      <div className="mt-0.5 font-semibold">{value}</div>
+    </div>
+  );
+}
+function ActivityTip({ active, payload }: { active?: boolean; payload?: TipPayload[] }) {
+  if (!active || !payload?.length) return null;
+  const p = payload[0].payload;
+  return <TipShell title={p.label ?? p.date ?? ""} value={p.active ? "Active day" : "No activity"} />;
+}
+function ScoreTip({ active, payload }: { active?: boolean; payload?: TipPayload[] }) {
+  if (!active || !payload?.length) return null;
+  const p = payload[0].payload;
+  return <TipShell title={p.date ?? ""} value={`${p.score ?? 0}%`} />;
+}
+function TaskTip({ active, payload }: { active?: boolean; payload?: TipPayload[] }) {
+  if (!active || !payload?.length) return null;
+  const p = payload[0].payload;
+  return <TipShell title={p.label ?? p.date ?? ""} value={`${p.done ?? 0} task${(p.done ?? 0) === 1 ? "" : "s"}`} />;
+}
+function EmptyChart({ label }: { label: string }) {
+  return (
+    <div className="grid h-full place-items-center rounded-md border border-dashed text-xs text-muted-foreground">
+      {label}
+    </div>
+  );
+}
