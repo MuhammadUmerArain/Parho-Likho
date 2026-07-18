@@ -98,6 +98,24 @@ function GuidePage() {
         <p className="text-sm text-muted-foreground">A brief manual for getting the most out of Parho Likho — and the ground rules that keep it useful for everyone.</p>
       </header>
 
+      <Card className="border-destructive/40 bg-destructive/5">
+        <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex gap-3">
+            <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-destructive/15 text-destructive">
+              <Flag className="size-4" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-sm font-semibold">Report harassment or a rule violation</div>
+              <p className="text-xs text-muted-foreground">Confidential. Attach screenshots or documents — our team reviews every report.</p>
+            </div>
+          </div>
+          <Button variant="destructive" size="sm" className="sm:shrink-0" onClick={() => setReportOpen(true)}>
+            <Flag className="mr-1.5 size-4" /> Report an issue
+          </Button>
+        </CardContent>
+      </Card>
+
+
       <Tabs defaultValue={defaultTab} className="w-full">
         <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="student">For Students</TabsTrigger>
