@@ -344,21 +344,31 @@ function ProfilePage() {
                 </span>
               </div>
               <div className="mt-3 h-40">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={stats?.activitySeries ?? []} margin={{ top: 6, right: 4, left: -20, bottom: 0 }}>
-                    <defs>
-                      <linearGradient id="streakFill" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.55} />
-                        <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0} />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.4} vertical={false} />
-                    <XAxis dataKey="date" tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} interval={4} tickLine={false} axisLine={false} />
-                    <YAxis domain={[0, 1]} ticks={[0, 1]} tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} tickLine={false} axisLine={false} width={24} />
-                    <Tooltip content={<ActivityTip />} />
-                    <Area type="stepAfter" dataKey="active" stroke="hsl(var(--primary))" strokeWidth={2} fill="url(#streakFill)" />
-                  </AreaChart>
-                </ResponsiveContainer>
+                {statsLoading ? (
+                  <ChartSkeleton variant="area" />
+                ) : (stats?.activitySeries ?? []).some((d) => d.active > 0) ? (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart data={stats?.activitySeries ?? []} margin={{ top: 6, right: 4, left: -20, bottom: 0 }}>
+                      <defs>
+                        <linearGradient id="streakFill" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.55} />
+                          <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0} />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.4} vertical={false} />
+                      <XAxis dataKey="date" tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} interval={4} tickLine={false} axisLine={false} />
+                      <YAxis domain={[0, 1]} ticks={[0, 1]} tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} tickLine={false} axisLine={false} width={24} />
+                      <Tooltip content={<ActivityTip />} />
+                      <Area type="stepAfter" dataKey="active" stroke="hsl(var(--primary))" strokeWidth={2} fill="url(#streakFill)" />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <EmptyChart
+                    icon={<Flame className="h-5 w-5" />}
+                    title="No activity yet"
+                    hint="Log in daily to start your streak."
+                  />
+                )}
               </div>
             </div>
 
