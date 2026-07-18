@@ -59,6 +59,7 @@ function CourseBuilderPage() {
 
   // Publish flag
   const [publish, setPublish] = useState(false);
+  const [ownershipOk, setOwnershipOk] = useState(false);
 
   const totalLessons = useMemo(() => modules.reduce((n, m) => n + m.lessons.length, 0), [modules]);
   const basicsValid = title.trim().length >= 3;
