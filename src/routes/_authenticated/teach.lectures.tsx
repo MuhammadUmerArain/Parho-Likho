@@ -229,9 +229,13 @@ function LectureForm({ initial, userId, onDone }: { initial: Lecture | null; use
       await logAudit("rejected", `Recording URL: ${recErr}`);
       return toast.error(recErr);
     }
+    if (!initial && !ownershipOk) {
+      await logAudit("rejected", "Ownership confirmation not ticked");
+      return toast.error("Please confirm you own or have permission to share this content");
+    }
     setBusy(true);
     try {
-      const payload = {
+      const basePayload = {
         teacher_id: userId,
         title: title.trim(),
         description: description.trim() || null,
@@ -241,6 +245,14 @@ function LectureForm({ initial, userId, onDone }: { initial: Lecture | null; use
         recording_url: recordingUrl.trim() || null,
         is_live: isLive,
       };
+      const payload = initial
+        ? basePayload
+        : {
+            ...basePayload,
+            ownership_confirmed: true,
+            ownership_confirmed_at: new Date().toISOString(),
+            ownership_confirmation_text: OWNERSHIP_CONFIRMATION_TEXT,
+          };
       const q = initial
         ? supabase.from("lectures").update(payload).eq("id", initial.id).select("id").single()
         : supabase.from("lectures").insert(payload).select("id").single();
