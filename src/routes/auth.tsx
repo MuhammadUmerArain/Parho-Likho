@@ -46,12 +46,24 @@ function AuthPage() {
     });
   }, [navigate]);
 
-  const handleGoogle = async () => {
+  const [pendingAction, setPendingAction] = useState<"signup" | "google" | null>(null);
+
+  const doGoogle = async () => {
     setLoading(true);
     const res = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
     if (res.error) { toast.error(res.error.message || "Google sign-in failed"); setLoading(false); return; }
     if (res.redirected) return;
     navigate({ to: "/dashboard", replace: true });
+  };
+
+  const handleGoogle = async () => {
+    if (tab === "signup") {
+      setTermsAccepted(false);
+      setPendingAction("google");
+      setTermsOpen(true);
+      return;
+    }
+    await doGoogle();
   };
 
   const handleSignIn = async (e: React.FormEvent) => {
@@ -68,11 +80,19 @@ function AuthPage() {
     e.preventDefault();
     if (password.length < 6) { toast.error("Password must be at least 6 characters"); return; }
     setTermsAccepted(false);
+    setPendingAction("signup");
     setTermsOpen(true);
   };
 
   const finalizeSignUp = async () => {
     setTermsOpen(false);
+    if (pendingAction === "google") {
+      setPendingAction(null);
+      try { localStorage.setItem("terms_accepted_at", new Date().toISOString()); } catch {}
+      await doGoogle();
+      return;
+    }
+    setPendingAction(null);
     setLoading(true);
     const { error } = await supabase.auth.signUp({
       email, password,
