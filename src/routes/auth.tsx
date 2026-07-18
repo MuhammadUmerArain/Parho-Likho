@@ -214,7 +214,7 @@ function AuthPage() {
               Hide details
             </button>
           </div>
-          <ScrollArea className="flex-1 min-h-0 h-[55vh] px-5 py-4 text-sm leading-relaxed">
+          <div className="overflow-y-auto overscroll-contain h-[55vh] px-5 py-4 text-sm leading-relaxed">
 
             <div className="space-y-3 pr-2">
               <p className="text-xs text-muted-foreground">Last updated: 18 July 2026 · Governing law: Islamic Republic of Pakistan</p>
