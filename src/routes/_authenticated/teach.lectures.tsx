@@ -122,6 +122,51 @@ function TeachLecturesPage() {
   );
 }
 
+const MEETING_HOSTS = [
+  "zoom.us", "zoom.com",
+  "meet.google.com", "meet.jit.si", "jit.si",
+  "teams.microsoft.com", "teams.live.com",
+  "webex.com", "gotomeet.me", "gotomeeting.com",
+  "whereby.com", "bluejeans.com", "skype.com",
+  "discord.gg", "discord.com",
+];
+
+const RECORDING_HOSTS = [
+  "youtube.com", "youtu.be", "m.youtube.com",
+  "drive.google.com", "docs.google.com",
+  "vimeo.com", "player.vimeo.com",
+  "dropbox.com", "onedrive.live.com", "1drv.ms",
+  "loom.com", "wistia.com", "streamable.com",
+  "facebook.com", "fb.watch",
+];
+
+function hostMatches(host: string, allowed: string[]) {
+  const h = host.toLowerCase().replace(/^www\./, "");
+  return allowed.some((d) => h === d || h.endsWith("." + d));
+}
+
+function validateMeetingUrl(url: string): string | null {
+  if (!url) return null;
+  let u: URL;
+  try { u = new URL(url); } catch { return "Meeting URL is not a valid link"; }
+  if (u.protocol !== "https:" && u.protocol !== "http:") return "Meeting URL must start with https://";
+  if (!hostMatches(u.hostname, MEETING_HOSTS)) {
+    return "Meeting URL must be from Zoom, Google Meet, Teams, Webex, Whereby, Jitsi, etc.";
+  }
+  return null;
+}
+
+function validateRecordingUrl(url: string): string | null {
+  if (!url) return null;
+  let u: URL;
+  try { u = new URL(url); } catch { return "Recording URL is not a valid link"; }
+  if (u.protocol !== "https:" && u.protocol !== "http:") return "Recording URL must start with https://";
+  if (!hostMatches(u.hostname, RECORDING_HOSTS)) {
+    return "Recording URL must be from YouTube, Vimeo, Google Drive, Loom, Dropbox, etc.";
+  }
+  return null;
+}
+
 function toLocalInput(iso: string | null): string {
   if (!iso) return "";
   const d = new Date(iso);
@@ -146,6 +191,10 @@ function LectureForm({ initial, userId, onDone }: { initial: Lecture | null; use
     if (!meetingUrl.trim() && !recordingUrl.trim()) {
       return toast.error("Add a meeting link or a recording link to create the lecture");
     }
+    const meetErr = validateMeetingUrl(meetingUrl.trim());
+    if (meetErr) return toast.error(meetErr);
+    const recErr = validateRecordingUrl(recordingUrl.trim());
+    if (recErr) return toast.error(recErr);
     setBusy(true);
     try {
       const payload = {
