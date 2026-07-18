@@ -38,6 +38,7 @@ function AuthPage() {
   const [fullName, setFullName] = useState("");
   const [termsOpen, setTermsOpen] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
+  const [showTermsDetails, setShowTermsDetails] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
