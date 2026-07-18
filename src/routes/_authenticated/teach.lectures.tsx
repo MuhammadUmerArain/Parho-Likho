@@ -315,8 +315,14 @@ function LectureForm({ initial, userId, onDone }: { initial: Lecture | null; use
           </div>
           <Switch checked={isLive} onCheckedChange={setIsLive} />
         </div>
+        {!initial && (
+          <label htmlFor="l-own" className="flex items-start gap-2 rounded-md border p-3 text-xs cursor-pointer bg-muted/30">
+            <Checkbox id="l-own" className="mt-0.5 shrink-0" checked={ownershipOk} onCheckedChange={(v) => setOwnershipOk(v === true)} />
+            <span className="leading-relaxed">{OWNERSHIP_CONFIRMATION_TEXT}</span>
+          </label>
+        )}
         <DialogFooter>
-          <Button type="submit" disabled={busy}>{busy ? "Saving…" : initial ? "Save changes" : "Create lecture"}</Button>
+          <Button type="submit" disabled={busy || (!initial && !ownershipOk)}>{busy ? "Saving…" : initial ? "Save changes" : "Create lecture"}</Button>
         </DialogFooter>
       </form>
     </DialogContent>
