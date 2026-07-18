@@ -203,7 +203,18 @@ function AuthPage() {
             </div>
           )}
           {showTermsDetails && (
-          <ScrollArea className="flex-1 min-h-0 h-[60vh] px-5 py-4 text-sm leading-relaxed">
+          <>
+          <div className="px-5 pt-3 pb-2 flex items-center justify-between border-b">
+            <span className="text-xs font-medium text-muted-foreground">Full Terms & Privacy Policy</span>
+            <button
+              type="button"
+              onClick={() => setShowTermsDetails(false)}
+              className="text-primary underline underline-offset-4 hover:opacity-80 text-xs font-medium"
+            >
+              Hide details
+            </button>
+          </div>
+          <ScrollArea className="flex-1 min-h-0 h-[55vh] px-5 py-4 text-sm leading-relaxed">
 
             <div className="space-y-3 pr-2">
               <p className="text-xs text-muted-foreground">Last updated: 18 July 2026 · Governing law: Islamic Republic of Pakistan</p>
