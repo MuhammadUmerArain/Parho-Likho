@@ -78,8 +78,8 @@ function ProfilePage() {
           .not("submitted_at", "is", null)
           .order("submitted_at", { ascending: false })
           .limit(50),
-        supabase.from("tasks").select("id, done").eq("user_id", uid),
-        supabase.rpc("get_activity_dates", { p_days: 60 }),
+        supabase.from("tasks").select("id, done, created_at").eq("user_id", uid),
+        supabase.rpc("get_activity_dates", { p_days: 30 }),
       ]);
 
       const rows = (attempts.data ?? []) as { id: string; score: number | null; submitted_at: string; test_id: string }[];
@@ -89,19 +89,57 @@ function ProfilePage() {
         ? Math.round((scored.reduce((s, r) => s + (r.score ?? 0), 0) / scored.length) * 10) / 10
         : null;
 
-      const taskRows = (tasks.data ?? []) as { done: boolean }[];
+      const taskRows = (tasks.data ?? []) as { done: boolean; created_at: string }[];
       const tasksDone = taskRows.filter((t) => t.done).length;
 
       // streak from activity dates
-      const dates = new Set(((streaks.data ?? []) as { activity_date: string }[]).map((d) => d.activity_date));
+      const activeDates = new Set(((streaks.data ?? []) as { activity_date: string }[]).map((d) => d.activity_date));
       let streak = 0;
       const cursor = new Date();
       for (let i = 0; i < 60; i++) {
         const key = cursor.toISOString().slice(0, 10);
-        if (dates.has(key)) streak++;
+        if (activeDates.has(key)) streak++;
         else if (i > 0) break;
         cursor.setDate(cursor.getDate() - 1);
       }
+
+      // ---- Chart series (last 30 days) ----
+      const days: { key: string; label: string; short: string }[] = [];
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      for (let i = 29; i >= 0; i--) {
+        const d = new Date(today);
+        d.setDate(today.getDate() - i);
+        days.push({
+          key: d.toISOString().slice(0, 10),
+          label: d.toLocaleDateString(undefined, { month: "short", day: "numeric" }),
+          short: String(d.getDate()),
+        });
+      }
+
+      // Activity/streak series: 1 if active
+      const activitySeries = days.map((d) => ({ date: d.short, label: d.label, active: activeDates.has(d.key) ? 1 : 0 }));
+
+      // Scores series: score per attempt within last 30 days (chronological)
+      const cutoff = new Date(today);
+      cutoff.setDate(today.getDate() - 29);
+      const scoreSeries = scored
+        .filter((r) => new Date(r.submitted_at) >= cutoff)
+        .slice()
+        .sort((a, b) => new Date(a.submitted_at).getTime() - new Date(b.submitted_at).getTime())
+        .map((r) => ({
+          date: new Date(r.submitted_at).toLocaleDateString(undefined, { month: "short", day: "numeric" }),
+          score: Math.round(r.score ?? 0),
+        }));
+
+      // Tasks completion series: count of tasks (done) created per day
+      const taskByDay = new Map<string, number>();
+      for (const t of taskRows) {
+        if (!t.done || !t.created_at) continue;
+        const k = new Date(t.created_at).toISOString().slice(0, 10);
+        taskByDay.set(k, (taskByDay.get(k) ?? 0) + 1);
+      }
+      const taskSeries = days.map((d) => ({ date: d.short, label: d.label, done: taskByDay.get(d.key) ?? 0 }));
 
       return {
         attempts: scored.length,
@@ -110,9 +148,13 @@ function ProfilePage() {
         tasksDone,
         streak,
         recent: rows.slice(0, 5),
+        activitySeries,
+        scoreSeries,
+        taskSeries,
       };
     },
   });
+
 
   const memberSince = useMemo(() => {
     if (!profile?.created_at) return "";
