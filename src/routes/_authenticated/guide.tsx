@@ -194,6 +194,13 @@ function GuidePage() {
           <div className="flex gap-2"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" /> Show up prepared — for lectures, mentorship, and tests.</div>
         </CardContent>
       </Card>
+
+      <ReportDialog
+        open={reportOpen}
+        onOpenChange={setReportOpen}
+        reporterId={user?.id}
+        category="general"
+      />
     </div>
   );
 }
