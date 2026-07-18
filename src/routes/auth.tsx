@@ -38,6 +38,7 @@ function AuthPage() {
   const [fullName, setFullName] = useState("");
   const [termsOpen, setTermsOpen] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
+  const [showTermsDetails, setShowTermsDetails] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -58,6 +59,7 @@ function AuthPage() {
 
   const handleGoogle = async () => {
     setTermsAccepted(false);
+    setShowTermsDetails(false);
     setPendingAction("google");
     setTermsOpen(true);
   };
@@ -76,6 +78,7 @@ function AuthPage() {
     e.preventDefault();
     if (password.length < 6) { toast.error("Password must be at least 6 characters"); return; }
     setTermsAccepted(false);
+    setShowTermsDetails(false);
     setPendingAction("signup");
     setTermsOpen(true);
   };
@@ -182,10 +185,26 @@ function AuthPage() {
           <DialogHeader className="p-5 pb-3 border-b">
             <DialogTitle className="text-base">Terms & Privacy</DialogTitle>
             <DialogDescription className="text-xs">
-              Read and accept to {pendingAction === "google" ? "continue with Google" : "create your account"}.
+              Accept our Terms of Service and Privacy Policy to {pendingAction === "google" ? "continue with Google" : "create your account"}.
             </DialogDescription>
           </DialogHeader>
+          {!showTermsDetails && (
+            <div className="p-5 space-y-3 text-sm">
+              <p className="text-muted-foreground">
+                By continuing you agree to our Terms of Service and Privacy Policy, including the disclaimers, liability limits, indemnification, class-action waiver, and Pakistan governing-law and arbitration clauses.
+              </p>
+              <button
+                type="button"
+                onClick={() => setShowTermsDetails(true)}
+                className="text-primary underline underline-offset-4 hover:opacity-80 text-sm font-medium"
+              >
+                Read full Terms & Privacy Policy
+              </button>
+            </div>
+          )}
+          {showTermsDetails && (
           <ScrollArea className="flex-1 min-h-0 px-5 py-4 text-sm leading-relaxed">
+
             <div className="space-y-3 pr-2">
               <p className="text-xs text-muted-foreground">Last updated: 18 July 2026 · Governing law: Islamic Republic of Pakistan</p>
 
@@ -238,6 +257,7 @@ function AuthPage() {
               <p className="text-xs text-muted-foreground">Informational only; not legal advice. If any waiver or limitation is held unenforceable, it shall be limited only to the extent necessary and the remainder of these terms shall remain in full force.</p>
             </div>
           </ScrollArea>
+          )}
           <div className="border-t p-4 space-y-3 bg-background">
             <label htmlFor="terms-accept" className="flex items-start gap-3 text-xs cursor-pointer">
               <Checkbox id="terms-accept" className="mt-0.5 shrink-0" checked={termsAccepted} onCheckedChange={(v) => setTermsAccepted(v === true)} />
