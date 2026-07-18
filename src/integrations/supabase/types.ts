@@ -191,6 +191,54 @@ export type Database = {
           },
         ]
       }
+      lecture_audit_log: {
+        Row: {
+          action: string
+          created_at: string
+          id: string
+          is_live: boolean | null
+          lecture_id: string | null
+          meeting_url: string | null
+          outcome: string
+          reason: string | null
+          recording_url: string | null
+          scheduled_at: string | null
+          subject: string | null
+          teacher_id: string
+          title: string | null
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          id?: string
+          is_live?: boolean | null
+          lecture_id?: string | null
+          meeting_url?: string | null
+          outcome: string
+          reason?: string | null
+          recording_url?: string | null
+          scheduled_at?: string | null
+          subject?: string | null
+          teacher_id: string
+          title?: string | null
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          id?: string
+          is_live?: boolean | null
+          lecture_id?: string | null
+          meeting_url?: string | null
+          outcome?: string
+          reason?: string | null
+          recording_url?: string | null
+          scheduled_at?: string | null
+          subject?: string | null
+          teacher_id?: string
+          title?: string | null
+        }
+        Relationships: []
+      }
       lectures: {
         Row: {
           created_at: string
