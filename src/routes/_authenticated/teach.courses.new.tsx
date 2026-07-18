@@ -223,7 +223,7 @@ function CourseBuilderPage() {
             Continue <ArrowRight className="size-4" />
           </Button>
         ) : (
-          <Button onClick={() => create.mutate()} disabled={create.isPending || !basicsValid || !curriculumValid}>
+          <Button onClick={() => create.mutate()} disabled={create.isPending || !basicsValid || !curriculumValid || !ownershipOk}>
             {create.isPending ? "Saving…" : publish ? (<><Rocket className="size-4" /> Publish course</>) : (<><Check className="size-4" /> Save as draft</>)}
           </Button>
         )}
