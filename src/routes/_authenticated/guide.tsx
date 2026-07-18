@@ -86,6 +86,8 @@ function TipCard({ icon: Icon, title, body }: Item) {
 
 function GuidePage() {
   const isTeacher = useIsTeacher();
+  const { data: user } = useCurrentUser();
+  const [reportOpen, setReportOpen] = useState(false);
   const defaultTab = isTeacher ? "teacher" : "student";
 
   return (
