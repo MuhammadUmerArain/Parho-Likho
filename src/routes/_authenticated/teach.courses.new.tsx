@@ -423,10 +423,12 @@ function CurriculumStep({
 
 function ReviewStep({
   title, description, subject, exam, level, coverUrl, modules, totalLessons, publish, setPublish,
+  ownershipOk, setOwnershipOk,
 }: {
   title: string; description: string; subject: string; exam: string; level: string; coverUrl: string;
   modules: DraftModule[]; totalLessons: number;
   publish: boolean; setPublish: (v: boolean) => void;
+  ownershipOk: boolean; setOwnershipOk: (v: boolean) => void;
 }) {
   return (
     <div className="space-y-4">
