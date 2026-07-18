@@ -17,6 +17,8 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { SUBJECTS, EXAMS, LEVELS } from "@/lib/constants";
+import { Checkbox } from "@/components/ui/checkbox";
+import { OWNERSHIP_CONFIRMATION_TEXT } from "@/lib/ownership-confirmation";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/teach/courses/new")({
