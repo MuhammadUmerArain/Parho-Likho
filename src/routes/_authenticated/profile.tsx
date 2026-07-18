@@ -524,6 +524,8 @@ function TeacherProfile() {
             </Button>
           </div>
         </Card>
+
+        <div className="col-span-6"><DangerZone /></div>
       </div>
 
       <EditDialog
