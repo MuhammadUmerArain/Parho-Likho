@@ -185,10 +185,26 @@ function AuthPage() {
           <DialogHeader className="p-5 pb-3 border-b">
             <DialogTitle className="text-base">Terms & Privacy</DialogTitle>
             <DialogDescription className="text-xs">
-              Read and accept to {pendingAction === "google" ? "continue with Google" : "create your account"}.
+              Accept our Terms of Service and Privacy Policy to {pendingAction === "google" ? "continue with Google" : "create your account"}.
             </DialogDescription>
           </DialogHeader>
+          {!showTermsDetails && (
+            <div className="p-5 space-y-3 text-sm">
+              <p className="text-muted-foreground">
+                By continuing you agree to our Terms of Service and Privacy Policy, including the disclaimers, liability limits, indemnification, class-action waiver, and Pakistan governing-law and arbitration clauses.
+              </p>
+              <button
+                type="button"
+                onClick={() => setShowTermsDetails(true)}
+                className="text-primary underline underline-offset-4 hover:opacity-80 text-sm font-medium"
+              >
+                Read full Terms & Privacy Policy
+              </button>
+            </div>
+          )}
+          {showTermsDetails && (
           <ScrollArea className="flex-1 min-h-0 px-5 py-4 text-sm leading-relaxed">
+
             <div className="space-y-3 pr-2">
               <p className="text-xs text-muted-foreground">Last updated: 18 July 2026 · Governing law: Islamic Republic of Pakistan</p>
 
