@@ -684,3 +684,64 @@ function EditDialog(props: {
     </Dialog>
   );
 }
+
+function DangerZone() {
+  const [open, setOpen] = useState(false);
+  const [confirm, setConfirm] = useState("");
+  const [busy, setBusy] = useState(false);
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const deleteFn = useServerFn(deleteMyAccount);
+
+  const handleDelete = async () => {
+    setBusy(true);
+    try {
+      await deleteFn();
+      toast.success("Your account has been deleted.");
+      await qc.cancelQueries();
+      qc.clear();
+      await supabase.auth.signOut();
+      navigate({ to: "/auth", replace: true });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed to delete account");
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Card className="p-5 sm:p-6 border-destructive/40">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0">
+          <h3 className="font-display text-base font-semibold text-destructive">Danger zone</h3>
+          <p className="text-sm text-muted-foreground mt-1">
+            Permanently delete your account and all associated data. This action cannot be undone.
+          </p>
+        </div>
+        <Button variant="destructive" size="sm" onClick={() => { setConfirm(""); setOpen(true); }}>
+          <Trash2 className="h-4 w-4 mr-1.5" /> Delete account
+        </Button>
+      </div>
+
+      <Dialog open={open} onOpenChange={(v) => { if (!busy) setOpen(v); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete your account?</DialogTitle>
+            <DialogDescription>
+              This will permanently remove your profile, courses, materials, messages, and all activity. This cannot be undone.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2">
+            <Label htmlFor="confirm-delete">Type <span className="font-mono font-semibold">DELETE</span> to confirm</Label>
+            <Input id="confirm-delete" value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="DELETE" autoComplete="off" />
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setOpen(false)} disabled={busy}>Cancel</Button>
+            <Button variant="destructive" onClick={handleDelete} disabled={busy || confirm !== "DELETE"}>
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Delete forever"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </Card>
+  );
+}
