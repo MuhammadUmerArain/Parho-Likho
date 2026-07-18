@@ -184,17 +184,48 @@ function LectureForm({ initial, userId, onDone }: { initial: Lecture | null; use
   const [isLive, setIsLive] = useState(initial?.is_live ?? false);
   const [busy, setBusy] = useState(false);
 
+  async function logAudit(outcome: "accepted" | "rejected", reason: string | null, lectureId?: string | null) {
+    if (!userId) return;
+    try {
+      await supabase.from("lecture_audit_log").insert({
+        teacher_id: userId,
+        action: initial ? "update" : "create",
+        outcome,
+        reason,
+        title: title.trim() || null,
+        subject: subject || null,
+        meeting_url: meetingUrl.trim() || null,
+        recording_url: recordingUrl.trim() || null,
+        is_live: isLive,
+        scheduled_at: scheduled ? new Date(scheduled).toISOString() : null,
+        lecture_id: lectureId ?? initial?.id ?? null,
+      });
+    } catch {
+      // best-effort audit; never block the user
+    }
+  }
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!userId) return;
-    if (!title.trim()) return toast.error("Title is required");
+    if (!title.trim()) {
+      await logAudit("rejected", "Title is required");
+      return toast.error("Title is required");
+    }
     if (!meetingUrl.trim() && !recordingUrl.trim()) {
+      await logAudit("rejected", "No meeting or recording link provided");
       return toast.error("Add a meeting link or a recording link to create the lecture");
     }
     const meetErr = validateMeetingUrl(meetingUrl.trim());
-    if (meetErr) return toast.error(meetErr);
+    if (meetErr) {
+      await logAudit("rejected", `Meeting URL: ${meetErr}`);
+      return toast.error(meetErr);
+    }
     const recErr = validateRecordingUrl(recordingUrl.trim());
-    if (recErr) return toast.error(recErr);
+    if (recErr) {
+      await logAudit("rejected", `Recording URL: ${recErr}`);
+      return toast.error(recErr);
+    }
     setBusy(true);
     try {
       const payload = {
@@ -208,18 +239,22 @@ function LectureForm({ initial, userId, onDone }: { initial: Lecture | null; use
         is_live: isLive,
       };
       const q = initial
-        ? supabase.from("lectures").update(payload).eq("id", initial.id)
-        : supabase.from("lectures").insert(payload);
-      const { error } = await q;
+        ? supabase.from("lectures").update(payload).eq("id", initial.id).select("id").single()
+        : supabase.from("lectures").insert(payload).select("id").single();
+      const { data, error } = await q;
       if (error) throw error;
+      await logAudit("accepted", null, data?.id ?? null);
       toast.success(initial ? "Updated" : "Created");
       onDone();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Save failed");
+      const msg = err instanceof Error ? err.message : "Save failed";
+      await logAudit("rejected", `DB error: ${msg}`);
+      toast.error(msg);
     } finally {
       setBusy(false);
     }
   }
+
 
   return (
     <DialogContent className="max-h-[90vh] overflow-y-auto">
