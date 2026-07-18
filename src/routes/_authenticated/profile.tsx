@@ -3,10 +3,15 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
+  Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart,
+  ResponsiveContainer, Tooltip, XAxis, YAxis,
+} from "recharts";
+import {
   Award,
   Camera,
   Flame,
   GraduationCap,
+  LineChart as LineChartIcon,
   Loader2,
   Mail,
   Pencil,
@@ -73,8 +78,8 @@ function ProfilePage() {
           .not("submitted_at", "is", null)
           .order("submitted_at", { ascending: false })
           .limit(50),
-        supabase.from("tasks").select("id, done").eq("user_id", uid),
-        supabase.rpc("get_activity_dates", { p_days: 60 }),
+        supabase.from("tasks").select("id, done, created_at").eq("user_id", uid),
+        supabase.rpc("get_activity_dates", { p_days: 30 }),
       ]);
 
       const rows = (attempts.data ?? []) as { id: string; score: number | null; submitted_at: string; test_id: string }[];
@@ -84,19 +89,57 @@ function ProfilePage() {
         ? Math.round((scored.reduce((s, r) => s + (r.score ?? 0), 0) / scored.length) * 10) / 10
         : null;
 
-      const taskRows = (tasks.data ?? []) as { done: boolean }[];
+      const taskRows = (tasks.data ?? []) as { done: boolean; created_at: string }[];
       const tasksDone = taskRows.filter((t) => t.done).length;
 
       // streak from activity dates
-      const dates = new Set(((streaks.data ?? []) as { activity_date: string }[]).map((d) => d.activity_date));
+      const activeDates = new Set(((streaks.data ?? []) as { activity_date: string }[]).map((d) => d.activity_date));
       let streak = 0;
       const cursor = new Date();
       for (let i = 0; i < 60; i++) {
         const key = cursor.toISOString().slice(0, 10);
-        if (dates.has(key)) streak++;
+        if (activeDates.has(key)) streak++;
         else if (i > 0) break;
         cursor.setDate(cursor.getDate() - 1);
       }
+
+      // ---- Chart series (last 30 days) ----
+      const days: { key: string; label: string; short: string }[] = [];
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      for (let i = 29; i >= 0; i--) {
+        const d = new Date(today);
+        d.setDate(today.getDate() - i);
+        days.push({
+          key: d.toISOString().slice(0, 10),
+          label: d.toLocaleDateString(undefined, { month: "short", day: "numeric" }),
+          short: String(d.getDate()),
+        });
+      }
+
+      // Activity/streak series: 1 if active
+      const activitySeries = days.map((d) => ({ date: d.short, label: d.label, active: activeDates.has(d.key) ? 1 : 0 }));
+
+      // Scores series: score per attempt within last 30 days (chronological)
+      const cutoff = new Date(today);
+      cutoff.setDate(today.getDate() - 29);
+      const scoreSeries = scored
+        .filter((r) => new Date(r.submitted_at) >= cutoff)
+        .slice()
+        .sort((a, b) => new Date(a.submitted_at).getTime() - new Date(b.submitted_at).getTime())
+        .map((r) => ({
+          date: new Date(r.submitted_at).toLocaleDateString(undefined, { month: "short", day: "numeric" }),
+          score: Math.round(r.score ?? 0),
+        }));
+
+      // Tasks completion series: count of tasks (done) created per day
+      const taskByDay = new Map<string, number>();
+      for (const t of taskRows) {
+        if (!t.done || !t.created_at) continue;
+        const k = new Date(t.created_at).toISOString().slice(0, 10);
+        taskByDay.set(k, (taskByDay.get(k) ?? 0) + 1);
+      }
+      const taskSeries = days.map((d) => ({ date: d.short, label: d.label, done: taskByDay.get(d.key) ?? 0 }));
 
       return {
         attempts: scored.length,
@@ -105,9 +148,13 @@ function ProfilePage() {
         tasksDone,
         streak,
         recent: rows.slice(0, 5),
+        activitySeries,
+        scoreSeries,
+        taskSeries,
       };
     },
   });
+
 
   const memberSince = useMemo(() => {
     if (!profile?.created_at) return "";
@@ -275,6 +322,98 @@ function ProfilePage() {
           <p className="mt-1 text-xs text-muted-foreground">Small wins compound.</p>
         </Card>
 
+        {/* Trends — charts */}
+        <Card className="col-span-6 p-5 sm:p-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <LineChartIcon className="h-4 w-4 text-primary" />
+              <h2 className="font-display text-lg font-semibold">Trends</h2>
+            </div>
+            <span className="text-xs text-muted-foreground">Last 30 days</span>
+          </div>
+
+          <div className="mt-5 grid gap-6 lg:grid-cols-3">
+            {/* Streak activity */}
+            <div>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-1.5 text-xs uppercase tracking-wider text-muted-foreground">
+                  <Flame className="h-3.5 w-3.5" /> Streak activity
+                </div>
+                <span className="text-xs text-muted-foreground tabular-nums">
+                  {(stats?.activitySeries ?? []).reduce((s, d) => s + d.active, 0)} / 30 days
+                </span>
+              </div>
+              <div className="mt-3 h-40">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={stats?.activitySeries ?? []} margin={{ top: 6, right: 4, left: -20, bottom: 0 }}>
+                    <defs>
+                      <linearGradient id="streakFill" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.55} />
+                        <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.4} vertical={false} />
+                    <XAxis dataKey="date" tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} interval={4} tickLine={false} axisLine={false} />
+                    <YAxis domain={[0, 1]} ticks={[0, 1]} tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} tickLine={false} axisLine={false} width={24} />
+                    <Tooltip content={<ActivityTip />} />
+                    <Area type="stepAfter" dataKey="active" stroke="hsl(var(--primary))" strokeWidth={2} fill="url(#streakFill)" />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+
+            {/* Scores */}
+            <div>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-1.5 text-xs uppercase tracking-wider text-muted-foreground">
+                  <Trophy className="h-3.5 w-3.5" /> Mock scores
+                </div>
+                <span className="text-xs text-muted-foreground tabular-nums">
+                  best {stats?.best ? `${Math.round(stats.best)}%` : "—"} · avg {stats?.avg != null ? `${stats.avg}%` : "—"}
+                </span>
+              </div>
+              <div className="mt-3 h-40">
+                {stats && stats.scoreSeries.length > 0 ? (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={stats.scoreSeries} margin={{ top: 6, right: 4, left: -20, bottom: 0 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.4} vertical={false} />
+                      <XAxis dataKey="date" tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} tickLine={false} axisLine={false} />
+                      <YAxis domain={[0, 100]} tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} tickLine={false} axisLine={false} width={28} />
+                      <Tooltip content={<ScoreTip />} />
+                      <Line type="monotone" dataKey="score" stroke="hsl(var(--primary))" strokeWidth={2.5} dot={{ r: 3, fill: "hsl(var(--primary))" }} activeDot={{ r: 5 }} />
+                    </LineChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <EmptyChart label="No mock tests yet" />
+                )}
+              </div>
+            </div>
+
+            {/* Tasks */}
+            <div>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-1.5 text-xs uppercase tracking-wider text-muted-foreground">
+                  <Award className="h-3.5 w-3.5" /> Tasks completed
+                </div>
+                <span className="text-xs text-muted-foreground tabular-nums">
+                  {(stats?.taskSeries ?? []).reduce((s, d) => s + d.done, 0)} in 30d
+                </span>
+              </div>
+              <div className="mt-3 h-40">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={stats?.taskSeries ?? []} margin={{ top: 6, right: 4, left: -20, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.4} vertical={false} />
+                    <XAxis dataKey="date" tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} interval={4} tickLine={false} axisLine={false} />
+                    <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} tickLine={false} axisLine={false} width={24} />
+                    <Tooltip content={<TaskTip />} />
+                    <Bar dataKey="done" fill="hsl(var(--primary))" radius={[3, 3, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          </div>
+        </Card>
+
         {/* Previous record */}
         <Card className="col-span-6 p-5 sm:p-6">
           <div className="flex items-center justify-between">
@@ -355,6 +494,38 @@ function ScoreBar({ value }: { value: number }) {
   return (
     <div className="hidden sm:block w-32 h-1.5 rounded-full bg-muted overflow-hidden">
       <div className="h-full rounded-full bg-gradient-to-r from-primary to-primary/70" style={{ width: `${value}%` }} />
+    </div>
+  );
+}
+
+type TipPayload = { payload: { label?: string; date?: string; active?: number; score?: number; done?: number } };
+function TipShell({ title, value }: { title: string; value: React.ReactNode }) {
+  return (
+    <div className="rounded-md border border-border bg-popover px-2.5 py-1.5 text-xs shadow-md">
+      <div className="text-[10px] uppercase tracking-wider text-muted-foreground">{title}</div>
+      <div className="mt-0.5 font-semibold">{value}</div>
+    </div>
+  );
+}
+function ActivityTip({ active, payload }: { active?: boolean; payload?: TipPayload[] }) {
+  if (!active || !payload?.length) return null;
+  const p = payload[0].payload;
+  return <TipShell title={p.label ?? p.date ?? ""} value={p.active ? "Active day" : "No activity"} />;
+}
+function ScoreTip({ active, payload }: { active?: boolean; payload?: TipPayload[] }) {
+  if (!active || !payload?.length) return null;
+  const p = payload[0].payload;
+  return <TipShell title={p.date ?? ""} value={`${p.score ?? 0}%`} />;
+}
+function TaskTip({ active, payload }: { active?: boolean; payload?: TipPayload[] }) {
+  if (!active || !payload?.length) return null;
+  const p = payload[0].payload;
+  return <TipShell title={p.label ?? p.date ?? ""} value={`${p.done ?? 0} task${(p.done ?? 0) === 1 ? "" : "s"}`} />;
+}
+function EmptyChart({ label }: { label: string }) {
+  return (
+    <div className="grid h-full place-items-center rounded-md border border-dashed text-xs text-muted-foreground">
+      {label}
     </div>
   );
 }
