@@ -19,6 +19,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { containsProfanity } from "@/lib/profanity";
+import { ReportDialog } from "@/components/report-dialog";
 
 import {
   AlertDialog,
