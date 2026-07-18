@@ -57,13 +57,9 @@ function AuthPage() {
   };
 
   const handleGoogle = async () => {
-    if (tab === "signup") {
-      setTermsAccepted(false);
-      setPendingAction("google");
-      setTermsOpen(true);
-      return;
-    }
-    await doGoogle();
+    setTermsAccepted(false);
+    setPendingAction("google");
+    setTermsOpen(true);
   };
 
   const handleSignIn = async (e: React.FormEvent) => {
@@ -185,7 +181,9 @@ function AuthPage() {
         <DialogContent className="max-w-lg">
           <DialogHeader>
             <DialogTitle>Terms of Service & Privacy Policy</DialogTitle>
-            <DialogDescription>Please read and accept before creating your account.</DialogDescription>
+            <DialogDescription>
+              Please read and accept before {pendingAction === "google" ? "continuing with Google" : "creating your account"}.
+            </DialogDescription>
           </DialogHeader>
           <ScrollArea className="h-[45vh] rounded-md border p-4 text-sm leading-relaxed">
             <div className="space-y-3">
@@ -206,7 +204,7 @@ function AuthPage() {
           <DialogFooter>
             <Button variant="ghost" onClick={() => setTermsOpen(false)} disabled={loading}>Cancel</Button>
             <Button onClick={finalizeSignUp} disabled={!termsAccepted || loading}>
-              {loading ? "Creating account…" : "Accept & create account"}
+              {loading ? (pendingAction === "google" ? "Continuing…" : "Creating account…") : (pendingAction === "google" ? "Accept & continue with Google" : "Accept & create account")}
             </Button>
           </DialogFooter>
         </DialogContent>
