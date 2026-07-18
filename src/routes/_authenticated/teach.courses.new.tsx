@@ -206,6 +206,7 @@ function CourseBuilderPage() {
           title={title} description={description} subject={subject} exam={exam} level={level}
           coverUrl={coverUrl} modules={modules} totalLessons={totalLessons}
           publish={publish} setPublish={setPublish}
+          ownershipOk={ownershipOk} setOwnershipOk={setOwnershipOk}
         />
       )}
 
