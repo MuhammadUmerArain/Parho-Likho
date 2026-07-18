@@ -1,19 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
 import { toast } from "sonner";
 import { BookOpen, Plus, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useCurrentUser, useIsTeacher } from "@/hooks/use-auth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
-import { SUBJECTS } from "@/lib/constants";
 
 export const Route = createFileRoute("/_authenticated/teach/courses")({
   head: () => ({ meta: [{ title: "My Courses — Parho Likho" }] }),
@@ -24,10 +17,6 @@ function TeachCoursesPage() {
   const isTeacher = useIsTeacher();
   const { data: user } = useCurrentUser();
   const qc = useQueryClient();
-  const [open, setOpen] = useState(false);
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [subject, setSubject] = useState<string>("");
 
   const { data: courses, isLoading } = useQuery({
     queryKey: ["my-courses", user?.id],
@@ -41,24 +30,6 @@ function TeachCoursesPage() {
       if (error) throw error;
       return data;
     },
-  });
-
-  const create = useMutation({
-    mutationFn: async () => {
-      const { data, error } = await supabase
-        .from("courses")
-        .insert({ teacher_id: user!.id, title, description: description || null, subject: subject || null })
-        .select()
-        .single();
-      if (error) throw error;
-      return data;
-    },
-    onSuccess: () => {
-      toast.success("Course created");
-      qc.invalidateQueries({ queryKey: ["my-courses"] });
-      setOpen(false); setTitle(""); setDescription(""); setSubject("");
-    },
-    onError: (e: Error) => toast.error(e.message),
   });
 
   const remove = useMutation({
@@ -81,27 +52,11 @@ function TeachCoursesPage() {
           <h1 className="font-display text-2xl font-semibold">My Courses</h1>
           <p className="text-sm text-muted-foreground">Create courses, add modules and lessons, then publish.</p>
         </div>
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild><Button><Plus className="size-4" /> New course</Button></DialogTrigger>
-          <DialogContent>
-            <DialogHeader><DialogTitle>Create a course</DialogTitle></DialogHeader>
-            <div className="space-y-3">
-              <div className="space-y-1.5"><Label>Title</Label><Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Full Physics for NUST" /></div>
-              <div className="space-y-1.5"><Label>Subject</Label>
-                <Select value={subject} onValueChange={setSubject}>
-                  <SelectTrigger><SelectValue placeholder="Choose subject" /></SelectTrigger>
-                  <SelectContent>{SUBJECTS.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-1.5"><Label>Description</Label><Textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={3} /></div>
-            </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
-              <Button disabled={!title || create.isPending} onClick={() => create.mutate()}>{create.isPending ? "Creating…" : "Create"}</Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+        <Button asChild>
+          <Link to="/teach/courses/new"><Plus className="size-4" /> New course</Link>
+        </Button>
       </div>
+
 
       {isLoading ? (
         <p className="text-sm text-muted-foreground">Loading…</p>

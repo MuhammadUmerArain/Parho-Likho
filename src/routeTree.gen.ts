@@ -30,6 +30,7 @@ import { Route as AuthenticatedAnalysisRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedTeachLecturesRouteImport } from './routes/_authenticated/teach.lectures'
 import { Route as AuthenticatedTeachCoursesRouteImport } from './routes/_authenticated/teach.courses'
 import { Route as AuthenticatedCoursesCourseIdRouteImport } from './routes/_authenticated/courses.$courseId'
+import { Route as AuthenticatedTeachCoursesNewRouteImport } from './routes/_authenticated/teach.courses.new'
 import { Route as AuthenticatedTeachCoursesCourseIdRouteImport } from './routes/_authenticated/teach.courses.$courseId'
 
 const AuthRoute = AuthRouteImport.update({
@@ -139,6 +140,12 @@ const AuthenticatedCoursesCourseIdRoute =
     path: '/$courseId',
     getParentRoute: () => AuthenticatedCoursesRoute,
   } as any)
+const AuthenticatedTeachCoursesNewRoute =
+  AuthenticatedTeachCoursesNewRouteImport.update({
+    id: '/new',
+    path: '/new',
+    getParentRoute: () => AuthenticatedTeachCoursesRoute,
+  } as any)
 const AuthenticatedTeachCoursesCourseIdRoute =
   AuthenticatedTeachCoursesCourseIdRouteImport.update({
     id: '/$courseId',
@@ -168,6 +175,7 @@ export interface FileRoutesByFullPath {
   '/teach/courses': typeof AuthenticatedTeachCoursesRouteWithChildren
   '/teach/lectures': typeof AuthenticatedTeachLecturesRoute
   '/teach/courses/$courseId': typeof AuthenticatedTeachCoursesCourseIdRoute
+  '/teach/courses/new': typeof AuthenticatedTeachCoursesNewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -191,6 +199,7 @@ export interface FileRoutesByTo {
   '/teach/courses': typeof AuthenticatedTeachCoursesRouteWithChildren
   '/teach/lectures': typeof AuthenticatedTeachLecturesRoute
   '/teach/courses/$courseId': typeof AuthenticatedTeachCoursesCourseIdRoute
+  '/teach/courses/new': typeof AuthenticatedTeachCoursesNewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -216,6 +225,7 @@ export interface FileRoutesById {
   '/_authenticated/teach/courses': typeof AuthenticatedTeachCoursesRouteWithChildren
   '/_authenticated/teach/lectures': typeof AuthenticatedTeachLecturesRoute
   '/_authenticated/teach/courses/$courseId': typeof AuthenticatedTeachCoursesCourseIdRoute
+  '/_authenticated/teach/courses/new': typeof AuthenticatedTeachCoursesNewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -241,6 +251,7 @@ export interface FileRouteTypes {
     | '/teach/courses'
     | '/teach/lectures'
     | '/teach/courses/$courseId'
+    | '/teach/courses/new'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -264,6 +275,7 @@ export interface FileRouteTypes {
     | '/teach/courses'
     | '/teach/lectures'
     | '/teach/courses/$courseId'
+    | '/teach/courses/new'
   id:
     | '__root__'
     | '/'
@@ -288,6 +300,7 @@ export interface FileRouteTypes {
     | '/_authenticated/teach/courses'
     | '/_authenticated/teach/lectures'
     | '/_authenticated/teach/courses/$courseId'
+    | '/_authenticated/teach/courses/new'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -446,6 +459,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCoursesCourseIdRouteImport
       parentRoute: typeof AuthenticatedCoursesRoute
     }
+    '/_authenticated/teach/courses/new': {
+      id: '/_authenticated/teach/courses/new'
+      path: '/new'
+      fullPath: '/teach/courses/new'
+      preLoaderRoute: typeof AuthenticatedTeachCoursesNewRouteImport
+      parentRoute: typeof AuthenticatedTeachCoursesRoute
+    }
     '/_authenticated/teach/courses/$courseId': {
       id: '/_authenticated/teach/courses/$courseId'
       path: '/$courseId'
@@ -469,12 +489,14 @@ const AuthenticatedCoursesRouteWithChildren =
 
 interface AuthenticatedTeachCoursesRouteChildren {
   AuthenticatedTeachCoursesCourseIdRoute: typeof AuthenticatedTeachCoursesCourseIdRoute
+  AuthenticatedTeachCoursesNewRoute: typeof AuthenticatedTeachCoursesNewRoute
 }
 
 const AuthenticatedTeachCoursesRouteChildren: AuthenticatedTeachCoursesRouteChildren =
   {
     AuthenticatedTeachCoursesCourseIdRoute:
       AuthenticatedTeachCoursesCourseIdRoute,
+    AuthenticatedTeachCoursesNewRoute: AuthenticatedTeachCoursesNewRoute,
   }
 
 const AuthenticatedTeachCoursesRouteWithChildren =
