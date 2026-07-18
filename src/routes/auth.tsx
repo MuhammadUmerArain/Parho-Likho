@@ -67,12 +67,18 @@ function AuthPage() {
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
     if (password.length < 6) { toast.error("Password must be at least 6 characters"); return; }
+    setTermsAccepted(false);
+    setTermsOpen(true);
+  };
+
+  const finalizeSignUp = async () => {
+    setTermsOpen(false);
     setLoading(true);
     const { error } = await supabase.auth.signUp({
       email, password,
       options: {
         emailRedirectTo: window.location.origin,
-        data: { full_name: fullName, role: selectedRole },
+        data: { full_name: fullName, role: selectedRole, terms_accepted_at: new Date().toISOString() },
       },
     });
     setLoading(false);
