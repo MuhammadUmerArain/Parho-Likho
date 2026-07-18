@@ -221,6 +221,7 @@ function UploadDialog({ userId, onDone }: { userId: string | undefined; onDone: 
   const [type, setType] = useState<string>("notes");
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<"idle" | "uploading" | "verifying">("idle");
+  const [ownershipOk, setOwnershipOk] = useState(false);
   const verify = useServerFn(verifyMaterial);
 
   async function submit(e: React.FormEvent) {
@@ -230,6 +231,7 @@ function UploadDialog({ userId, onDone }: { userId: string | undefined; onDone: 
     if (!title.trim()) return toast.error("Title is required");
     if (!file) return toast.error("Please choose a file");
     if (file.size > 25 * 1024 * 1024) return toast.error("File must be under 25 MB");
+    if (!ownershipOk) return toast.error("Please confirm you own or have permission to share this content");
     setBusy(true);
     setStatus("uploading");
     try {
