@@ -449,6 +449,7 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
 
   useEffect(() => {
     let mounted = true;
+    const rid = Math.random().toString(36).slice(2, 8);
     let blocksChannel: ReturnType<typeof supabase.channel> | null = null;
     (async () => {
       const { data: m } = await supabase.from("mentorships").select("*").eq("id", mentorshipId).maybeSingle();
@@ -457,11 +458,12 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
         otherId = m.student_id === userId ? m.teacher_id : m.student_id;
         const { data: p } = await supabase.from("profiles").select("id, full_name, avatar_url, bio, exam_target").eq("id", otherId).maybeSingle();
         if (mounted) setOther((p as Profile) ?? null);
-        if (otherId) {
+        if (otherId && mounted) {
           await refreshBlock(otherId);
+          if (!mounted) return;
           const oid = otherId;
           blocksChannel = supabase
-            .channel(`blocks-${mentorshipId}`)
+            .channel(`blocks-${mentorshipId}-${rid}`)
             .on("postgres_changes", { event: "*", schema: "public", table: "user_blocks" }, () => {
               refreshBlock(oid);
             })
@@ -483,7 +485,7 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
     })();
 
     const channel = supabase
-      .channel(`mentorship-${mentorshipId}`)
+      .channel(`mentorship-${mentorshipId}-${rid}`)
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "mentorship_messages", filter: `mentorship_id=eq.${mentorshipId}` },
@@ -510,6 +512,7 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
       if (blocksChannel) supabase.removeChannel(blocksChannel);
     };
   }, [mentorshipId, userId]);
+
 
   useEffect(() => {
     if (!loaded || didInitialScrollRef.current) return;
