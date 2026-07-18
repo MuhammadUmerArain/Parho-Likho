@@ -624,23 +624,8 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
     onBack();
   };
 
-  const submitReport = async () => {
-    if (!other || !reportReason) return;
-    setReportSubmitting(true);
-    const { error } = await supabase.from("user_reports").insert({
-      reporter_id: userId,
-      reported_id: other.id,
-      mentorship_id: mentorshipId,
-      reason: reportReason,
-      details: reportDetails.trim() || null,
-    });
-    setReportSubmitting(false);
-    if (error) return toast.error(error.message);
-    setReportOpen(false);
-    setReportReason("");
-    setReportDetails("");
-    toast.success("Report submitted. Our team will review it.");
-  };
+  // Report handled by <ReportDialog />
+
 
   const doDeleteChat = async () => {
     setConfirmDeleteChatOpen(false);
