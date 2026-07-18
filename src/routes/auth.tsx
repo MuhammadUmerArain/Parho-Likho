@@ -78,6 +78,7 @@ function AuthPage() {
     e.preventDefault();
     if (password.length < 6) { toast.error("Password must be at least 6 characters"); return; }
     setTermsAccepted(false);
+    setShowTermsDetails(false);
     setPendingAction("signup");
     setTermsOpen(true);
   };
