@@ -476,6 +476,15 @@ function ReviewStep({
           <Switch checked={publish} onCheckedChange={setPublish} />
         </CardContent>
       </Card>
+
+      <Card>
+        <CardContent className="pt-6">
+          <label htmlFor="c-own" className="flex items-start gap-2 text-xs cursor-pointer">
+            <Checkbox id="c-own" className="mt-0.5 shrink-0" checked={ownershipOk} onCheckedChange={(v) => setOwnershipOk(v === true)} />
+            <span className="leading-relaxed">{OWNERSHIP_CONFIRMATION_TEXT}</span>
+          </label>
+        </CardContent>
+      </Card>
     </div>
   );
 }
