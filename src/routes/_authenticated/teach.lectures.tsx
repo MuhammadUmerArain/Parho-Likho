@@ -146,6 +146,10 @@ function LectureForm({ initial, userId, onDone }: { initial: Lecture | null; use
     if (!meetingUrl.trim() && !recordingUrl.trim()) {
       return toast.error("Add a meeting link or a recording link to create the lecture");
     }
+    const meetErr = validateMeetingUrl(meetingUrl.trim());
+    if (meetErr) return toast.error(meetErr);
+    const recErr = validateRecordingUrl(recordingUrl.trim());
+    if (recErr) return toast.error(recErr);
     setBusy(true);
     try {
       const payload = {
