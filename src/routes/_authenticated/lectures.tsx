@@ -21,6 +21,18 @@ const ANY = "__any__";
 function LecturesPage() {
   const [q, setQ] = useState("");
   const [subject, setSubject] = useState<string>(ANY);
+  const qc = useQueryClient();
+
+  useEffect(() => {
+    const channel = supabase
+      .channel("lectures-public")
+      .on("postgres_changes", { event: "*", schema: "public", table: "lectures" }, () => {
+        qc.invalidateQueries({ queryKey: ["lectures"] });
+      })
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [qc]);
+
 
   const { data: lectures, isLoading } = useQuery({
     queryKey: ["lectures", subject],
