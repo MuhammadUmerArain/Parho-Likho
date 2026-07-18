@@ -68,7 +68,7 @@ export function useUnreadMentorships() {
     if (!user) return;
 
     const channel = supabase
-      .channel(`unread-mentorships-${user.id}`)
+      .channel(`unread-mentorships-${user.id}-${Math.random().toString(36).slice(2, 8)}`)
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "mentorship_messages" },
