@@ -257,6 +257,7 @@ function AuthPage() {
               <p className="text-xs text-muted-foreground">Informational only; not legal advice. If any waiver or limitation is held unenforceable, it shall be limited only to the extent necessary and the remainder of these terms shall remain in full force.</p>
             </div>
           </ScrollArea>
+          )}
           <div className="border-t p-4 space-y-3 bg-background">
             <label htmlFor="terms-accept" className="flex items-start gap-3 text-xs cursor-pointer">
               <Checkbox id="terms-accept" className="mt-0.5 shrink-0" checked={termsAccepted} onCheckedChange={(v) => setTermsAccepted(v === true)} />
