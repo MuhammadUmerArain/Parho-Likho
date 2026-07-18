@@ -170,9 +170,10 @@ function LectureForm({ initial, userId, onDone }: { initial: Lecture | null; use
   }
 
   return (
-    <DialogContent>
+    <DialogContent className="max-h-[90vh] overflow-y-auto">
       <DialogHeader><DialogTitle>{initial ? "Edit lecture" : "New lecture"}</DialogTitle></DialogHeader>
       <form onSubmit={submit} className="space-y-3">
+
         <div className="space-y-1.5">
           <Label htmlFor="l-title">Title</Label>
           <Input id="l-title" value={title} onChange={(e) => setTitle(e.target.value)} required />
