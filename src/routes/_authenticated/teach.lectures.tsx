@@ -15,6 +15,8 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { SUBJECTS } from "@/lib/constants";
+import { Checkbox } from "@/components/ui/checkbox";
+import { OWNERSHIP_CONFIRMATION_TEXT } from "@/lib/ownership-confirmation";
 
 export const Route = createFileRoute("/_authenticated/teach/lectures")({
   head: () => ({ meta: [{ title: "My Lectures — Parho Likho" }] }),
