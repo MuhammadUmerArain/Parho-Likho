@@ -882,59 +882,15 @@ function ChatView({ mentorshipId, userId, onBack }: { mentorshipId: string; user
         </AlertDialogContent>
       </AlertDialog>
 
-      <Dialog open={reportOpen} onOpenChange={setReportOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Report {other?.full_name ?? "user"}</DialogTitle>
-            <DialogDescription>
-              Tell us what's wrong. Our team reviews every report.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-3">
-            <div className="space-y-2">
-              <Label>Reason</Label>
-              <div className="grid grid-cols-1 gap-1.5">
-                {[
-                  "Harassment or bullying",
-                  "Inappropriate content",
-                  "Spam or scam",
-                  "Impersonation",
-                  "Hate speech",
-                  "Other",
-                ].map((r) => (
-                  <label key={r} className="flex items-center gap-2 rounded-md border p-2 text-sm cursor-pointer hover:bg-accent">
-                    <input
-                      type="radio"
-                      name="report-reason"
-                      value={r}
-                      checked={reportReason === r}
-                      onChange={(e) => setReportReason(e.target.value)}
-                    />
-                    {r}
-                  </label>
-                ))}
-              </div>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="report-details">Details (optional)</Label>
-              <Textarea
-                id="report-details"
-                placeholder="Add any context that will help our team…"
-                value={reportDetails}
-                onChange={(e) => setReportDetails(e.target.value)}
-                rows={3}
-                maxLength={1000}
-              />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="ghost" onClick={() => setReportOpen(false)}>Cancel</Button>
-            <Button onClick={submitReport} disabled={!reportReason || reportSubmitting}>
-              {reportSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : "Submit report"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ReportDialog
+        open={reportOpen}
+        onOpenChange={setReportOpen}
+        reporterId={userId}
+        reportedId={other?.id ?? null}
+        reportedName={other?.full_name ?? null}
+        mentorshipId={mentorshipId}
+        category="chat"
+      />
     </Card>
   );
 }
