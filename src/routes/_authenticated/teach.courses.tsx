@@ -113,11 +113,11 @@ function TeachCoursesPage() {
       ) : (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {courses.map((c) => (
-            <Link key={c.id} to="/teach/courses/$courseId" params={{ courseId: c.id }}>
-              <Card className="hover:border-primary/60 transition-colors h-full">
+            <Card key={c.id} className="hover:border-primary/60 transition-colors h-full relative group">
+              <Link to="/teach/courses/$courseId" params={{ courseId: c.id }} className="block">
                 <CardHeader>
                   <div className="flex items-start justify-between gap-2">
-                    <CardTitle className="text-base">{c.title}</CardTitle>
+                    <CardTitle className="text-base pr-8">{c.title}</CardTitle>
                     <Badge variant={c.published ? "default" : "secondary"}>{c.published ? "Published" : "Draft"}</Badge>
                   </div>
                 </CardHeader>
@@ -125,8 +125,20 @@ function TeachCoursesPage() {
                   {c.subject && <Badge variant="outline" className="mb-2">{c.subject}</Badge>}
                   <p className="line-clamp-2">{c.description ?? "No description"}</p>
                 </CardContent>
-              </Card>
-            </Link>
+              </Link>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="absolute bottom-2 right-2 text-destructive hover:text-destructive hover:bg-destructive/10"
+                onClick={(e) => {
+                  e.preventDefault(); e.stopPropagation();
+                  if (confirm(`Delete "${c.title}"? This will remove its modules, lessons and enrollments.`)) remove.mutate(c.id);
+                }}
+                aria-label="Delete course"
+              >
+                <Trash2 className="size-4" />
+              </Button>
+            </Card>
           ))}
         </div>
       )}
