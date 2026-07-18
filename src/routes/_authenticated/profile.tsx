@@ -60,7 +60,7 @@ function ProfilePage() {
     setExamTarget(profile?.exam_target ?? "");
   }, [profile?.id]);
 
-  const { data: stats, isLoading: statsLoading } = useQuery({
+  const { data: stats } = useQuery({
     queryKey: ["profile-stats", user?.id],
     enabled: !!user,
     queryFn: async () => {
