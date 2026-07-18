@@ -270,6 +270,9 @@ function UploadDialog({ userId, onDone }: { userId: string | undefined; onDone: 
         type,
         file_path: path,
         file_hash: fileHash,
+        ownership_confirmed: true,
+        ownership_confirmed_at: new Date().toISOString(),
+        ownership_confirmation_text: OWNERSHIP_CONFIRMATION_TEXT,
       }).select("id").single();
       if (ins.error) {
         await supabase.storage.from("materials").remove([path]);
