@@ -3,10 +3,15 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
+  Area, AreaChart, Bar, BarChart, CartesianGrid, Line, LineChart,
+  ResponsiveContainer, Tooltip, XAxis, YAxis,
+} from "recharts";
+import {
   Award,
   Camera,
   Flame,
   GraduationCap,
+  LineChart as LineChartIcon,
   Loader2,
   Mail,
   Pencil,
