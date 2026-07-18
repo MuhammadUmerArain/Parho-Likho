@@ -383,7 +383,9 @@ function ProfilePage() {
                 </span>
               </div>
               <div className="mt-3 h-40">
-                {stats && stats.scoreSeries.length > 0 ? (
+                {statsLoading ? (
+                  <ChartSkeleton variant="line" />
+                ) : stats && stats.scoreSeries.length > 0 ? (
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={stats.scoreSeries} margin={{ top: 6, right: 4, left: -20, bottom: 0 }}>
                       <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.4} vertical={false} />
@@ -394,7 +396,11 @@ function ProfilePage() {
                     </LineChart>
                   </ResponsiveContainer>
                 ) : (
-                  <EmptyChart label="No mock tests yet" />
+                  <EmptyChart
+                    icon={<Trophy className="h-5 w-5" />}
+                    title="No mock tests yet"
+                    hint="Take your first mock test to see scores here."
+                  />
                 )}
               </div>
             </div>
