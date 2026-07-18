@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -65,7 +65,7 @@ function ProfilePage() {
     setExamTarget(profile?.exam_target ?? "");
   }, [profile?.id]);
 
-  const { data: stats } = useQuery({
+  const { data: stats, isLoading: statsLoading } = useQuery({
     queryKey: ["profile-stats", user?.id],
     enabled: !!user,
     queryFn: async () => {
@@ -344,21 +344,31 @@ function ProfilePage() {
                 </span>
               </div>
               <div className="mt-3 h-40">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={stats?.activitySeries ?? []} margin={{ top: 6, right: 4, left: -20, bottom: 0 }}>
-                    <defs>
-                      <linearGradient id="streakFill" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.55} />
-                        <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0} />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.4} vertical={false} />
-                    <XAxis dataKey="date" tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} interval={4} tickLine={false} axisLine={false} />
-                    <YAxis domain={[0, 1]} ticks={[0, 1]} tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} tickLine={false} axisLine={false} width={24} />
-                    <Tooltip content={<ActivityTip />} />
-                    <Area type="stepAfter" dataKey="active" stroke="hsl(var(--primary))" strokeWidth={2} fill="url(#streakFill)" />
-                  </AreaChart>
-                </ResponsiveContainer>
+                {statsLoading ? (
+                  <ChartSkeleton variant="area" />
+                ) : (stats?.activitySeries ?? []).some((d) => d.active > 0) ? (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart data={stats?.activitySeries ?? []} margin={{ top: 6, right: 4, left: -20, bottom: 0 }}>
+                      <defs>
+                        <linearGradient id="streakFill" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity={0.55} />
+                          <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity={0} />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.4} vertical={false} />
+                      <XAxis dataKey="date" tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} interval={4} tickLine={false} axisLine={false} />
+                      <YAxis domain={[0, 1]} ticks={[0, 1]} tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} tickLine={false} axisLine={false} width={24} />
+                      <Tooltip content={<ActivityTip />} />
+                      <Area type="stepAfter" dataKey="active" stroke="hsl(var(--primary))" strokeWidth={2} fill="url(#streakFill)" />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <EmptyChart
+                    icon={<Flame className="h-5 w-5" />}
+                    title="No activity yet"
+                    hint="Log in daily to start your streak."
+                  />
+                )}
               </div>
             </div>
 
@@ -373,7 +383,9 @@ function ProfilePage() {
                 </span>
               </div>
               <div className="mt-3 h-40">
-                {stats && stats.scoreSeries.length > 0 ? (
+                {statsLoading ? (
+                  <ChartSkeleton variant="line" />
+                ) : stats && stats.scoreSeries.length > 0 ? (
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={stats.scoreSeries} margin={{ top: 6, right: 4, left: -20, bottom: 0 }}>
                       <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.4} vertical={false} />
@@ -384,7 +396,11 @@ function ProfilePage() {
                     </LineChart>
                   </ResponsiveContainer>
                 ) : (
-                  <EmptyChart label="No mock tests yet" />
+                  <EmptyChart
+                    icon={<Trophy className="h-5 w-5" />}
+                    title="No mock tests yet"
+                    hint="Take your first mock test to see scores here."
+                  />
                 )}
               </div>
             </div>
@@ -400,15 +416,25 @@ function ProfilePage() {
                 </span>
               </div>
               <div className="mt-3 h-40">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={stats?.taskSeries ?? []} margin={{ top: 6, right: 4, left: -20, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.4} vertical={false} />
-                    <XAxis dataKey="date" tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} interval={4} tickLine={false} axisLine={false} />
-                    <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} tickLine={false} axisLine={false} width={24} />
-                    <Tooltip content={<TaskTip />} />
-                    <Bar dataKey="done" fill="hsl(var(--primary))" radius={[3, 3, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
+                {statsLoading ? (
+                  <ChartSkeleton variant="bar" />
+                ) : (stats?.taskSeries ?? []).some((d) => d.done > 0) ? (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={stats?.taskSeries ?? []} margin={{ top: 6, right: 4, left: -20, bottom: 0 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" opacity={0.4} vertical={false} />
+                      <XAxis dataKey="date" tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} interval={4} tickLine={false} axisLine={false} />
+                      <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: "hsl(var(--muted-foreground))" }} tickLine={false} axisLine={false} width={24} />
+                      <Tooltip content={<TaskTip />} />
+                      <Bar dataKey="done" fill="hsl(var(--primary))" radius={[3, 3, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <EmptyChart
+                    icon={<Award className="h-5 w-5" />}
+                    title="No completed tasks yet"
+                    hint="Tick off a task to see your rhythm build."
+                  />
+                )}
               </div>
             </div>
           </div>
@@ -522,10 +548,44 @@ function TaskTip({ active, payload }: { active?: boolean; payload?: TipPayload[]
   const p = payload[0].payload;
   return <TipShell title={p.label ?? p.date ?? ""} value={`${p.done ?? 0} task${(p.done ?? 0) === 1 ? "" : "s"}`} />;
 }
-function EmptyChart({ label }: { label: string }) {
+function EmptyChart({ icon, title, hint }: { icon: ReactNode; title: string; hint?: string }) {
   return (
-    <div className="grid h-full place-items-center rounded-md border border-dashed text-xs text-muted-foreground">
-      {label}
+    <div className="flex h-full flex-col items-center justify-center gap-1.5 rounded-md border border-dashed px-4 text-center">
+      <div className="grid h-9 w-9 place-items-center rounded-full bg-primary/10 text-primary">{icon}</div>
+      <div className="text-xs font-medium text-foreground">{title}</div>
+      {hint ? <div className="text-[11px] text-muted-foreground">{hint}</div> : null}
+    </div>
+  );
+}
+
+function ChartSkeleton({ variant }: { variant: "area" | "line" | "bar" }) {
+  if (variant === "bar") {
+    return (
+      <div className="flex h-full items-end gap-1.5 rounded-md border border-dashed p-3">
+        {Array.from({ length: 14 }).map((_, i) => (
+          <div
+            key={i}
+            className="flex-1 animate-pulse rounded-sm bg-primary/15"
+            style={{ height: `${25 + ((i * 37) % 60)}%`, animationDelay: `${i * 60}ms` }}
+          />
+        ))}
+      </div>
+    );
+  }
+  return (
+    <div className="relative h-full overflow-hidden rounded-md border border-dashed">
+      <div className="absolute inset-0 animate-pulse bg-[linear-gradient(180deg,hsl(var(--primary)/0.12),transparent_70%)]" />
+      <div className="absolute inset-x-3 bottom-3 h-px bg-border" />
+      <div className="absolute inset-x-3 top-1/2 h-px bg-border/60" />
+      <svg viewBox="0 0 100 40" preserveAspectRatio="none" className="absolute inset-0 h-full w-full">
+        <path
+          d={variant === "area" ? "M0,30 L15,22 L30,26 L45,14 L60,20 L75,10 L100,16 L100,40 L0,40 Z" : "M0,28 L15,20 L30,24 L45,12 L60,18 L75,8 L100,14"}
+          fill={variant === "area" ? "hsl(var(--primary) / 0.18)" : "none"}
+          stroke="hsl(var(--primary) / 0.55)"
+          strokeWidth="0.8"
+          className="animate-pulse"
+        />
+      </svg>
     </div>
   );
 }
