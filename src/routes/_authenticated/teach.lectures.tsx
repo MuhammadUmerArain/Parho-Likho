@@ -143,6 +143,9 @@ function LectureForm({ initial, userId, onDone }: { initial: Lecture | null; use
     e.preventDefault();
     if (!userId) return;
     if (!title.trim()) return toast.error("Title is required");
+    if (!meetingUrl.trim() && !recordingUrl.trim()) {
+      return toast.error("Add a meeting link or a recording link to create the lecture");
+    }
     setBusy(true);
     try {
       const payload = {
