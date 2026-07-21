@@ -791,6 +791,15 @@ export type Database = {
           student_id: string
         }[]
       }
+      get_my_teacher_details: {
+        Args: never
+        Returns: {
+          cnic: string
+          cnic_dob: string
+          cv_note: string
+          cv_status: string
+        }[]
+      }
       get_quiz_leaderboard: {
         Args: { p_limit?: number; p_period?: string }
         Returns: {
