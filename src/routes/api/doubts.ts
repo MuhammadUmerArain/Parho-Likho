@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { streamText, convertToModelMessages, type UIMessage } from "ai";
+import { createClient } from "@supabase/supabase-js";
 import { createLovableAiGatewayProvider } from "@/lib/ai-gateway.server";
 
 type Body = { messages?: UIMessage[] };
@@ -17,6 +18,28 @@ export const Route = createFileRoute("/api/doubts")({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        // Require an authenticated Supabase session — prevents anonymous abuse of paid AI credits.
+        const authHeader = request.headers.get("authorization") ?? "";
+        if (!authHeader.startsWith("Bearer ")) {
+          return new Response("Unauthorized", { status: 401 });
+        }
+        const token = authHeader.slice("Bearer ".length).trim();
+        if (!token || token.split(".").length !== 3) {
+          return new Response("Unauthorized", { status: 401 });
+        }
+        const SUPABASE_URL = process.env.SUPABASE_URL;
+        const SUPABASE_PUBLISHABLE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY;
+        if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
+          return new Response("Server misconfigured", { status: 500 });
+        }
+        const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+          auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
+        });
+        const { data: claimData, error: claimErr } = await supabase.auth.getClaims(token);
+        if (claimErr || !claimData?.claims?.sub) {
+          return new Response("Unauthorized", { status: 401 });
+        }
+
         const { messages } = (await request.json()) as Body;
         if (!Array.isArray(messages) || messages.length === 0) {
           return new Response("messages required", { status: 400 });
