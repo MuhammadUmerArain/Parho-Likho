@@ -111,9 +111,15 @@ function DoubtsPage() {
     abortRef.current = new AbortController();
 
     try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (!token) throw new Error("Please sign in again to use the tutor.");
       const res = await fetch("/api/doubts", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
         signal: abortRef.current.signal,
         body: JSON.stringify({
           messages: next.map((m) => {
