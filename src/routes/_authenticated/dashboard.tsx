@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
-  Brain, BookOpen, LineChart, Sparkles, LibraryBig,
+  Brain, LineChart, Sparkles, LibraryBig,
   Calendar as CalIcon, ListChecks, Flame, Trophy, Medal,
   Sigma, Atom, FlaskConical, Dna, Languages, Cpu, MessageCircleQuestion,
 } from "lucide-react";
@@ -37,14 +37,15 @@ function Dashboard() {
     queryKey: ["dashboard-stats", user?.id],
     enabled: !!user,
     queryFn: async () => {
-      const [attempts, enrollments, tasks] = await Promise.all([
-        supabase.from("test_attempts").select("score").eq("student_id", user!.id).order("submitted_at", { ascending: false }).limit(10),
-        supabase.from("enrollments").select("id", { count: "exact", head: true }).eq("student_id", user!.id),
-        supabase.from("tasks").select("id", { count: "exact", head: true }).eq("user_id", user!.id).eq("done", false),
+      if (!user) return { attempts: 0, openTasks: 0, avg: 0 };
+
+      const [attempts, tasks] = await Promise.all([
+        supabase.from("test_attempts").select("score").eq("student_id", user.id).order("submitted_at", { ascending: false }).limit(10),
+        supabase.from("tasks").select("id", { count: "exact", head: true }).eq("user_id", user.id).eq("done", false),
       ]);
       const scores = (attempts.data ?? []).map((a) => Number(a.score ?? 0));
       const avg = scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : 0;
-      return { attempts: scores.length, enrollments: enrollments.count ?? 0, openTasks: tasks.count ?? 0, avg: Math.round(avg) };
+      return { attempts: scores.length, openTasks: tasks.count ?? 0, avg: Math.round(avg) };
     },
   });
 
@@ -70,8 +71,8 @@ function Dashboard() {
       <StreakCard />
 
       {statsLoading ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, i) => (
+        <div className="grid gap-4 sm:grid-cols-3">
+          {Array.from({ length: 3 }).map((_, i) => (
             <Card key={i} className="p-5 shadow-soft border-border/60">
               <div className="flex items-center justify-between">
                 <Skeleton className="h-3 w-20" />
@@ -82,10 +83,9 @@ function Dashboard() {
           ))}
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 animate-fade-in">
+        <div className="grid gap-4 sm:grid-cols-3 animate-fade-in">
           <StatCard label="Avg. mock score" value={`${stats?.avg ?? 0}%`} icon={LineChart} accent />
           <StatCard label="Attempts" value={stats?.attempts ?? 0} icon={Brain} />
-          <StatCard label="Courses enrolled" value={stats?.enrollments ?? 0} icon={BookOpen} />
           <StatCard label="Open tasks" value={stats?.openTasks ?? 0} icon={ListChecks} />
         </div>
       )}
@@ -143,7 +143,6 @@ function Dashboard() {
               <ActionCard to="/doubts" icon={MessageCircleQuestion} title="Instant doubt solver" body="Ask the AI tutor anything." featured />
               <ActionCard to="/study-plan" icon={Sparkles} title="Get a study plan" body="Personalized to your gaps." />
               <ActionCard to="/materials" icon={LibraryBig} title="Browse materials" body="Past papers, notes, guides." />
-              <ActionCard to="/courses" icon={BookOpen} title="Explore courses" body="Learn from teachers." />
               <ActionCard to="/calendar" icon={CalIcon} title="Plan your week" body="Track exams & deadlines." />
           </>
         </div>
