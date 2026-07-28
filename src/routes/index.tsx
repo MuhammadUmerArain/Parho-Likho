@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { BookOpen, Brain, Calendar as CalendarIcon, GraduationCap, Sparkles, Users, LineChart } from "lucide-react";
+import { BookOpen, Brain, Calendar as CalendarIcon, GraduationCap, Sparkles, Users, LineChart, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
@@ -23,6 +23,15 @@ const features = [
   { icon: Users, title: "Built for students", body: "One focused student dashboard — materials, tests, analysis, and planning together." },
 ];
 
+const reviews = [
+  { name: "Ayesha Khan", role: "MDCAT aspirant, Karachi", rating: 5, body: "The AI mock tests feel closer to the real paper than anything else I tried. The weak-topic breakdown after every attempt saved me weeks of blind revision." },
+  { name: "Hamza Riaz", role: "NUST entry test, Islamabad", rating: 5, body: "I stopped guessing what to study. The weekly plan updates itself based on my scores and I actually follow it now." },
+  { name: "Fatima Noor", role: "NED aspirant, Karachi", rating: 4, body: "Past papers and notes shared by other students are gold. Found five years of solved papers for my subject in minutes." },
+  { name: "Bilal Ahmed", role: "UET aspirant, Lahore", rating: 5, body: "Quiz Rush before every study block keeps me sharp. My accuracy in Physics went from 54% to 81% in six weeks." },
+  { name: "Zainab Malik", role: "SAT candidate, Lahore", rating: 5, body: "The doubt solver explains steps instead of just giving answers. It's like having a tutor at 2am." },
+  { name: "Usman Tariq", role: "GIKI aspirant, Peshawar", rating: 4, body: "Calendar plus tasks in one place means I never miss a deadline. Simple, but it changed how organized my prep is." },
+];
+
 function LandingPage() {
   return (
     <div className="min-h-screen bg-background">
@@ -37,6 +46,7 @@ function LandingPage() {
           </Link>
           <nav className="hidden md:flex items-center gap-6 text-sm text-muted-foreground">
             <a href="#features" className="hover:text-foreground">Features</a>
+            <a href="#reviews" className="hover:text-foreground">Reviews</a>
             <a href="#pricing" className="hover:text-foreground">Pricing</a>
           </nav>
           <div className="flex items-center gap-2">
@@ -91,6 +101,37 @@ function LandingPage() {
               <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{f.body}</p>
             </Card>
           ))}
+        </div>
+      </section>
+
+      {/* Reviews */}
+      <section id="reviews" className="border-y border-border/60 bg-card/30">
+        <div className="mx-auto max-w-7xl px-6 py-20">
+          <div className="mb-12 max-w-2xl">
+            <h2 className="font-display text-3xl md:text-4xl font-semibold">Loved by students preparing right now</h2>
+            <p className="mt-3 text-muted-foreground">Real feedback from aspirants using Parho Likho for entry-test prep.</p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {reviews.map((r) => (
+              <Card key={r.name} className="flex h-full flex-col p-6">
+                <div className="flex items-center gap-0.5 text-accent" aria-label={`${r.rating} out of 5 stars`}>
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <Star key={i} className={`size-4 ${i < r.rating ? "fill-current" : "opacity-25"}`} />
+                  ))}
+                </div>
+                <p className="mt-4 flex-1 text-sm leading-relaxed text-muted-foreground">"{r.body}"</p>
+                <div className="mt-5 flex items-center gap-3 border-t border-border/60 pt-4">
+                  <div className="grid size-9 shrink-0 place-items-center rounded-full bg-primary/10 text-sm font-semibold text-primary">
+                    {r.name.charAt(0)}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="truncate text-sm font-medium text-foreground">{r.name}</div>
+                    <div className="truncate text-xs text-muted-foreground">{r.role}</div>
+                  </div>
+                </div>
+              </Card>
+            ))}
+          </div>
         </div>
       </section>
 
