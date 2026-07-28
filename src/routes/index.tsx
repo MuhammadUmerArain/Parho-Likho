@@ -46,6 +46,7 @@ function LandingPage() {
           </Link>
           <nav className="hidden md:flex items-center gap-6 text-sm text-muted-foreground">
             <a href="#features" className="hover:text-foreground">Features</a>
+            <a href="#reviews" className="hover:text-foreground">Reviews</a>
             <a href="#pricing" className="hover:text-foreground">Pricing</a>
           </nav>
           <div className="flex items-center gap-2">
