@@ -37,7 +37,7 @@ export const deleteMyAccount = createServerFn({ method: "POST" })
       .from("mentorships")
       .delete()
       .or(`student_id.eq.${uid},teacher_id.eq.${uid}`);
-    await supabaseAdmin.from("enrollments").delete().eq("student_id", uid);
+    
     await supabaseAdmin.from("test_attempts").delete().eq("student_id", uid);
     await supabaseAdmin.from("mock_tests").delete().eq("student_id", uid);
     await supabaseAdmin.from("study_plans").delete().eq("student_id", uid);
@@ -47,7 +47,7 @@ export const deleteMyAccount = createServerFn({ method: "POST" })
     await supabaseAdmin.from("materials").delete().eq("uploader_id", uid);
     await supabaseAdmin.from("lecture_audit_log").delete().eq("teacher_id", uid);
     await supabaseAdmin.from("lectures").delete().eq("teacher_id", uid);
-    await supabaseAdmin.from("courses").delete().eq("teacher_id", uid);
+    
     await supabaseAdmin
       .from("user_blocks")
       .delete()
