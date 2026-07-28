@@ -47,7 +47,7 @@ export const deleteMyAccount = createServerFn({ method: "POST" })
     await supabaseAdmin.from("materials").delete().eq("uploader_id", uid);
     await supabaseAdmin.from("lecture_audit_log").delete().eq("teacher_id", uid);
     await supabaseAdmin.from("lectures").delete().eq("teacher_id", uid);
-    await supabaseAdmin.from("courses").delete().eq("teacher_id", uid);
+    
     await supabaseAdmin
       .from("user_blocks")
       .delete()
