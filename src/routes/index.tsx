@@ -24,12 +24,12 @@ const features = [
 ];
 
 const reviews = [
-  { name: "Ayesha Khan", role: "MDCAT aspirant, Karachi", rating: 5, body: "The AI mock tests feel closer to the real paper than anything else I tried. The weak-topic breakdown after every attempt saved me weeks of blind revision." },
-  { name: "Hamza Riaz", role: "NUST entry test, Islamabad", rating: 5, body: "I stopped guessing what to study. The weekly plan updates itself based on my scores and I actually follow it now." },
-  { name: "Fatima Noor", role: "NED aspirant, Karachi", rating: 4, body: "Past papers and notes shared by other students are gold. Found five years of solved papers for my subject in minutes." },
-  { name: "Bilal Ahmed", role: "UET aspirant, Lahore", rating: 5, body: "Quiz Rush before every study block keeps me sharp. My accuracy in Physics went from 54% to 81% in six weeks." },
-  { name: "Zainab Malik", role: "SAT candidate, Lahore", rating: 5, body: "The doubt solver explains steps instead of just giving answers. It's like having a tutor at 2am." },
-  { name: "Usman Tariq", role: "GIKI aspirant, Peshawar", rating: 4, body: "Calendar plus tasks in one place means I never miss a deadline. Simple, but it changed how organized my prep is." },
+  { name: "Ayesha Khan", role: "MDCAT ki tayyari karne wali, Karachi", rating: 5, body: "AI mock tests asal paper se bhi zyada realistic hain. Har attempt ke baad weak topics ki breakdown ne mujhe bohat se weeks bachaye." },
+  { name: "Hamza Riaz", role: "NUST entry test, Islamabad", rating: 5, body: "Ab main andaza nahi lagata ke kya parhna hai. Weekly plan khud update hota hai meri scores se aur main ab sach mein follow karta hoon." },
+  { name: "Fatima Noor", role: "NED ki tayyari karne wali, Karachi", rating: 4, body: "Students ke share kiye hue past papers aur notes sone pe suhaga hain. Apne subject ke 5 saal ke solved papers minutes mein mil gaye." },
+  { name: "Bilal Ahmed", role: "UET ki tayyari karne wala, Lahore", rating: 5, body: "Har study block se pehle Quiz Rush mind fresh rakhta hai. Physics ki accuracy 54% se 81% ho gayi sirf 6 hafton mein." },
+  { name: "Zainab Malik", role: "SAT candidate, Lahore", rating: 5, body: "Doubt solver sirf jawab nahi deta, poora steps bhi samjhata hai. Jaise raat ke 2 baje bhi tutor saath ho." },
+  { name: "Usman Tariq", role: "GIKI ki tayyari karne wala, Peshawar", rating: 4, body: "Calendar aur tasks ek jagah par hain to kabhi deadline miss nahi hoti. Simple hai lekin meri prep bilkul organize ho gayi hai." },
 ];
 
 function LandingPage() {
