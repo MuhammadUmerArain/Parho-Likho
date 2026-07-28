@@ -25,21 +25,3 @@ export function useProfile() {
     },
   });
 }
-
-export function useRoles() {
-  const { data: user } = useCurrentUser();
-  return useQuery({
-    queryKey: ["roles", user?.id],
-    enabled: !!user,
-    queryFn: async () => {
-      const { data, error } = await supabase.from("user_roles").select("role").eq("user_id", user!.id);
-      if (error) throw error;
-      return (data ?? []).map((r) => r.role as AppRole);
-    },
-  });
-}
-
-export function useIsTeacher() {
-  const { data: roles } = useRoles();
-  return !!roles?.includes("teacher");
-}

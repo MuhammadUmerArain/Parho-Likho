@@ -10,14 +10,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Checkbox } from "@/components/ui/checkbox";
 
 const search = z.object({
   mode: z.enum(["signin", "signup"]).optional(),
-  role: z.enum(["student", "teacher"]).optional(),
 });
 
 export const Route = createFileRoute("/auth")({
@@ -27,12 +25,11 @@ export const Route = createFileRoute("/auth")({
 });
 
 function AuthPage() {
-  const { mode, role } = Route.useSearch();
+  const { mode } = Route.useSearch();
   const navigate = useNavigate();
   const [tab, setTab] = useState<"signin" | "signup">(mode ?? "signin");
   const [loading, setLoading] = useState(false);
   const [checking, setChecking] = useState(true);
-  const [selectedRole, setSelectedRole] = useState<"student" | "teacher">(role ?? "student");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
@@ -97,7 +94,7 @@ function AuthPage() {
       email, password,
       options: {
         emailRedirectTo: window.location.origin,
-        data: { full_name: fullName, role: selectedRole, terms_accepted_at: new Date().toISOString() },
+        data: { full_name: fullName, role: "student", terms_accepted_at: new Date().toISOString() },
       },
     });
     setLoading(false);
@@ -120,7 +117,7 @@ function AuthPage() {
         </Link>
         <div className="relative z-10">
           <h2 className="font-display text-4xl font-semibold leading-tight">Every study session, sharper than the last.</h2>
-          <p className="mt-4 text-white/80 max-w-md">AI-generated mock tests, personalized plans, and mentorship — the complete prep loop.</p>
+          <p className="mt-4 text-white/80 max-w-md">AI-generated mock tests, personalized plans, and instant doubt solving — the complete prep loop.</p>
         </div>
         <div className="text-xs text-white/60 relative z-10">© {new Date().getFullYear()} Parho Likho</div>
       </div>
@@ -162,17 +159,6 @@ function AuthPage() {
                 <div><Label htmlFor="su-name">Full name</Label><Input id="su-name" required value={fullName} onChange={(e) => setFullName(e.target.value)} /></div>
                 <div><Label htmlFor="su-email">Email</Label><Input id="su-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></div>
                 <div><Label htmlFor="su-password">Password</Label><Input id="su-password" type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} /></div>
-                <div>
-                  <Label>I am a…</Label>
-                  <RadioGroup value={selectedRole} onValueChange={(v) => setSelectedRole(v as "student" | "teacher")} className="mt-2 grid grid-cols-2 gap-2">
-                    <label className={`flex items-center gap-2 rounded-lg border p-3 cursor-pointer transition ${selectedRole === "student" ? "border-primary bg-primary/5" : "border-border"}`}>
-                      <RadioGroupItem value="student" /><span>Student</span>
-                    </label>
-                    <label className={`flex items-center gap-2 rounded-lg border p-3 cursor-pointer transition ${selectedRole === "teacher" ? "border-primary bg-primary/5" : "border-border"}`}>
-                      <RadioGroupItem value="teacher" /><span>Teacher</span>
-                    </label>
-                  </RadioGroup>
-                </div>
                 <Button type="submit" className="w-full" disabled={loading}>{loading ? "Creating account…" : "Create account"}</Button>
               </form>
             </TabsContent>
@@ -219,7 +205,7 @@ function AuthPage() {
             <div className="space-y-3 pr-2">
               <p className="text-xs text-muted-foreground">Last updated: 18 July 2026 · Governing law: Islamic Republic of Pakistan</p>
 
-              <p><strong>1. Acceptance & eligibility.</strong> By creating or using a Parho Likho account ("Service") you enter into a binding agreement with Parho Likho ("we", "us"). You confirm you are at least 13 years old (18+ if registering as a teacher), that all information you provide is accurate, that you have authority to accept these terms, and that you will maintain only one account. If you do not agree, do not use the Service.</p>
+              <p><strong>1. Acceptance & eligibility.</strong> By creating or using a Parho Likho account ("Service") you enter into a binding agreement with Parho Likho ("we", "us"). You confirm you are at least 13 years old, that all information you provide is accurate, that you have authority to accept these terms, and that you will maintain only one account. If you do not agree, do not use the Service.</p>
 
               <p><strong>2. Nature of the Service.</strong> Parho Likho is an online platform that connects students and independent teachers/mentors and provides AI-assisted study tools. We are <strong>not</strong> a school, university, tutoring agency, examination body, certification authority, or employer. Teachers and mentors are independent users, not our employees, partners, or agents. We do not guarantee any academic, admission, exam, career, or financial outcome.</p>
 
@@ -274,7 +260,7 @@ function AuthPage() {
             <label htmlFor="terms-accept" className="flex items-start gap-3 text-xs cursor-pointer">
               <Checkbox id="terms-accept" className="mt-0.5 shrink-0" checked={termsAccepted} onCheckedChange={(v) => setTermsAccepted(v === true)} />
               <span className="leading-relaxed">
-                I have read and agree to the Terms & Privacy Policy. I confirm I am 13+ (18+ for teachers) and accept the disclaimers, liability limits, indemnification, class-action waiver, and Pakistan governing-law and arbitration clauses.
+                I have read and agree to the Terms & Privacy Policy. I confirm I am 13+ and accept the disclaimers, liability limits, indemnification, class-action waiver, and Pakistan governing-law and arbitration clauses.
               </span>
             </label>
             <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">

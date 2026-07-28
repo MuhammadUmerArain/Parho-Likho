@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { BookOpen, CheckCircle2, Search, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { useCurrentUser, useIsTeacher } from "@/hooks/use-auth";
+import { useCurrentUser } from "@/hooks/use-auth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -21,7 +21,6 @@ const ANY = "__any__";
 
 function BrowseCoursesPage() {
   const { data: user } = useCurrentUser();
-  const isTeacher = useIsTeacher();
   const qc = useQueryClient();
 
   const [q, setQ] = useState("");
@@ -147,7 +146,7 @@ function BrowseCoursesPage() {
                     <Button asChild variant="outline" size="sm" className="flex-1">
                       <Link to="/courses/$courseId" params={{ courseId: c.id }}>View</Link>
                     </Button>
-                    {isTeacher ? null : enrolled ? (
+                    {enrolled ? (
                       <Button size="sm" variant="secondary" disabled className="flex-1"><CheckCircle2 className="size-4" /> Enrolled</Button>
                     ) : (
                       <Button size="sm" className="flex-1" disabled={enroll.isPending} onClick={() => enroll.mutate(c.id)}>Enroll</Button>

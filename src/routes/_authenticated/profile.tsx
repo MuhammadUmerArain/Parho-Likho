@@ -38,7 +38,7 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription,
 } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
-import { useProfile, useCurrentUser, useIsTeacher } from "@/hooks/use-auth";
+import { useProfile, useCurrentUser } from "@/hooks/use-auth";
 import { EXAMS } from "@/lib/constants";
 
 export const Route = createFileRoute("/_authenticated/profile")({
@@ -52,10 +52,7 @@ function initialsOf(name?: string | null) {
 }
 
 function ProfilePage() {
-  const { data: user } = useCurrentUser();
-  const { data: profile } = useProfile();
-  const isTeacher = useIsTeacher();
-  return isTeacher ? <TeacherProfile /> : <StudentProfile />;
+  return <StudentProfile />;
 }
 
 function useSharedProfileState() {
@@ -288,258 +285,6 @@ function StudentProfile() {
   );
 }
 
-/* ---------------- TEACHER ---------------- */
-
-function TeacherProfile() {
-  const s = useSharedProfileState();
-  const { user, profile, fileRef, uploading, editOpen, setEditOpen,
-    fullName, setFullName, bio, setBio, examTarget, setExamTarget,
-    saving, memberSince, handleAvatar, saveEdits } = s;
-
-  const { data: stats } = useQuery({
-    queryKey: ["teacher-profile-stats", user?.id],
-    enabled: !!user,
-    queryFn: async () => {
-      const uid = user!.id;
-      const [courses, lectures, materials, mentorships] = await Promise.all([
-        supabase
-          .from("courses")
-          .select("id, title, subject, published, created_at")
-          .eq("teacher_id", uid)
-          .order("created_at", { ascending: false }),
-        supabase
-          .from("lectures")
-          .select("id, title, scheduled_at, is_live, meeting_url, recording_url")
-          .eq("teacher_id", uid)
-          .order("scheduled_at", { ascending: false }),
-        supabase
-          .from("materials")
-          .select("id")
-          .eq("uploader_id", uid),
-        supabase
-          .from("mentorships")
-          .select("id, status, created_at")
-          .eq("teacher_id", uid),
-      ]);
-
-      const courseRows = (courses.data ?? []) as { id: string; title: string; subject: string | null; published: boolean; created_at: string }[];
-      const lectureRows = (lectures.data ?? []) as { id: string; title: string; scheduled_at: string; is_live: boolean; meeting_url: string | null; recording_url: string | null }[];
-      const mentorshipRows = (mentorships.data ?? []) as { status: string }[];
-
-      // enrolled students across teacher's courses
-      const courseIds = courseRows.map((c) => c.id);
-      let studentsReached = 0;
-      if (courseIds.length) {
-        const { data: enrollRows } = await supabase
-          .from("enrollments")
-          .select("student_id")
-          .in("course_id", courseIds);
-        const uniq = new Set(((enrollRows ?? []) as { student_id: string }[]).map((e) => e.student_id));
-        studentsReached = uniq.size;
-      }
-
-      return {
-        courses: courseRows,
-        coursesPublished: courseRows.filter((c) => c.published).length,
-        lectures: lectureRows,
-        liveCount: lectureRows.filter((l) => l.is_live).length,
-        upcoming: lectureRows.filter((l) => new Date(l.scheduled_at) > new Date()).slice(0, 5),
-        materialsCount: (materials.data ?? []).length,
-        activeMentees: mentorshipRows.filter((m) => m.status === "active").length,
-        pendingRequests: mentorshipRows.filter((m) => m.status === "pending").length,
-        studentsReached,
-      };
-    },
-  });
-
-  const name = profile?.full_name ?? "Add your name";
-  const email = user?.email ?? "";
-
-  const cvBadge = profile?.cv_status === "approved"
-    ? <Badge className="bg-emerald-500/15 text-emerald-500 border-emerald-500/30">Verified teacher</Badge>
-    : profile?.cv_status === "pending"
-    ? <Badge variant="secondary">Verification pending</Badge>
-    : profile?.cv_status === "rejected"
-    ? <Badge variant="destructive">Verification rejected</Badge>
-    : null;
-
-  return (
-    <div className="mx-auto max-w-5xl pb-10">
-      <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={handleAvatar} />
-
-      <div className="grid grid-cols-6 gap-3 sm:gap-4">
-        <IdentityCard
-          role="Teacher"
-          name={name}
-          email={email}
-          memberSince={memberSince}
-          avatarUrl={profile?.avatar_url}
-          bio={profile?.bio}
-          bioFallback="Add a short bio — subjects you teach, exams you focus on, years of experience."
-          uploading={uploading}
-          onPickAvatar={() => fileRef.current?.click()}
-          onEdit={() => setEditOpen(true)}
-          extraBadge={cvBadge}
-          accent="teacher"
-        />
-
-        {/* Students reached (hero stat for teachers) */}
-        <Card className="col-span-3 md:col-span-2 p-5 flex flex-col justify-between min-h-[176px] relative overflow-hidden">
-          <div className="absolute -right-8 -bottom-8 h-32 w-32 rounded-full bg-primary/10 blur-2xl" />
-          <div className="flex items-center gap-2 text-muted-foreground text-xs uppercase tracking-wider">
-            <Users className="h-3.5 w-3.5" /> Students reached
-          </div>
-          <div className="mt-2">
-            <div className="font-display text-4xl font-bold">{stats?.studentsReached ?? 0}</div>
-            <p className="mt-1 text-xs text-muted-foreground">Unique learners enrolled in your courses.</p>
-          </div>
-        </Card>
-
-        {/* Active mentees */}
-        <Card className="col-span-3 md:col-span-2 p-5 flex flex-col justify-between min-h-[176px]">
-          <div className="flex items-center gap-2 text-muted-foreground text-xs uppercase tracking-wider">
-            <Handshake className="h-3.5 w-3.5" /> Mentees
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <div className="font-display text-4xl font-bold">{stats?.activeMentees ?? 0}</div>
-            <div className="text-sm text-muted-foreground">active</div>
-          </div>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {stats?.pendingRequests ? `${stats.pendingRequests} pending request${stats.pendingRequests === 1 ? "" : "s"}` : "No pending requests."}
-          </p>
-          {stats?.pendingRequests ? (
-            <Button asChild size="sm" variant="link" className="p-0 h-auto self-start mt-1">
-              <Link to="/mentorship">Review requests →</Link>
-            </Button>
-          ) : null}
-        </Card>
-
-        <StatCard icon={<BookOpen className="h-3.5 w-3.5" />} label="Courses"
-          value={String(stats?.courses.length ?? 0)}
-          hint={`${stats?.coursesPublished ?? 0} published`} />
-        <StatCard icon={<Video className="h-3.5 w-3.5" />} label="Lectures"
-          value={String(stats?.lectures.length ?? 0)}
-          hint={stats?.liveCount ? `${stats.liveCount} live now` : "Live + recorded"} />
-        <StatCard icon={<Upload className="h-3.5 w-3.5" />} label="Materials"
-          value={String(stats?.materialsCount ?? 0)}
-          hint="Notes & past papers shared." />
-
-        {/* Recent courses */}
-        <Card className="col-span-6 md:col-span-3 p-5 sm:p-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <BookOpen className="h-4 w-4 text-primary" />
-              <h2 className="font-display text-lg font-semibold">Your courses</h2>
-            </div>
-            <Button asChild size="sm" variant="ghost">
-              <Link to="/teach/courses">Manage →</Link>
-            </Button>
-          </div>
-          {stats?.courses && stats.courses.length > 0 ? (
-            <ul className="mt-4 divide-y divide-border/60">
-              {stats.courses.slice(0, 5).map((c) => (
-                <li key={c.id} className="flex items-center justify-between gap-3 py-2.5">
-                  <div className="min-w-0">
-                    <p className="text-sm truncate">{c.title}</p>
-                    <p className="text-xs text-muted-foreground truncate">
-                      {c.subject ?? "General"} · {new Date(c.created_at).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}
-                    </p>
-                  </div>
-                  <Badge variant={c.published ? "default" : "secondary"} className="shrink-0">
-                    {c.published ? "Published" : "Draft"}
-                  </Badge>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div className="mt-4 rounded-lg border border-dashed p-6 text-center">
-              <p className="text-sm text-muted-foreground">No courses yet.</p>
-              <Button asChild size="sm" className="mt-3">
-                <Link to="/teach/courses/new">Create your first course</Link>
-              </Button>
-            </div>
-          )}
-        </Card>
-
-        {/* Upcoming lectures */}
-        <Card className="col-span-6 md:col-span-3 p-5 sm:p-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Radio className="h-4 w-4 text-primary" />
-              <h2 className="font-display text-lg font-semibold">Upcoming lectures</h2>
-            </div>
-            <Button asChild size="sm" variant="ghost">
-              <Link to="/teach/lectures">Schedule →</Link>
-            </Button>
-          </div>
-          {stats?.upcoming && stats.upcoming.length > 0 ? (
-            <ul className="mt-4 divide-y divide-border/60">
-              {stats.upcoming.map((l) => (
-                <li key={l.id} className="flex items-center justify-between gap-3 py-2.5">
-                  <div className="min-w-0">
-                    <p className="text-sm truncate">{l.title}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {new Date(l.scheduled_at).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
-                    </p>
-                  </div>
-                  {l.is_live ? (
-                    <Badge className="bg-red-500/15 text-red-500 border-red-500/30 shrink-0">
-                      <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-red-500 animate-pulse" />Live
-                    </Badge>
-                  ) : l.meeting_url ? (
-                    <Badge variant="secondary" className="shrink-0">Zoom</Badge>
-                  ) : (
-                    <Badge variant="outline" className="shrink-0">Recorded</Badge>
-                  )}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div className="mt-4 rounded-lg border border-dashed p-6 text-center">
-              <p className="text-sm text-muted-foreground">Nothing scheduled.</p>
-              <Button asChild size="sm" className="mt-3">
-                <Link to="/teach/lectures">Schedule a lecture</Link>
-              </Button>
-            </div>
-          )}
-        </Card>
-
-        {/* Impact ribbon */}
-        <Card className="col-span-6 p-5 sm:p-6 relative overflow-hidden">
-          <div
-            aria-hidden
-            className="absolute inset-0 opacity-60"
-            style={{ background: "var(--gradient-hero, radial-gradient(circle at 80% 100%, hsl(var(--primary)/0.18), transparent 55%))" }}
-          />
-          <div className="relative flex flex-wrap items-center gap-4">
-            <Star className="h-6 w-6 text-primary" />
-            <div className="min-w-0 flex-1">
-              <h3 className="font-display text-base font-semibold">Your teaching impact</h3>
-              <p className="text-sm text-muted-foreground">
-                {stats?.studentsReached ?? 0} students · {stats?.coursesPublished ?? 0} published courses · {stats?.lectures.length ?? 0} lectures · {stats?.materialsCount ?? 0} materials shared.
-              </p>
-            </div>
-            <Button asChild size="sm" variant="outline">
-              <Link to="/teach/courses/new">New course</Link>
-            </Button>
-          </div>
-        </Card>
-
-        <div className="col-span-6"><DangerZone /></div>
-      </div>
-
-      <EditDialog
-        open={editOpen} onOpenChange={setEditOpen}
-        fullName={fullName} setFullName={setFullName}
-        bio={bio} setBio={setBio}
-        examTarget={examTarget} setExamTarget={setExamTarget}
-        showExamTarget={false}
-        saving={saving}
-        onSave={() => saveEdits({ includeExamTarget: false })}
-      />
-    </div>
-  );
-}
 
 /* ---------------- Shared bits ---------------- */
 
@@ -647,9 +392,7 @@ function EditDialog(props: {
         <DialogHeader>
           <DialogTitle>Edit profile</DialogTitle>
           <DialogDescription>
-            {props.showExamTarget
-              ? "Only your name, bio, and exam target are shown to mentors."
-              : "Your name and bio appear to students on your courses and mentorship page."}
+            Only your name, bio, and exam target are visible to others.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
