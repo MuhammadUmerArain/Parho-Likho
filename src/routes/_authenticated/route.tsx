@@ -6,8 +6,6 @@ import { Separator } from "@/components/ui/separator";
 import { RouteProgress } from "@/components/route-progress";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 
-import { MessageNotifier } from "@/components/message-notifier";
-
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -24,7 +22,6 @@ function AuthedLayout() {
   return (
     <SidebarProvider>
       <RouteProgress />
-      <MessageNotifier />
       <AppSidebar />
       <SidebarInset className="bg-[radial-gradient(ellipse_at_top_left,_oklch(0.42_0.11_165_/_0.06),transparent_55%)]">
 
