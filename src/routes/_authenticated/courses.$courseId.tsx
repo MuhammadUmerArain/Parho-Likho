@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ArrowLeft, CheckCircle2, PlayCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { useCurrentUser, useIsTeacher } from "@/hooks/use-auth";
+import { useCurrentUser } from "@/hooks/use-auth";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -17,7 +17,6 @@ export const Route = createFileRoute("/_authenticated/courses/$courseId")({
 function CourseDetailPage() {
   const { courseId } = Route.useParams();
   const { data: user } = useCurrentUser();
-  const isTeacher = useIsTeacher();
   const qc = useQueryClient();
 
   const { data: course, isLoading } = useQuery({
@@ -94,7 +93,7 @@ function CourseDetailPage() {
             </div>
             {isOwner ? (
               <Button asChild variant="outline"><Link to="/teach/courses/$courseId" params={{ courseId }}>Edit</Link></Button>
-            ) : isTeacher ? null : enrollment ? (
+            ) : enrollment ? (
               <Button variant="secondary" onClick={() => unenroll.mutate()} disabled={unenroll.isPending}>
                 <CheckCircle2 className="size-4" /> Enrolled
               </Button>

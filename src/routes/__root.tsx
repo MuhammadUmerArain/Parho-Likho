@@ -64,7 +64,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Parho Likho — AI-powered exam prep for students & teachers" },
+      { title: "Parho Likho — AI-powered exam prep for students" },
       { name: "description", content: "Share study materials, take AI-generated mock tests with personalized analysis and study plans, join live lectures, and connect with mentors — all in one platform." },
       { property: "og:title", content: "Parho Likho — AI-powered exam prep" },
       { property: "og:description", content: "AI mock tests, study plans, courses, lectures, and mentorship for competitive exams." },
