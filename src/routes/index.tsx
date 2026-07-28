@@ -17,7 +17,7 @@ const features = [
   { icon: Brain, title: "AI Mock Tests", body: "Generate tests tuned to your subject, topic, and level. Instant grading with per-topic mastery scoring." },
   { icon: LineChart, title: "AI Analysis", body: "Every attempt is broken down into strengths, weaknesses, and a clear improvement roadmap." },
   { icon: Sparkles, title: "Personalized Study Plans", body: "A weekly plan built from your recent performance and target exam — updated as you learn." },
-  { icon: BookOpen, title: "Study Material Exchange", body: "Upload and access past papers, notes, and revision guides from peers and mentors." },
+  { icon: BookOpen, title: "Study Material Exchange", body: "Upload and access past papers, notes, and revision guides shared by fellow students." },
   { icon: GraduationCap, title: "Courses & Lectures", body: "Structured courses plus live and recorded lectures, all in one place." },
   { icon: CalendarIcon, title: "Calendar & Tasks", body: "Track exams, deadlines, lectures and study sessions in one calendar with a task queue." },
   { icon: Users, title: "Built for students", body: "One focused student dashboard — materials, tests, analysis, and planning together." },
@@ -60,7 +60,7 @@ function LandingPage() {
               <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">Score higher.</span>
             </h1>
             <p className="mt-6 max-w-2xl text-lg text-muted-foreground">
-              Built for NED, NUST, GIKI, UET, MDCAT, SAT, FAST and MEHRAN aspirants. Share study materials, take AI-generated mock tests with instant analysis, get personalized study plans, and connect with mentors.
+              Built for NED, NUST, GIKI, UET, MDCAT, SAT, FAST and MEHRAN aspirants. Share study materials, take AI-generated mock tests with instant analysis, get personalized study plans, and keep every deadline on track.
             </p>
             <div className="mt-6 flex flex-wrap gap-2">
               {["NED","NUST","GIKI","UET","MDCAT","SAT","FAST","MEHRAN"].map((e) => (
@@ -79,7 +79,7 @@ function LandingPage() {
       <section id="features" className="mx-auto max-w-7xl px-6 py-20">
         <div className="mb-12 max-w-2xl">
           <h2 className="font-display text-3xl md:text-4xl font-semibold">Everything you need in one place</h2>
-          <p className="mt-3 text-muted-foreground">Materials, courses, live lectures, mentorship, and AI tools that adapt to how you study.</p>
+          <p className="mt-3 text-muted-foreground">Materials, courses, live lectures, and AI tools that adapt to how you study.</p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {features.map((f) => (

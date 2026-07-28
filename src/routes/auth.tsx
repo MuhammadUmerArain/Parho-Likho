@@ -117,7 +117,7 @@ function AuthPage() {
         </Link>
         <div className="relative z-10">
           <h2 className="font-display text-4xl font-semibold leading-tight">Every study session, sharper than the last.</h2>
-          <p className="mt-4 text-white/80 max-w-md">AI-generated mock tests, personalized plans, and mentorship — the complete prep loop.</p>
+          <p className="mt-4 text-white/80 max-w-md">AI-generated mock tests, personalized plans, and instant doubt solving — the complete prep loop.</p>
         </div>
         <div className="text-xs text-white/60 relative z-10">© {new Date().getFullYear()} Parho Likho</div>
       </div>
