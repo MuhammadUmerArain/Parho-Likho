@@ -91,9 +91,7 @@ function CourseDetailPage() {
                 {!course.published && <Badge variant="secondary">Draft</Badge>}
               </div>
             </div>
-            {isOwner ? (
-              <Button asChild variant="outline"><Link to="/teach/courses/$courseId" params={{ courseId }}>Edit</Link></Button>
-            ) : enrollment ? (
+            {enrollment ? (
               <Button variant="secondary" onClick={() => unenroll.mutate()} disabled={unenroll.isPending}>
                 <CheckCircle2 className="size-4" /> Enrolled
               </Button>

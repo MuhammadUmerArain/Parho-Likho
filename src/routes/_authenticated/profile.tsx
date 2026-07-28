@@ -392,9 +392,7 @@ function EditDialog(props: {
         <DialogHeader>
           <DialogTitle>Edit profile</DialogTitle>
           <DialogDescription>
-            {props.showExamTarget
-              ? "Only your name, bio, and exam target are shown to mentors."
-              : "Your name and bio appear to students on your courses and mentorship page."}
+            Only your name, bio, and exam target are visible to others.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
