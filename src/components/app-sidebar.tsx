@@ -1,6 +1,6 @@
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
 import {
-  BookOpen, Brain, Calendar, GraduationCap, LayoutDashboard, LibraryBig,
+  Brain, Calendar, GraduationCap, LayoutDashboard, LibraryBig,
   LineChart, ListChecks, LogOut, MessageCircleQuestion, Sparkles, Video, Zap, BookMarked,
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
