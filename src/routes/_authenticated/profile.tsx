@@ -470,7 +470,7 @@ function DangerZone() {
           <DialogHeader>
             <DialogTitle>Delete your account?</DialogTitle>
             <DialogDescription>
-              This will permanently remove your profile, courses, materials, messages, and all activity. This cannot be undone.
+              This will permanently remove your profile, materials, messages, and all activity. This cannot be undone.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
