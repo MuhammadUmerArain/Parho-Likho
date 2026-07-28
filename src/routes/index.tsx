@@ -18,7 +18,7 @@ const features = [
   { icon: LineChart, title: "AI Analysis", body: "Every attempt is broken down into strengths, weaknesses, and a clear improvement roadmap." },
   { icon: Sparkles, title: "Personalized Study Plans", body: "A weekly plan built from your recent performance and target exam — updated as you learn." },
   { icon: BookOpen, title: "Study Material Exchange", body: "Upload and access past papers, notes, and revision guides shared by fellow students." },
-  { icon: GraduationCap, title: "Courses & Lectures", body: "Structured courses plus live and recorded lectures, all in one place." },
+  { icon: GraduationCap, title: "Live & Recorded Lectures", body: "Join scheduled classes and revisit recorded sessions from one focused learning view." },
   { icon: CalendarIcon, title: "Calendar & Tasks", body: "Track exams, deadlines, lectures and study sessions in one calendar with a task queue." },
   { icon: Users, title: "Built for students", body: "One focused student dashboard — materials, tests, analysis, and planning together." },
 ];
@@ -79,7 +79,7 @@ function LandingPage() {
       <section id="features" className="mx-auto max-w-7xl px-6 py-20">
         <div className="mb-12 max-w-2xl">
           <h2 className="font-display text-3xl md:text-4xl font-semibold">Everything you need in one place</h2>
-          <p className="mt-3 text-muted-foreground">Materials, courses, live lectures, and AI tools that adapt to how you study.</p>
+          <p className="mt-3 text-muted-foreground">Materials, lectures, and AI tools that adapt to how you study.</p>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {features.map((f) => (

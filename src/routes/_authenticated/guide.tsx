@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import {
-  BookOpen, Brain, Calendar, LibraryBig, LineChart, ListChecks,
+  Brain, Calendar, LibraryBig, LineChart, ListChecks,
   MessageCircleQuestion, ShieldAlert, Sparkles, Video, Zap,
   GraduationCap, CheckCircle2, XCircle, Flag,
 } from "lucide-react";
@@ -25,7 +25,6 @@ type Item = { icon: React.ComponentType<{ className?: string }>; title: string; 
 
 const studentTips: Item[] = [
   { icon: LibraryBig, title: "Study Materials", body: "Browse and upload past papers and notes. Search by subject or level; upvote what actually helped you." },
-  { icon: BookOpen, title: "Courses", body: "Enroll in verified teacher courses. Complete lessons in order — progress unlocks the next module." },
   { icon: Video, title: "Lectures", body: "Join live Zoom/Meet lectures on time. For missed sessions, use the recording link on the same card." },
   { icon: Brain, title: "AI Mock Tests", body: "Generate 100-MCQ tests for any subject. Attempt in one sitting — analysis is more accurate that way." },
   { icon: LineChart, title: "Analysis", body: "Check weak topics after every test. The heatmap tells you exactly what to revise next." },
