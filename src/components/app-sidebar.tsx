@@ -15,7 +15,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 const studentNav = [
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
   { title: "Study Materials", url: "/materials", icon: LibraryBig },
-  { title: "Courses", url: "/courses", icon: BookOpen },
+  
   { title: "Lectures", url: "/lectures", icon: Video },
   { title: "AI Mock Tests", url: "/mock-tests", icon: Brain },
   { title: "Quiz Rush", url: "/quiz", icon: Zap },
