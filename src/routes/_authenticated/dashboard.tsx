@@ -1,8 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
-  Brain, BookOpen, LineChart, MessageSquareHeart, Sparkles, Video, LibraryBig,
-  Calendar as CalIcon, ListChecks, Presentation, Flame, Trophy, Medal,
+  Brain, BookOpen, LineChart, Sparkles, LibraryBig,
+  Calendar as CalIcon, ListChecks, Flame, Trophy, Medal,
   Sigma, Atom, FlaskConical, Dna, Languages, Cpu, MessageCircleQuestion,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
@@ -13,7 +13,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 
 import { supabase } from "@/integrations/supabase/client";
-import { useIsTeacher, useProfile, useCurrentUser } from "@/hooks/use-auth";
+import { useProfile, useCurrentUser } from "@/hooks/use-auth";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "Dashboard — Parho Likho" }] }),
@@ -30,22 +30,13 @@ const SUBJECTS = [
 ];
 
 function Dashboard() {
-  const isTeacher = useIsTeacher();
   const { data: profile } = useProfile();
   const { data: user } = useCurrentUser();
 
   const { data: stats, isLoading: statsLoading } = useQuery({
-    queryKey: ["dashboard-stats", user?.id, isTeacher],
+    queryKey: ["dashboard-stats", user?.id],
     enabled: !!user,
     queryFn: async () => {
-      if (isTeacher) {
-        const [courses, lectures, students] = await Promise.all([
-          supabase.from("courses").select("id", { count: "exact", head: true }).eq("teacher_id", user!.id),
-          supabase.from("lectures").select("id", { count: "exact", head: true }).eq("teacher_id", user!.id),
-          supabase.from("enrollments").select("id", { count: "exact", head: true }),
-        ]);
-        return { courses: courses.count ?? 0, lectures: lectures.count ?? 0, students: students.count ?? 0 };
-      }
       const [attempts, enrollments, tasks] = await Promise.all([
         supabase.from("test_attempts").select("score").eq("student_id", user!.id).order("submitted_at", { ascending: false }).limit(10),
         supabase.from("enrollments").select("id", { count: "exact", head: true }).eq("student_id", user!.id),
@@ -65,24 +56,22 @@ function Dashboard() {
         <div className="pointer-events-none absolute -bottom-24 -left-10 size-72 rounded-full bg-[oklch(0.62_0.14_165_/_0.35)] blur-3xl" />
         <div className="relative">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/85 backdrop-blur">
-            <Sparkles className="size-3" /> {isTeacher ? "Teacher console" : "Your prep, curated"}
+            <Sparkles className="size-3" /> Your prep, curated
           </span>
           <h1 className="mt-4 font-display text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
             Welcome back{profile?.full_name ? <span className="text-gold">, {profile.full_name.split(" ")[0]}</span> : ""}
           </h1>
           <p className="mt-2 max-w-xl text-sm text-white/75 sm:text-base">
-            {isTeacher
-              ? "Manage your courses, lectures, and mentees from one place."
-              : "Keep your streak alive — a little every day beats cramming."}
+            Keep your streak alive — a little every day beats cramming.
           </p>
         </div>
       </section>
 
-      {!isTeacher && <StreakCard />}
+      <StreakCard />
 
       {statsLoading ? (
-        <div className={`grid gap-4 ${isTeacher ? "md:grid-cols-3" : "sm:grid-cols-2 lg:grid-cols-4"}`}>
-          {Array.from({ length: isTeacher ? 3 : 4 }).map((_, i) => (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
             <Card key={i} className="p-5 shadow-soft border-border/60">
               <div className="flex items-center justify-between">
                 <Skeleton className="h-3 w-20" />
@@ -91,12 +80,6 @@ function Dashboard() {
               <Skeleton className="mt-4 h-8 w-16" />
             </Card>
           ))}
-        </div>
-      ) : isTeacher ? (
-        <div className="grid gap-4 md:grid-cols-3 animate-fade-in">
-          <StatCard label="Courses" value={stats?.courses ?? 0} icon={BookOpen} />
-          <StatCard label="Lectures" value={stats?.lectures ?? 0} icon={Presentation} />
-          <StatCard label="Enrolled students" value={stats?.students ?? 0} icon={MessageSquareHeart} />
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 animate-fade-in">
@@ -107,7 +90,7 @@ function Dashboard() {
         </div>
       )}
 
-      {!isTeacher && !statsLoading && (
+      {!statsLoading && (
         <Card className="overflow-hidden border-border/60 p-6 shadow-soft animate-fade-in">
           <div className="flex items-center justify-between gap-4">
             <div className="min-w-0">
@@ -120,8 +103,7 @@ function Dashboard() {
         </Card>
       )}
 
-      {!isTeacher && (
-        <div>
+      <div>
           <div className="mb-4 flex items-end justify-between">
             <h2 className="font-display text-xl font-semibold tracking-tight">Practice by subject</h2>
             <span className="text-xs text-muted-foreground">Tap to generate a mock test</span>
@@ -146,10 +128,9 @@ function Dashboard() {
               </Link>
             ))}
           </div>
-        </div>
-      )}
+      </div>
 
-      {!isTeacher && <Leaderboard currentUserId={user?.id ?? null} />}
+      <Leaderboard currentUserId={user?.id ?? null} />
 
       <div>
         <div className="mb-4 flex items-end justify-between">
@@ -157,25 +138,14 @@ function Dashboard() {
           <span className="text-xs text-muted-foreground">Jump back in</span>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {isTeacher ? (
-            <>
-              <ActionCard to="/teach/courses" icon={BookOpen} title="Create a course" body="Build modules & lessons." />
-              <ActionCard to="/teach/lectures" icon={Video} title="Schedule a lecture" body="Live or recorded." />
-              <ActionCard to="/materials" icon={LibraryBig} title="Upload material" body="Notes, past papers, guides." />
-              <ActionCard to="/mentorship" icon={MessageSquareHeart} title="Mentor students" body="Accept requests & chat." />
-              <ActionCard to="/calendar" icon={CalIcon} title="Calendar" body="Your teaching schedule." />
-            </>
-          ) : (
-            <>
+          <>
               <ActionCard to="/mock-tests" icon={Brain} title="Take a mock test" body="AI generates it for you." featured />
               <ActionCard to="/doubts" icon={MessageCircleQuestion} title="Instant doubt solver" body="Ask the AI tutor anything." featured />
               <ActionCard to="/study-plan" icon={Sparkles} title="Get a study plan" body="Personalized to your gaps." />
               <ActionCard to="/materials" icon={LibraryBig} title="Browse materials" body="Past papers, notes, guides." />
               <ActionCard to="/courses" icon={BookOpen} title="Explore courses" body="Learn from teachers." />
-              <ActionCard to="/mentorship" icon={MessageSquareHeart} title="Find a mentor" body="1:1 guidance." />
               <ActionCard to="/calendar" icon={CalIcon} title="Plan your week" body="Track exams & deadlines." />
-            </>
-          )}
+          </>
         </div>
       </div>
     </div>
