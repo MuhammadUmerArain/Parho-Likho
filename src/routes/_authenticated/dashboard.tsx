@@ -132,21 +132,43 @@ function Dashboard() {
 
       <Leaderboard currentUserId={user?.id ?? null} />
 
-      <div>
-        <div className="mb-4 flex items-end justify-between">
-          <h2 className="font-display text-xl font-semibold tracking-tight">Quick actions</h2>
-          <span className="text-xs text-muted-foreground">Jump back in</span>
+      <div className="space-y-8">
+        <div>
+          <div className="mb-4 flex items-end justify-between">
+            <h2 className="font-display text-xl font-semibold tracking-tight">Practice &amp; AI tools</h2>
+            <span className="text-xs text-muted-foreground">Test yourself</span>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <ActionCard to="/mock-tests" icon={Brain} title="Take a mock test" body="AI generates it for you." featured />
+            <ActionCard to="/doubts" icon={MessageCircleQuestion} title="Instant doubt solver" body="Ask the AI tutor anything." featured />
+            <ActionCard to="/analysis" icon={LineChart} title="See your analysis" body="Strengths, gaps & trends." />
+          </div>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <>
-              <ActionCard to="/mock-tests" icon={Brain} title="Take a mock test" body="AI generates it for you." featured />
-              <ActionCard to="/doubts" icon={MessageCircleQuestion} title="Instant doubt solver" body="Ask the AI tutor anything." featured />
-              <ActionCard to="/study-plan" icon={Sparkles} title="Get a study plan" body="Personalized to your gaps." />
-              <ActionCard to="/materials" icon={LibraryBig} title="Browse materials" body="Past papers, notes, guides." />
-              <ActionCard to="/calendar" icon={CalIcon} title="Plan your week" body="Track exams & deadlines." />
-          </>
+
+        <div>
+          <div className="mb-4 flex items-end justify-between">
+            <h2 className="font-display text-xl font-semibold tracking-tight">Learn</h2>
+            <span className="text-xs text-muted-foreground">Content library</span>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <ActionCard to="/materials" icon={LibraryBig} title="Browse materials" body="Past papers, notes, guides." />
+            <ActionCard to="/lectures" icon={Video} title="Recommended lectures" body="Videos for your weak topics." />
+          </div>
+        </div>
+
+        <div>
+          <div className="mb-4 flex items-end justify-between">
+            <h2 className="font-display text-xl font-semibold tracking-tight">Plan</h2>
+            <span className="text-xs text-muted-foreground">Stay on track</span>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <ActionCard to="/study-plan" icon={Sparkles} title="Get a study plan" body="Personalized to your gaps." />
+            <ActionCard to="/calendar" icon={CalIcon} title="Plan your week" body="Track exams & deadlines." />
+            <ActionCard to="/tasks" icon={ListChecks} title="Your tasks" body="Reminders & to-dos." />
+          </div>
         </div>
       </div>
+
     </div>
   );
 }
