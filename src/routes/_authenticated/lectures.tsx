@@ -1,165 +1,156 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo, useState } from "react";
-import { Video, PlayCircle, ExternalLink, Search } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
-import { Card, CardContent } from "@/components/ui/card";
+import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { Link } from "@tanstack/react-router";
+import { Video, PlayCircle, Sparkles, Loader2, Youtube } from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { SUBJECTS } from "@/lib/constants";
+import { toast } from "sonner";
+import {
+  getRecommendedLectures,
+  type LectureRecommendations,
+} from "@/lib/lectures.functions";
 
 export const Route = createFileRoute("/_authenticated/lectures")({
-  head: () => ({ meta: [{ title: "Lectures — Parho Likho" }] }),
+  head: () => ({
+    meta: [
+      { title: "Recommended Lectures — Parho Likho" },
+      {
+        name: "description",
+        content:
+          "AI-picked video lectures targeting the exact topics you got wrong in your mock tests.",
+      },
+      { property: "og:title", content: "Recommended Lectures — Parho Likho" },
+      {
+        property: "og:description",
+        content: "Personalised video lectures based on your mock test weaknesses.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: LecturesPage,
 });
 
-const ANY = "__any__";
+const youtubeSearch = (q: string) =>
+  `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
 
 function LecturesPage() {
-  const [q, setQ] = useState("");
-  const [subject, setSubject] = useState<string>(ANY);
-  const qc = useQueryClient();
+  const run = useServerFn(getRecommendedLectures);
+  const [data, setData] = useState<LectureRecommendations | null>(null);
+  const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    const channel = supabase
-      .channel(`lectures-public-${Math.random().toString(36).slice(2, 8)}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "lectures" }, () => {
-        qc.invalidateQueries({ queryKey: ["lectures"] });
-      })
-      .subscribe();
-    return () => { supabase.removeChannel(channel); };
-  }, [qc]);
-
-
-  const { data: lectures, isLoading } = useQuery({
-    queryKey: ["lectures", subject],
-    queryFn: async () => {
-      let query = supabase.from("lectures").select("*");
-      if (subject !== ANY) query = query.eq("subject", subject);
-      const { data, error } = await query.order("scheduled_at", { ascending: true, nullsFirst: false });
-      if (error) throw error;
-      const teacherIds = Array.from(new Set((data ?? []).map((l) => l.teacher_id)));
-      const profiles = teacherIds.length
-        ? (await supabase.from("profiles").select("id, full_name").in("id", teacherIds)).data ?? []
-        : [];
-      const nameMap = new Map(profiles.map((p) => [p.id, p.full_name]));
-      return (data ?? []).map((l) => ({ ...l, teacher_name: nameMap.get(l.teacher_id) ?? null }));
-    },
-  });
-
-  const now = Date.now();
-  const filtered = useMemo(() => {
-    const n = q.trim().toLowerCase();
-    return (lectures ?? []).filter((l) =>
-      !n || l.title.toLowerCase().includes(n) || (l.description ?? "").toLowerCase().includes(n),
-    );
-  }, [lectures, q]);
-
-  const upcoming = filtered.filter((l) => l.scheduled_at && new Date(l.scheduled_at).getTime() >= now - 60 * 60 * 1000);
-  const recordings = filtered.filter((l) => l.recording_url);
+  const handleGenerate = async () => {
+    setLoading(true);
+    try {
+      const result = (await run({ data: {} })) as LectureRecommendations;
+      setData(result);
+      if (result.hasData && !result.topics.length) {
+        toast.message("No weak topics found — great work!");
+      }
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed to load recommendations");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <div>
-        <h1 className="font-display text-2xl font-semibold">Lectures</h1>
-        <p className="text-sm text-muted-foreground">Join live sessions and watch recorded lectures from teachers.</p>
+        <h1 className="font-display text-2xl font-semibold">Recommended Lectures</h1>
+        <p className="text-sm text-muted-foreground">
+          Video lectures picked for the topics you struggled with in your AI mock tests.
+        </p>
       </div>
 
       <Card>
-        <CardContent className="p-4 grid gap-2 sm:grid-cols-[1fr,220px]">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search lectures…" className="pl-9" />
+        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <CardTitle className="flex items-center gap-2">
+              <Sparkles className="size-5 text-primary" />
+              Personalise my lectures
+            </CardTitle>
+            <CardDescription>
+              We scan your recent mock tests, find your weak topics, and suggest the best videos.
+            </CardDescription>
           </div>
-          <Select value={subject} onValueChange={setSubject}>
-            <SelectTrigger><SelectValue placeholder="Subject" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ANY}>All subjects</SelectItem>
-              {SUBJECTS.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
-            </SelectContent>
-          </Select>
-        </CardContent>
+          <Button onClick={handleGenerate} disabled={loading} className="w-full sm:w-auto">
+            {loading ? (
+              <>
+                <Loader2 className="size-4 animate-spin" /> Analysing…
+              </>
+            ) : data ? (
+              "Refresh"
+            ) : (
+              "Find my lectures"
+            )}
+          </Button>
+        </CardHeader>
+        {data?.summary && (
+          <CardContent>
+            <p className="rounded-md bg-muted p-4 text-sm">{data.summary}</p>
+          </CardContent>
+        )}
       </Card>
 
-      <Tabs defaultValue="upcoming">
-        <TabsList>
-          <TabsTrigger value="upcoming">Upcoming ({upcoming.length})</TabsTrigger>
-          <TabsTrigger value="recordings">Recordings ({recordings.length})</TabsTrigger>
-        </TabsList>
-        <TabsContent value="upcoming" className="mt-4">
-          {isLoading ? <p className="text-sm text-muted-foreground">Loading…</p> : <LectureList items={upcoming} mode="upcoming" empty="No upcoming lectures." />}
-        </TabsContent>
-        <TabsContent value="recordings" className="mt-4">
-          {isLoading ? <p className="text-sm text-muted-foreground">Loading…</p> : <LectureList items={recordings} mode="recorded" empty="No recordings yet." />}
-        </TabsContent>
-      </Tabs>
-    </div>
-  );
-}
+      {data && !data.hasData && (
+        <Card className="p-10 text-center">
+          <Video className="mx-auto size-8 text-muted-foreground" />
+          <p className="mt-3 text-sm text-muted-foreground">
+            No mock test attempts yet.
+          </p>
+          <Button asChild variant="outline" size="sm" className="mx-auto mt-4">
+            <Link to="/mock-tests">Take a mock test</Link>
+          </Button>
+        </Card>
+      )}
 
-type LectureRow = {
-  id: string;
-  title: string;
-  description: string | null;
-  subject: string | null;
-  scheduled_at: string | null;
-  is_live: boolean;
-  meeting_url: string | null;
-  recording_url: string | null;
-  teacher_name: string | null;
-};
+      {!data && !loading && (
+        <Card className="p-10 text-center">
+          <PlayCircle className="mx-auto size-8 text-muted-foreground" />
+          <p className="mt-3 text-sm text-muted-foreground">
+            Tap “Find my lectures” to get videos matched to your weaknesses.
+          </p>
+        </Card>
+      )}
 
-function LectureList({ items, mode, empty }: { items: LectureRow[]; mode: "upcoming" | "recorded"; empty: string }) {
-  if (!items.length) {
-    return (
-      <Card className="p-10 text-center">
-        <Video className="mx-auto size-8 text-muted-foreground" />
-        <p className="mt-3 text-sm text-muted-foreground">{empty}</p>
-      </Card>
-    );
-  }
-  return (
-    <div className="grid gap-3 md:grid-cols-2">
-      {items.map((l) => {
-        const scheduled = l.scheduled_at ? new Date(l.scheduled_at) : null;
-        const live = l.is_live || (scheduled && Math.abs(scheduled.getTime() - Date.now()) < 30 * 60 * 1000);
-        return (
-          <Card key={l.id}>
-            <CardContent className="p-4 space-y-2">
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <div className="font-medium truncate">{l.title}</div>
-                  <div className="text-xs text-muted-foreground">by {l.teacher_name ?? "Teacher"}</div>
-                </div>
-                {mode === "upcoming" && live && <Badge className="bg-red-500 hover:bg-red-500 text-white">Live</Badge>}
+      <div className="grid gap-4">
+        {data?.topics.map((t) => (
+          <Card key={`${t.subject}-${t.topic}`}>
+            <CardContent className="space-y-3 p-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-medium">{t.topic}</span>
+                <Badge variant="outline">{t.subject}</Badge>
+                <Badge
+                  variant={t.priority === "high" ? "destructive" : t.priority === "medium" ? "default" : "secondary"}
+                >
+                  {t.priority} priority
+                </Badge>
               </div>
-              <div className="flex flex-wrap gap-1.5">
-                {l.subject && <Badge variant="outline">{l.subject}</Badge>}
-                {scheduled && <Badge variant="secondary">{scheduled.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}</Badge>}
-              </div>
-              {l.description && <p className="text-xs text-muted-foreground line-clamp-2">{l.description}</p>}
-              <div className="pt-1">
-                {mode === "upcoming" ? (
-                  <Button size="sm" asChild disabled={!l.meeting_url} variant={live ? "default" : "outline"}>
-                    <a href={l.meeting_url ?? "#"} target="_blank" rel="noreferrer">
-                      <ExternalLink className="size-3.5" /> {live ? "Join now" : "Meeting link"}
-                    </a>
-                  </Button>
-                ) : (
-                  <Button size="sm" asChild variant="outline">
-                    <a href={l.recording_url ?? "#"} target="_blank" rel="noreferrer">
-                      <PlayCircle className="size-3.5" /> Watch recording
-                    </a>
-                  </Button>
-                )}
+              {t.reason && <p className="text-xs text-muted-foreground">{t.reason}</p>}
+              <div className="grid gap-2">
+                {t.videos.map((v) => (
+                  <a
+                    key={v.title}
+                    href={youtubeSearch(v.query)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-start gap-3 rounded-md border p-3 transition-colors hover:bg-accent"
+                  >
+                    <Youtube className="mt-0.5 size-4 shrink-0 text-red-600" />
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-medium">{v.title}</span>
+                      <span className="block text-xs text-muted-foreground">{v.channel}</span>
+                    </span>
+                  </a>
+                ))}
               </div>
             </CardContent>
           </Card>
-        );
-      })}
+        ))}
+      </div>
     </div>
   );
 }
