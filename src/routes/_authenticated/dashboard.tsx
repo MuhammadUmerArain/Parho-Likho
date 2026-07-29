@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import {
   Brain, LineChart, Sparkles, LibraryBig,
   Calendar as CalIcon, ListChecks, Flame, Trophy, Medal,
-  Sigma, Atom, FlaskConical, Dna, Languages, Cpu, MessageCircleQuestion,
+  Sigma, Atom, FlaskConical, Dna, Languages, Cpu, MessageCircleQuestion, Video,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
