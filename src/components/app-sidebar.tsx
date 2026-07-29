@@ -12,20 +12,43 @@ import { supabase } from "@/integrations/supabase/client";
 import { useProfile } from "@/hooks/use-auth";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
-const studentNav = [
-  { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
-  { title: "Study Materials", url: "/materials", icon: LibraryBig },
-  
-  { title: "Lectures", url: "/lectures", icon: Video },
-  { title: "AI Mock Tests", url: "/mock-tests", icon: Brain },
-  { title: "Quiz Rush", url: "/quiz", icon: Zap },
-  { title: "Doubt Solver", url: "/doubts", icon: MessageCircleQuestion },
-  { title: "Analysis", url: "/analysis", icon: LineChart },
-  { title: "Study Plan", url: "/study-plan", icon: Sparkles },
-  { title: "Calendar", url: "/calendar", icon: Calendar },
-  { title: "Tasks", url: "/tasks", icon: ListChecks },
-  { title: "Guide & Rules", url: "/guide", icon: BookMarked },
+const navGroups = [
+  {
+    label: "Overview",
+    items: [
+      { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
+      { title: "Analysis", url: "/analysis", icon: LineChart },
+    ],
+  },
+  {
+    label: "Learn",
+    items: [
+      { title: "Study Materials", url: "/materials", icon: LibraryBig },
+      { title: "Lectures", url: "/lectures", icon: Video },
+    ],
+  },
+  {
+    label: "Practice",
+    items: [
+      { title: "AI Mock Tests", url: "/mock-tests", icon: Brain },
+      { title: "Quiz Rush", url: "/quiz", icon: Zap },
+      { title: "Doubt Solver", url: "/doubts", icon: MessageCircleQuestion },
+    ],
+  },
+  {
+    label: "Plan",
+    items: [
+      { title: "Study Plan", url: "/study-plan", icon: Sparkles },
+      { title: "Calendar", url: "/calendar", icon: Calendar },
+      { title: "Tasks", url: "/tasks", icon: ListChecks },
+    ],
+  },
+  {
+    label: "Support",
+    items: [{ title: "Guide & Rules", url: "/guide", icon: BookMarked }],
+  },
 ];
+
 
 export function AppSidebar() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
