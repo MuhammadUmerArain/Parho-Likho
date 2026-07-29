@@ -111,13 +111,14 @@ Rules: at most 6 topics, ordered weakest first. Exactly 3 videos per topic. Neve
 Mock test history (newest first):
 ${JSON.stringify(summarized, null, 2)}`;
 
-    let parsed: { summary?: string; topics?: TopicRecommendation[] } | null = null;
+    type Parsed = { summary?: string; topics?: TopicRecommendation[] } | null;
+    let parsed: Parsed = null;
     try {
       const { text } = await generateText({ model, prompt });
-      parsed = safeParseJson(text) as typeof parsed;
+      parsed = safeParseJson(text) as Parsed;
     } catch (e) {
       if (NoObjectGeneratedError.isInstance(e)) {
-        parsed = safeParseJson(e.text ?? "") as typeof parsed;
+        parsed = safeParseJson(e.text ?? "") as Parsed;
       } else {
         throw e;
       }
