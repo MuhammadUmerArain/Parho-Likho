@@ -36,7 +36,7 @@ const guideSections: Section[] = [
     label: "Learn",
     items: [
       { icon: LibraryBig, title: "Study Materials", body: "Browse and upload past papers and notes. Search by subject or level, and only upload material you own or are allowed to share." },
-      { icon: Video, title: "Lectures", body: "This tab is an AI recommendation feed: it reads your mock-test weaknesses and suggests targeted video lectures per weak topic. Take a test first so it has data." },
+      { icon: Video, title: "Lectures", body: "A personalised video feed, not a course list. Tap \"Find my lectures\" and the AI reads your last mock-test attempts — weak areas and wrongly answered topics — then returns a prioritised list (high / medium / low) of topics to fix, each with a one-tap YouTube search for focused video lectures. Attempt at least one mock test first, otherwise there is no data to work with. Re-run it after every few tests so the list stays current, and start from the high-priority topics." },
     ],
   },
   {
