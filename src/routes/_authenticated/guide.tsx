@@ -2,8 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import {
   Brain, Calendar, LibraryBig, LineChart, ListChecks,
-  MessageCircleQuestion, ShieldAlert, Sparkles, Video, Zap,
-  GraduationCap, CheckCircle2, XCircle, Flag,
+  MessageCircleQuestion, Sparkles, Video, Zap,
+  GraduationCap, CheckCircle2, Flag,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -15,8 +15,8 @@ export const Route = createFileRoute("/_authenticated/guide")({
   component: GuidePage,
   head: () => ({
     meta: [
-      { title: "Guide & Rules · Parho Likho" },
-      { name: "description", content: "How to use Parho Likho effectively, plus community rules for students." },
+      { title: "Guide · Parho Likho" },
+      { name: "description", content: "How to use Parho Likho effectively." },
     ],
   }),
 });
@@ -64,21 +64,6 @@ const bestPractice = [
   "Update your Calendar with real exam dates — the study plan uses them.",
 ];
 
-const studentRules = [
-  "No abuse, slurs, or harassment — English and Roman Urdu words, phrases and abbreviations are filtered and blocked.",
-  "Don't upload exam dumps, leaked papers, or copyrighted material you don't own.",
-  "Confirm ownership honestly on every upload; false confirmations are grounds for removal.",
-  "Ask clear questions — one specific question beats ten vague ones.",
-  "Don't share your account, and never impersonate another person.",
-  "Report inappropriate content or behaviour instead of retaliating.",
-];
-
-const consequences = [
-  { label: "1st offense", body: "Warning + message blocked." },
-  { label: "2nd offense", body: "24-hour messaging suspension." },
-  { label: "3rd offense", body: "Account review; possible permanent ban." },
-];
-
 function TipCard({ icon: Icon, title, body }: Item) {
   return (
     <div className="flex gap-3 rounded-xl border border-border/60 bg-card/40 p-3.5">
@@ -101,8 +86,8 @@ function GuidePage() {
     <div className="mx-auto w-full max-w-4xl space-y-6 p-4 sm:p-6">
       <header className="space-y-2">
         <Badge variant="secondary" className="gap-1"><GraduationCap className="size-3" /> Handbook</Badge>
-        <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">Guide & Community Rules</h1>
-        <p className="text-sm text-muted-foreground">A brief manual for getting the most out of Parho Likho — and the ground rules that keep it useful for everyone.</p>
+        <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">Guide</h1>
+        <p className="text-sm text-muted-foreground">A brief manual for getting the most out of Parho Likho.</p>
       </header>
 
       <Card className="border-destructive/40 bg-destructive/5">
@@ -150,36 +135,7 @@ function GuidePage() {
             </CardContent>
           </Card>
 
-
-
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="flex items-center gap-2 text-base"><ShieldAlert className="size-4 text-destructive" /> Disciplinary rules</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              {studentRules.map((r) => (
-                <div key={r} className="flex gap-2 text-sm">
-                  <XCircle className="mt-0.5 size-4 shrink-0 text-destructive" />
-                  <span>{r}</span>
-                </div>
-              ))}
-            </CardContent>
-          </Card>
       </div>
-
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base">What happens if rules are broken</CardTitle>
-        </CardHeader>
-        <CardContent className="grid gap-2.5 sm:grid-cols-3">
-          {consequences.map((c) => (
-            <div key={c.label} className="rounded-xl border border-border/60 bg-card/40 p-3">
-              <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{c.label}</div>
-              <div className="mt-1 text-sm">{c.body}</div>
-            </div>
-          ))}
-        </CardContent>
-      </Card>
 
       <Card>
         <CardHeader className="pb-3">
