@@ -45,7 +45,7 @@ const navGroups = [
   },
   {
     label: "Support",
-    items: [{ title: "Guide & Rules", url: "/guide", icon: BookMarked }],
+    items: [{ title: "Guide", url: "/guide", icon: BookMarked }],
   },
 ];
 
