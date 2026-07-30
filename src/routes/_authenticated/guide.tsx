@@ -2,8 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import {
   Brain, Calendar, LibraryBig, LineChart, ListChecks,
-  MessageCircleQuestion, ShieldAlert, Sparkles, Video, Zap,
-  GraduationCap, CheckCircle2, XCircle, Flag,
+  MessageCircleQuestion, Sparkles, Video, Zap,
+  GraduationCap, CheckCircle2, Flag,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -15,8 +15,8 @@ export const Route = createFileRoute("/_authenticated/guide")({
   component: GuidePage,
   head: () => ({
     meta: [
-      { title: "Guide & Rules · Parho Likho" },
-      { name: "description", content: "How to use Parho Likho effectively, plus community rules for students." },
+      { title: "Guide · Parho Likho" },
+      { name: "description", content: "How to use Parho Likho effectively." },
     ],
   }),
 });
@@ -62,21 +62,6 @@ const bestPractice = [
   "Review every wrong answer before generating a new test.",
   "Keep one weak topic as your focus for the week instead of jumping between subjects.",
   "Update your Calendar with real exam dates — the study plan uses them.",
-];
-
-const studentRules = [
-  "No abuse, slurs, or harassment — English and Roman Urdu words, phrases and abbreviations are filtered and blocked.",
-  "Don't upload exam dumps, leaked papers, or copyrighted material you don't own.",
-  "Confirm ownership honestly on every upload; false confirmations are grounds for removal.",
-  "Ask clear questions — one specific question beats ten vague ones.",
-  "Don't share your account, and never impersonate another person.",
-  "Report inappropriate content or behaviour instead of retaliating.",
-];
-
-const consequences = [
-  { label: "1st offense", body: "Warning + message blocked." },
-  { label: "2nd offense", body: "24-hour messaging suspension." },
-  { label: "3rd offense", body: "Account review; possible permanent ban." },
 ];
 
 function TipCard({ icon: Icon, title, body }: Item) {
