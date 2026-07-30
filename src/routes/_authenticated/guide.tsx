@@ -126,10 +126,31 @@ function GuidePage() {
       <div className="space-y-5">
           <Card>
             <CardHeader className="pb-3"><CardTitle className="text-base">How to use the app</CardTitle></CardHeader>
-            <CardContent className="grid gap-2.5 sm:grid-cols-2">
-              {studentTips.map((t) => <TipCard key={t.title} {...t} />)}
+            <CardContent className="space-y-5">
+              {guideSections.map((section) => (
+                <div key={section.label}>
+                  <div className="mb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{section.label}</div>
+                  <div className="grid gap-2.5 sm:grid-cols-2">
+                    {section.items.map((t) => <TipCard key={t.title} {...t} />)}
+                  </div>
+                </div>
+              ))}
             </CardContent>
           </Card>
+
+          <Card>
+            <CardHeader className="pb-3"><CardTitle className="text-base">Get the most out of it</CardTitle></CardHeader>
+            <CardContent className="space-y-2 text-sm">
+              {bestPractice.map((b) => (
+                <div key={b} className="flex gap-2">
+                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" />
+                  <span>{b}</span>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+
+
 
           <Card>
             <CardHeader className="pb-3">
