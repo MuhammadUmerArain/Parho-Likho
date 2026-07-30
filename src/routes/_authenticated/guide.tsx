@@ -23,24 +23,54 @@ export const Route = createFileRoute("/_authenticated/guide")({
 
 type Item = { icon: React.ComponentType<{ className?: string }>; title: string; body: string };
 
-const studentTips: Item[] = [
-  { icon: LibraryBig, title: "Study Materials", body: "Browse and upload past papers and notes. Search by subject or level; upvote what actually helped you." },
-  { icon: Video, title: "Lectures", body: "Join live Zoom/Meet lectures on time. For missed sessions, use the recording link on the same card." },
-  { icon: Brain, title: "AI Mock Tests", body: "Generate 100-MCQ tests for any subject. Attempt in one sitting — analysis is more accurate that way." },
-  { icon: LineChart, title: "Analysis", body: "Check weak topics after every test. The heatmap tells you exactly what to revise next." },
-  { icon: Sparkles, title: "Study Plan", body: "Generate a 7-day plan tuned to your weaknesses. Regenerate weekly, not daily." },
-  { icon: Zap, title: "Quiz Rush", body: "Short, timed quizzes for daily streaks. Great warm-up before a long study block." },
-  { icon: MessageCircleQuestion, title: "Doubt Solver", body: "Ask a specific question with context. Vague prompts get vague answers." },
-  { icon: Calendar, title: "Calendar & Tasks", body: "Add exam dates and personal deadlines. Use Tasks for daily to-dos; keep the list under 5." },
+type Section = { label: string; items: Item[] };
+
+const guideSections: Section[] = [
+  {
+    label: "Overview",
+    items: [
+      { icon: LineChart, title: "Dashboard & Analysis", body: "Start here every day. The dashboard shows your streak and next actions; Analysis breaks down accuracy by subject and topic after each test." },
+    ],
+  },
+  {
+    label: "Learn",
+    items: [
+      { icon: LibraryBig, title: "Study Materials", body: "Browse and upload past papers and notes. Search by subject or level, and only upload material you own or are allowed to share." },
+      { icon: Video, title: "Lectures", body: "This tab is an AI recommendation feed: it reads your mock-test weaknesses and suggests targeted video lectures per weak topic. Take a test first so it has data." },
+    ],
+  },
+  {
+    label: "Practice",
+    items: [
+      { icon: Brain, title: "AI Mock Tests", body: "Generate up to 100-MCQ tests for any subject. Attempt in one sitting — the analysis is far more accurate that way." },
+      { icon: Zap, title: "Quiz Rush", body: "Short, timed quizzes for daily streaks. A great warm-up before a long study block." },
+      { icon: MessageCircleQuestion, title: "Doubt Solver", body: "Ask one specific question with context. Vague prompts get vague answers." },
+    ],
+  },
+  {
+    label: "Plan",
+    items: [
+      { icon: Sparkles, title: "Study Plan", body: "Generate a 7-day plan tuned to your weaknesses. Regenerate weekly, not daily." },
+      { icon: Calendar, title: "Calendar", body: "Add exam dates, deadlines and study sessions so nothing sneaks up on you." },
+      { icon: ListChecks, title: "Tasks", body: "Daily to-dos and reminders. Keep the list under five items so it stays realistic." },
+    ],
+  },
+];
+
+const bestPractice = [
+  "Test first, then study: run a mock test, read the Analysis, then let Lectures and Study Plan point you at the gaps.",
+  "Review every wrong answer before generating a new test.",
+  "Keep one weak topic as your focus for the week instead of jumping between subjects.",
+  "Update your Calendar with real exam dates — the study plan uses them.",
 ];
 
 const studentRules = [
-  "No abuse, slurs, or harassment — Roman Urdu and abbreviations are filtered and blocked.",
-  "Don't share exam dumps, leaked papers, or copyrighted material.",
-  "Attend live lectures on time. Don't spam the chat or interrupt the teacher.",
+  "No abuse, slurs, or harassment — English and Roman Urdu words, phrases and abbreviations are filtered and blocked.",
+  "Don't upload exam dumps, leaked papers, or copyrighted material you don't own.",
+  "Confirm ownership honestly on every upload; false confirmations are grounds for removal.",
   "Ask clear questions — one specific question beats ten vague ones.",
-  "Don't share your account. Personal impersonation leads to permanent ban.",
-  "Report inappropriate behavior instead of retaliating.",
+  "Don't share your account, and never impersonate another person.",
+  "Report inappropriate content or behaviour instead of retaliating.",
 ];
 
 const consequences = [
@@ -96,10 +126,31 @@ function GuidePage() {
       <div className="space-y-5">
           <Card>
             <CardHeader className="pb-3"><CardTitle className="text-base">How to use the app</CardTitle></CardHeader>
-            <CardContent className="grid gap-2.5 sm:grid-cols-2">
-              {studentTips.map((t) => <TipCard key={t.title} {...t} />)}
+            <CardContent className="space-y-5">
+              {guideSections.map((section) => (
+                <div key={section.label}>
+                  <div className="mb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{section.label}</div>
+                  <div className="grid gap-2.5 sm:grid-cols-2">
+                    {section.items.map((t) => <TipCard key={t.title} {...t} />)}
+                  </div>
+                </div>
+              ))}
             </CardContent>
           </Card>
+
+          <Card>
+            <CardHeader className="pb-3"><CardTitle className="text-base">Get the most out of it</CardTitle></CardHeader>
+            <CardContent className="space-y-2 text-sm">
+              {bestPractice.map((b) => (
+                <div key={b} className="flex gap-2">
+                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" />
+                  <span>{b}</span>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+
+
 
           <Card>
             <CardHeader className="pb-3">
