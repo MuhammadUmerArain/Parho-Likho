@@ -86,8 +86,8 @@ function GuidePage() {
     <div className="mx-auto w-full max-w-4xl space-y-6 p-4 sm:p-6">
       <header className="space-y-2">
         <Badge variant="secondary" className="gap-1"><GraduationCap className="size-3" /> Handbook</Badge>
-        <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">Guide & Community Rules</h1>
-        <p className="text-sm text-muted-foreground">A brief manual for getting the most out of Parho Likho — and the ground rules that keep it useful for everyone.</p>
+        <h1 className="font-display text-2xl font-bold tracking-tight sm:text-3xl">Guide</h1>
+        <p className="text-sm text-muted-foreground">A brief manual for getting the most out of Parho Likho.</p>
       </header>
 
       <Card className="border-destructive/40 bg-destructive/5">
