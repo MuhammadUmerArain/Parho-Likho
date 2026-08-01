@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import logoAsset from "@/assets/parho-likho-logo.png.asset.json";
+import logoAsset from "@/assets/parho-likho-logo-2.png.asset.json";
+import markAsset from "@/assets/parho-likho-mark.png.asset.json";
 import { BookOpen, Brain, Calendar as CalendarIcon, GraduationCap, Sparkles, Users, LineChart, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -40,9 +41,9 @@ function LandingPage() {
       <header className="border-b border-border/60 backdrop-blur-sm bg-background/80 sticky top-0 z-30">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
           <Link to="/" className="flex items-center gap-2">
-            <img src={logoAsset.url} alt="Parho Likho logo" className="size-9 rounded-lg object-contain" />
+            <img src={markAsset.url} alt="Parho Likho logo" className="size-10 object-contain" />
 
-            <span className="font-display text-lg font-semibold">Parho Likho</span>
+            <span className="font-display text-lg font-semibold tracking-tight">Parho Likho</span>
           </Link>
           <nav className="hidden md:flex items-center gap-6 text-sm text-muted-foreground">
             <a href="#features" className="hover:text-foreground">Features</a>
@@ -142,7 +143,8 @@ function LandingPage() {
         <div className="mt-8"><Button asChild size="lg"><Link to="/auth" search={{ mode: "signup" }}>Create your account</Link></Button></div>
       </section>
 
-      <footer className="border-t border-border py-8 text-center text-sm text-muted-foreground">
+      <footer className="border-t border-border py-10 text-center text-sm text-muted-foreground">
+        <img src={logoAsset.url} alt="Parho Likho" className="mx-auto mb-4 h-24 w-auto object-contain" />
         © {new Date().getFullYear()} Parho Likho
       </footer>
     </div>

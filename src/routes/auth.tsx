@@ -1,7 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { z } from "zod";
-import { GraduationCap } from "lucide-react";
+import markAsset from "@/assets/parho-likho-mark.png.asset.json";
+import logoAsset from "@/assets/parho-likho-logo-2.png.asset.json";
+
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
@@ -109,12 +111,13 @@ function AuthPage() {
     <div className="min-h-screen grid md:grid-cols-2 bg-background">
       {/* Left brand panel */}
       <div className="hidden md:flex flex-col justify-between p-10 text-primary-foreground relative overflow-hidden" style={{ background: "var(--gradient-hero)" }}>
-        <Link to="/" className="flex items-center gap-2 relative z-10">
-          <div className="grid size-9 place-items-center rounded-lg bg-white/15 backdrop-blur">
-            <GraduationCap className="size-5" />
+        <Link to="/" className="flex items-center gap-3 relative z-10">
+          <div className="grid size-11 place-items-center rounded-xl bg-white/95 shadow-sm">
+            <img src={markAsset.url} alt="" className="size-8 object-contain" />
           </div>
           <span className="font-display text-xl font-semibold">Parho Likho</span>
         </Link>
+
         <div className="relative z-10">
           <h2 className="font-display text-4xl font-semibold leading-tight">Every study session, sharper than the last.</h2>
           <p className="mt-4 text-white/80 max-w-md">AI-generated mock tests, personalized plans, and instant doubt solving — the complete prep loop.</p>
@@ -125,10 +128,10 @@ function AuthPage() {
       {/* Right form */}
       <div className="flex items-center justify-center p-6 md:p-10">
         <Card className="w-full max-w-md p-6 md:p-8">
-          <div className="md:hidden mb-6 flex items-center gap-2">
-            <div className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground"><GraduationCap className="size-4" /></div>
-            <span className="font-display text-lg font-semibold">Parho Likho</span>
+          <div className="md:hidden mb-6 flex justify-center">
+            <img src={logoAsset.url} alt="Parho Likho" className="h-20 w-auto object-contain" />
           </div>
+
           <h1 className="font-display text-2xl font-semibold">{tab === "signin" ? "Welcome back" : "Create your account"}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{tab === "signin" ? "Sign in to continue your prep." : "Start prepping in under a minute."}</p>
 
