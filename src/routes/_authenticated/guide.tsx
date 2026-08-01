@@ -1,15 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
 import {
   Brain, Calendar, LibraryBig, LineChart, ListChecks,
   MessageCircleQuestion, Sparkles, Video, Zap,
-  GraduationCap, CheckCircle2, Flag,
+  GraduationCap, CheckCircle2,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { useCurrentUser } from "@/hooks/use-auth";
-import { ReportDialog } from "@/components/report-dialog";
 
 export const Route = createFileRoute("/_authenticated/guide")({
   component: GuidePage,
