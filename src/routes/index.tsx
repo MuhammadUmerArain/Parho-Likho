@@ -73,7 +73,7 @@ function LandingPage() {
               <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">Score higher.</span>
             </h1>
             <p className="mt-6 max-w-2xl text-lg text-muted-foreground">
-              Built for NED, NUST, GIKI, UET, MDCAT, SAT, FAST and MEHRAN aspirants. Share study materials, take AI-generated mock tests with instant analysis, get personalized study plans, and keep every deadline on track.
+              Built for NED, NUST, GIKI, UET, MDCAT, SAT, FAST, PIEAS, IBA, LUMS, COMSATS and other top Pakistani university entry tests. Share study materials, take AI-generated mock tests with instant analysis, get personalized study plans, and keep every deadline on track.
             </p>
             <div className="mt-6 flex flex-wrap gap-2">
               {EXAMS.map((e) => (
