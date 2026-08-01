@@ -1,40 +1,41 @@
-## Goal
-Force every user who submits copyright-carrying content to affirm they own it or have permission, and store that affirmation as per-record evidence. This gives you a per-upload warranty on top of the Terms — the strongest practical defense against a copyright suit in Pakistan.
+## What I checked
 
-## Surfaces that get the checkbox
-Three creation flows currently accept copyrightable content:
-1. **Study material upload** (`materials.tsx`) — PDFs, notes, images
-2. **Lecture creation** (`teach.lectures.tsx`) — recording/meeting URLs
-3. **Course builder** (`teach.courses.new.*`) — course cover + lesson video URLs / lesson content
+- The database still has `mentorships`, `mentorship_messages`, `mentorship_message_reactions`, `user_blocks`, `user_reports`, a `teacher` value in the role enum, teacher-only profile columns (`cnic`, `cnic_dob`, `cv_*`), the `lecture_audit_log` table, and the `teacher-cvs` / `mentorship-attachments` storage buckets — none of which the student-only app uses today.
+- Attempts are saved in `test_attempts` (answers + score + analysis), but no screen reopens a finished attempt question-by-question.
+- `public/` contains only `favicon.png` — there is no web manifest or app icons, so the app can't be added to a phone home screen.
+- There is no notifications or reminders table, and nothing surfaces due tasks or upcoming exams outside their own pages.
 
-## Schema changes (one migration)
-Add three columns to each of `materials`, `lectures`, `courses`:
-- `ownership_confirmed boolean NOT NULL DEFAULT false`
-- `ownership_confirmed_at timestamptz`
-- `ownership_confirmation_text text` — snapshot of the exact wording the user agreed to (so wording changes later don't retroactively affect stored evidence)
+## 1. Clean up dead backend data
 
-Add matching RLS check on INSERT so a row cannot be created with `ownership_confirmed = false` — the DB, not just the UI, enforces it.
+- Migration to drop, in dependency order: `mentorship_message_reactions`, `mentorship_messages`, `mentorships`, `user_blocks`, `user_reports`, `lecture_audit_log`, and the `block_messages_when_blocked` and `get_my_teacher_details` functions.
+- Drop teacher-only profile columns (`cnic`, `cnic_dob`, `cv_path`, `cv_status`, `cv_note`, `cv_confidence`, `cv_submitted_at`) and remove `teacher` from the role enum (rebuild the enum as `student | admin`, updating `handle_new_user` and `has_role`).
+- Decide on `lectures`: the lectures page is now an AI recommendation feed, so if nothing reads the table it goes too, along with the `teacher-cvs` and `mentorship-attachments` buckets.
+- Then remove the matching frontend leftovers: `report-dialog.tsx`, mentorship cleanup inside `account.functions.ts`, and any dead references.
 
-## UI changes
-In each of the three forms, add a required checkbox above the submit button:
+Note: this permanently deletes any old mentorship messages and reports. Say the word if you'd rather keep them archived.
 
-> **I confirm I own this content or have written permission from the rights-holder to share it here. I understand that uploading infringing material makes me solely liable under Sections 3A, 8, and 8A of the Terms.**
+## 2. Past attempt review
 
-- Checkbox must be ticked before the submit button enables.
-- On submit, the client sends `ownership_confirmed: true`, `ownership_confirmed_at: now()`, and the exact `ownership_confirmation_text` string as a snapshot.
-- Small "Read Terms §8 (Copyright)" link next to the checkbox opens the same terms dialog from `/auth`, jumped to the copyright section.
+- New route `/mock-tests/$attemptId` under the app shell.
+- A protected server function loads the attempt plus its parent test, and the page renders every question in the same book-style, KaTeX-rendered layout as the live test, marking your answer vs the correct one and showing the explanation.
+- Wrong answers are visually flagged, with a per-topic summary at the top and a link into the recommended lectures for weak topics.
+- Add an "Attempts" list (date, subject, score) on the Mock Tests page and on Analysis, each row linking into the review.
 
-## Non-goals for this task
-- No public `/copyright` takedown page (deferred).
-- No repeat-infringer strike counter (deferred).
-- No changes to existing rows — they stay `ownership_confirmed = false` (historical), which is fine since the Terms already govern them retrospectively.
+## 3. Installable mobile app
 
-## Files touched
-- New migration: add columns + tighten INSERT policies on `materials`, `lectures`, `courses`.
-- `src/routes/_authenticated/materials.tsx` — add checkbox, send fields.
-- `src/routes/_authenticated/teach.lectures.tsx` — add checkbox to the New Lecture dialog.
-- `src/routes/_authenticated/teach.courses.new.*` — add checkbox on the Review/Publish step (covers the whole course including all lessons).
-- New tiny helper `src/lib/ownership-confirmation.ts` exporting the current confirmation text constant so all three forms use the exact same wording that gets stored.
+- Add `public/manifest.webmanifest` with the Parho Likho name, theme/background colours from the current palette, `display: standalone`, and 192 / 512 icons generated from the logo mark (plus an Apple touch icon).
+- Link the manifest, theme-color and apple-touch-icon from the root route head.
+- Manifest-only — no service worker, no offline caching (installability is what you asked for; offline was explicitly out of scope in the PRD).
 
-## Result
-Every future infringing upload leaves a database record proving the uploader personally warranted ownership at a specific timestamp — direct evidence for Section 8A indemnity and for showing courts you acted as a diligent neutral intermediary.
+## 4. Notifications & reminders
+
+- New `notifications` table (user_id, title, body, kind, link, read_at, created_at) with owner-only access rules and the standard grants.
+- A bell in the app header with an unread count, plus a dropdown listing recent items that navigate to the relevant page.
+- Generators: task due today/overdue, exam dates within 7 days from the calendar, and a nudge when a study plan day is untouched — computed on load via a server function so no cron job is needed initially.
+- Mark-as-read on click and a "mark all read" action.
+
+## Technical notes
+
+- All schema changes go through migrations; the enum change needs `profiles`/`user_roles` handled in the same migration.
+- New reads use `createServerFn` with `requireSupabaseAuth`, loaded via TanStack Query, matching the existing pattern in `src/lib/*.functions.ts`.
+- Suggested order: 1 (cleanup) → 2 (review) → 4 (notifications) → 3 (manifest), so schema churn lands before new UI.
