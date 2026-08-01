@@ -3,6 +3,7 @@ import { GraduationCap, ArrowRight } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { EXAM_DETAILS } from "@/lib/exam-details";
+import { ExamPageNav } from "@/components/exam-page-nav";
 
 export const Route = createFileRoute("/exams/")({
   head: () => ({
