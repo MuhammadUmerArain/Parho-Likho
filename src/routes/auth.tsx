@@ -128,10 +128,10 @@ function AuthPage() {
       {/* Right form */}
       <div className="flex items-center justify-center p-6 md:p-10">
         <Card className="w-full max-w-md p-6 md:p-8">
-          <div className="md:hidden mb-6 flex items-center gap-2">
-            <div className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground"><GraduationCap className="size-4" /></div>
-            <span className="font-display text-lg font-semibold">Parho Likho</span>
+          <div className="md:hidden mb-6 flex justify-center">
+            <img src={logoAsset.url} alt="Parho Likho" className="h-20 w-auto object-contain" />
           </div>
+
           <h1 className="font-display text-2xl font-semibold">{tab === "signin" ? "Welcome back" : "Create your account"}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{tab === "signin" ? "Sign in to continue your prep." : "Start prepping in under a minute."}</p>
 
