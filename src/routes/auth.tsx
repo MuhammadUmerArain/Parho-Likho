@@ -1,7 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { z } from "zod";
-import { GraduationCap } from "lucide-react";
+import markAsset from "@/assets/parho-likho-mark.png.asset.json";
+import logoAsset from "@/assets/parho-likho-logo-2.png.asset.json";
+
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
