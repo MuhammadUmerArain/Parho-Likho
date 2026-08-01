@@ -30,6 +30,7 @@ import { Route as AuthenticatedCalendarRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedAnalysisRouteImport } from './routes/_authenticated/analysis'
 import { Route as AuthenticatedExamInfoIndexRouteImport } from './routes/_authenticated/exam-info.index'
 import { Route as AuthenticatedExamInfoExamSlugRouteImport } from './routes/_authenticated/exam-info.$examSlug'
+import { Route as AuthenticatedAttemptsAttemptIdRouteImport } from './routes/_authenticated/attempts.$attemptId'
 
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
@@ -137,6 +138,12 @@ const AuthenticatedExamInfoExamSlugRoute =
     path: '/exam-info/$examSlug',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAttemptsAttemptIdRoute =
+  AuthenticatedAttemptsAttemptIdRouteImport.update({
+    id: '/attempts/$attemptId',
+    path: '/attempts/$attemptId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -157,6 +164,7 @@ export interface FileRoutesByFullPath {
   '/api/doubts': typeof ApiDoubtsRoute
   '/exams/$examSlug': typeof ExamsExamSlugRoute
   '/exams/': typeof ExamsIndexRoute
+  '/attempts/$attemptId': typeof AuthenticatedAttemptsAttemptIdRoute
   '/exam-info/$examSlug': typeof AuthenticatedExamInfoExamSlugRoute
   '/exam-info/': typeof AuthenticatedExamInfoIndexRoute
 }
@@ -179,6 +187,7 @@ export interface FileRoutesByTo {
   '/api/doubts': typeof ApiDoubtsRoute
   '/exams/$examSlug': typeof ExamsExamSlugRoute
   '/exams': typeof ExamsIndexRoute
+  '/attempts/$attemptId': typeof AuthenticatedAttemptsAttemptIdRoute
   '/exam-info/$examSlug': typeof AuthenticatedExamInfoExamSlugRoute
   '/exam-info': typeof AuthenticatedExamInfoIndexRoute
 }
@@ -203,6 +212,7 @@ export interface FileRoutesById {
   '/api/doubts': typeof ApiDoubtsRoute
   '/exams/$examSlug': typeof ExamsExamSlugRoute
   '/exams/': typeof ExamsIndexRoute
+  '/_authenticated/attempts/$attemptId': typeof AuthenticatedAttemptsAttemptIdRoute
   '/_authenticated/exam-info/$examSlug': typeof AuthenticatedExamInfoExamSlugRoute
   '/_authenticated/exam-info/': typeof AuthenticatedExamInfoIndexRoute
 }
@@ -227,6 +237,7 @@ export interface FileRouteTypes {
     | '/api/doubts'
     | '/exams/$examSlug'
     | '/exams/'
+    | '/attempts/$attemptId'
     | '/exam-info/$examSlug'
     | '/exam-info/'
   fileRoutesByTo: FileRoutesByTo
@@ -249,6 +260,7 @@ export interface FileRouteTypes {
     | '/api/doubts'
     | '/exams/$examSlug'
     | '/exams'
+    | '/attempts/$attemptId'
     | '/exam-info/$examSlug'
     | '/exam-info'
   id:
@@ -272,6 +284,7 @@ export interface FileRouteTypes {
     | '/api/doubts'
     | '/exams/$examSlug'
     | '/exams/'
+    | '/_authenticated/attempts/$attemptId'
     | '/_authenticated/exam-info/$examSlug'
     | '/_authenticated/exam-info/'
   fileRoutesById: FileRoutesById
@@ -434,6 +447,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedExamInfoExamSlugRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/attempts/$attemptId': {
+      id: '/_authenticated/attempts/$attemptId'
+      path: '/attempts/$attemptId'
+      fullPath: '/attempts/$attemptId'
+      preLoaderRoute: typeof AuthenticatedAttemptsAttemptIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -451,6 +471,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedStudyPlanRoute: typeof AuthenticatedStudyPlanRoute
   AuthenticatedTasksRoute: typeof AuthenticatedTasksRoute
+  AuthenticatedAttemptsAttemptIdRoute: typeof AuthenticatedAttemptsAttemptIdRoute
   AuthenticatedExamInfoExamSlugRoute: typeof AuthenticatedExamInfoExamSlugRoute
   AuthenticatedExamInfoIndexRoute: typeof AuthenticatedExamInfoIndexRoute
 }
@@ -469,6 +490,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedStudyPlanRoute: AuthenticatedStudyPlanRoute,
   AuthenticatedTasksRoute: AuthenticatedTasksRoute,
+  AuthenticatedAttemptsAttemptIdRoute: AuthenticatedAttemptsAttemptIdRoute,
   AuthenticatedExamInfoExamSlugRoute: AuthenticatedExamInfoExamSlugRoute,
   AuthenticatedExamInfoIndexRoute: AuthenticatedExamInfoIndexRoute,
 }

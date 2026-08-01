@@ -5,6 +5,7 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { Separator } from "@/components/ui/separator";
 import { RouteProgress } from "@/components/route-progress";
 import { ThemeSwitcher } from "@/components/theme-switcher";
+import { NotificationBell } from "@/components/notification-bell";
 
 
 export const Route = createFileRoute("/_authenticated")({
@@ -29,7 +30,7 @@ function AuthedLayout() {
           <SidebarTrigger />
           <Separator orientation="vertical" className="h-5" />
           <span className="font-display text-sm font-semibold tracking-tight">Parho Likho</span>
-          <div className="ml-auto"><ThemeSwitcher /></div>
+          <div className="ml-auto flex items-center gap-1"><NotificationBell /><ThemeSwitcher /></div>
         </header>
         <div key={typeof window !== "undefined" ? window.location.pathname : ""} className="p-4 sm:p-6 lg:p-8 animate-fade-in"><Outlet /></div>
 

@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
-export type AppRole = "student" | "teacher" | "admin";
+export type AppRole = "student" | "admin";
 
 export function useCurrentUser() {
   return useQuery({

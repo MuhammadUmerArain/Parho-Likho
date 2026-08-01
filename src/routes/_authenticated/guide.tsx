@@ -1,15 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
 import {
   Brain, Calendar, LibraryBig, LineChart, ListChecks,
   MessageCircleQuestion, Sparkles, Video, Zap,
-  GraduationCap, CheckCircle2, Flag,
+  GraduationCap, CheckCircle2,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { useCurrentUser } from "@/hooks/use-auth";
-import { ReportDialog } from "@/components/report-dialog";
 
 export const Route = createFileRoute("/_authenticated/guide")({
   component: GuidePage,
@@ -79,9 +75,6 @@ function TipCard({ icon: Icon, title, body }: Item) {
 }
 
 function GuidePage() {
-  const { data: user } = useCurrentUser();
-  const [reportOpen, setReportOpen] = useState(false);
-
   return (
     <div className="mx-auto w-full max-w-4xl space-y-6 p-4 sm:p-6">
       <header className="space-y-2">
@@ -90,22 +83,7 @@ function GuidePage() {
         <p className="text-sm text-muted-foreground">A brief manual for getting the most out of Parho Likho.</p>
       </header>
 
-      <Card className="border-destructive/40 bg-destructive/5">
-        <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex gap-3">
-            <div className="grid size-9 shrink-0 place-items-center rounded-lg bg-destructive/15 text-destructive">
-              <Flag className="size-4" />
-            </div>
-            <div className="min-w-0">
-              <div className="text-sm font-semibold">Report harassment or a rule violation</div>
-              <p className="text-xs text-muted-foreground">Confidential. Attach screenshots or documents — our team reviews every report.</p>
-            </div>
-          </div>
-          <Button variant="destructive" size="sm" className="sm:shrink-0" onClick={() => setReportOpen(true)}>
-            <Flag className="mr-1.5 size-4" /> Report an issue
-          </Button>
-        </CardContent>
-      </Card>
+
 
 
       <div className="space-y-5">
@@ -138,12 +116,6 @@ function GuidePage() {
       </div>
 
 
-      <ReportDialog
-        open={reportOpen}
-        onOpenChange={setReportOpen}
-        reporterId={user?.id}
-        category="general"
-      />
     </div>
   );
 }

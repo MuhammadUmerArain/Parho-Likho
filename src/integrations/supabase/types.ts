@@ -47,102 +47,6 @@ export type Database = {
         }
         Relationships: []
       }
-      lecture_audit_log: {
-        Row: {
-          action: string
-          created_at: string
-          id: string
-          is_live: boolean | null
-          lecture_id: string | null
-          meeting_url: string | null
-          outcome: string
-          reason: string | null
-          recording_url: string | null
-          scheduled_at: string | null
-          subject: string | null
-          teacher_id: string
-          title: string | null
-        }
-        Insert: {
-          action: string
-          created_at?: string
-          id?: string
-          is_live?: boolean | null
-          lecture_id?: string | null
-          meeting_url?: string | null
-          outcome: string
-          reason?: string | null
-          recording_url?: string | null
-          scheduled_at?: string | null
-          subject?: string | null
-          teacher_id: string
-          title?: string | null
-        }
-        Update: {
-          action?: string
-          created_at?: string
-          id?: string
-          is_live?: boolean | null
-          lecture_id?: string | null
-          meeting_url?: string | null
-          outcome?: string
-          reason?: string | null
-          recording_url?: string | null
-          scheduled_at?: string | null
-          subject?: string | null
-          teacher_id?: string
-          title?: string | null
-        }
-        Relationships: []
-      }
-      lectures: {
-        Row: {
-          created_at: string
-          description: string | null
-          id: string
-          is_live: boolean
-          meeting_url: string | null
-          ownership_confirmation_text: string | null
-          ownership_confirmed: boolean
-          ownership_confirmed_at: string | null
-          recording_url: string | null
-          scheduled_at: string | null
-          subject: string | null
-          teacher_id: string
-          title: string
-        }
-        Insert: {
-          created_at?: string
-          description?: string | null
-          id?: string
-          is_live?: boolean
-          meeting_url?: string | null
-          ownership_confirmation_text?: string | null
-          ownership_confirmed?: boolean
-          ownership_confirmed_at?: string | null
-          recording_url?: string | null
-          scheduled_at?: string | null
-          subject?: string | null
-          teacher_id: string
-          title: string
-        }
-        Update: {
-          created_at?: string
-          description?: string | null
-          id?: string
-          is_live?: boolean
-          meeting_url?: string | null
-          ownership_confirmation_text?: string | null
-          ownership_confirmed?: boolean
-          ownership_confirmed_at?: string | null
-          recording_url?: string | null
-          scheduled_at?: string | null
-          subject?: string | null
-          teacher_id?: string
-          title?: string
-        }
-        Relationships: []
-      }
       materials: {
         Row: {
           created_at: string
@@ -200,115 +104,6 @@ export type Database = {
         }
         Relationships: []
       }
-      mentorship_message_reactions: {
-        Row: {
-          created_at: string
-          emoji: string
-          id: string
-          message_id: string
-          user_id: string
-        }
-        Insert: {
-          created_at?: string
-          emoji: string
-          id?: string
-          message_id: string
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          emoji?: string
-          id?: string
-          message_id?: string
-          user_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "mentorship_message_reactions_message_id_fkey"
-            columns: ["message_id"]
-            isOneToOne: false
-            referencedRelation: "mentorship_messages"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      mentorship_messages: {
-        Row: {
-          attachment_name: string | null
-          attachment_path: string | null
-          attachment_size: number | null
-          attachment_type: string | null
-          body: string
-          created_at: string
-          deleted_at: string | null
-          edited_at: string | null
-          id: string
-          mentorship_id: string
-          read_at: string | null
-          sender_id: string
-        }
-        Insert: {
-          attachment_name?: string | null
-          attachment_path?: string | null
-          attachment_size?: number | null
-          attachment_type?: string | null
-          body: string
-          created_at?: string
-          deleted_at?: string | null
-          edited_at?: string | null
-          id?: string
-          mentorship_id: string
-          read_at?: string | null
-          sender_id: string
-        }
-        Update: {
-          attachment_name?: string | null
-          attachment_path?: string | null
-          attachment_size?: number | null
-          attachment_type?: string | null
-          body?: string
-          created_at?: string
-          deleted_at?: string | null
-          edited_at?: string | null
-          id?: string
-          mentorship_id?: string
-          read_at?: string | null
-          sender_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "mentorship_messages_mentorship_id_fkey"
-            columns: ["mentorship_id"]
-            isOneToOne: false
-            referencedRelation: "mentorships"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      mentorships: {
-        Row: {
-          created_at: string
-          id: string
-          status: string
-          student_id: string
-          teacher_id: string
-        }
-        Insert: {
-          created_at?: string
-          id?: string
-          status?: string
-          student_id: string
-          teacher_id: string
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          status?: string
-          student_id?: string
-          teacher_id?: string
-        }
-        Relationships: []
-      }
       mock_tests: {
         Row: {
           created_at: string
@@ -339,18 +134,47 @@ export type Database = {
         }
         Relationships: []
       }
+      notifications: {
+        Row: {
+          body: string | null
+          created_at: string
+          dedupe_key: string | null
+          id: string
+          kind: string
+          link: string | null
+          read_at: string | null
+          title: string
+          user_id: string
+        }
+        Insert: {
+          body?: string | null
+          created_at?: string
+          dedupe_key?: string | null
+          id?: string
+          kind?: string
+          link?: string | null
+          read_at?: string | null
+          title: string
+          user_id: string
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          dedupe_key?: string | null
+          id?: string
+          kind?: string
+          link?: string | null
+          read_at?: string | null
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
           bio: string | null
-          cnic: string | null
-          cnic_dob: string | null
           created_at: string
-          cv_confidence: number | null
-          cv_note: string | null
-          cv_path: string | null
-          cv_status: string
-          cv_submitted_at: string | null
           exam_target: string | null
           full_name: string | null
           id: string
@@ -360,14 +184,7 @@ export type Database = {
         Insert: {
           avatar_url?: string | null
           bio?: string | null
-          cnic?: string | null
-          cnic_dob?: string | null
           created_at?: string
-          cv_confidence?: number | null
-          cv_note?: string | null
-          cv_path?: string | null
-          cv_status?: string
-          cv_submitted_at?: string | null
           exam_target?: string | null
           full_name?: string | null
           id: string
@@ -377,14 +194,7 @@ export type Database = {
         Update: {
           avatar_url?: string | null
           bio?: string | null
-          cnic?: string | null
-          cnic_dob?: string | null
           created_at?: string
-          cv_confidence?: number | null
-          cv_note?: string | null
-          cv_path?: string | null
-          cv_status?: string
-          cv_submitted_at?: string | null
           exam_target?: string | null
           full_name?: string | null
           id?: string
@@ -527,74 +337,6 @@ export type Database = {
           },
         ]
       }
-      user_blocks: {
-        Row: {
-          blocked_id: string
-          blocker_id: string
-          created_at: string
-          id: string
-        }
-        Insert: {
-          blocked_id: string
-          blocker_id: string
-          created_at?: string
-          id?: string
-        }
-        Update: {
-          blocked_id?: string
-          blocker_id?: string
-          created_at?: string
-          id?: string
-        }
-        Relationships: []
-      }
-      user_reports: {
-        Row: {
-          category: string | null
-          created_at: string
-          details: string | null
-          evidence_urls: string[]
-          id: string
-          mentorship_id: string | null
-          reason: string
-          reported_id: string | null
-          reporter_id: string
-          status: string
-        }
-        Insert: {
-          category?: string | null
-          created_at?: string
-          details?: string | null
-          evidence_urls?: string[]
-          id?: string
-          mentorship_id?: string | null
-          reason: string
-          reported_id?: string | null
-          reporter_id: string
-          status?: string
-        }
-        Update: {
-          category?: string | null
-          created_at?: string
-          details?: string | null
-          evidence_urls?: string[]
-          id?: string
-          mentorship_id?: string | null
-          reason?: string
-          reported_id?: string | null
-          reporter_id?: string
-          status?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "user_reports_mentorship_id_fkey"
-            columns: ["mentorship_id"]
-            isOneToOne: false
-            referencedRelation: "mentorships"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       user_roles: {
         Row: {
           created_at: string
@@ -638,15 +380,6 @@ export type Database = {
           student_id: string
         }[]
       }
-      get_my_teacher_details: {
-        Args: never
-        Returns: {
-          cnic: string
-          cnic_dob: string
-          cv_note: string
-          cv_status: string
-        }[]
-      }
       get_quiz_leaderboard: {
         Args: { p_limit?: number; p_period?: string }
         Returns: {
@@ -668,7 +401,7 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "student" | "teacher" | "admin"
+      app_role: "student" | "admin"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -796,7 +529,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["student", "teacher", "admin"],
+      app_role: ["student", "admin"],
     },
   },
 } as const
