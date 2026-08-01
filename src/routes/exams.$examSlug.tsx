@@ -3,6 +3,7 @@ import { ArrowLeft, CalendarDays, CheckCircle2, ExternalLink, FileText, ListChec
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { EXAM_DETAILS, getExamDetail, getExamDates, type ExamDetail } from "@/lib/exam-details";
+import { useExamShellRedirect } from "@/hooks/use-exam-shell-redirect";
 
 export const Route = createFileRoute("/exams/$examSlug")({
   loader: ({ params }) => {
@@ -47,6 +48,7 @@ const fmt = (iso: string) =>
 
 function ExamDetailPage() {
   const { detail } = Route.useLoaderData() as { detail: ExamDetail };
+  useExamShellRedirect(detail.slug);
   const dates = getExamDates(detail.exam);
   const others = EXAM_DETAILS.filter((e) => e.slug !== detail.slug).slice(0, 6);
 

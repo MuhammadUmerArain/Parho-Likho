@@ -3,6 +3,7 @@ import { GraduationCap, ArrowRight } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { EXAM_DETAILS } from "@/lib/exam-details";
+import { useExamShellRedirect } from "@/hooks/use-exam-shell-redirect";
 
 export const Route = createFileRoute("/exams/")({
   head: () => ({
@@ -19,6 +20,7 @@ export const Route = createFileRoute("/exams/")({
 });
 
 function ExamsIndex() {
+  useExamShellRedirect();
   return (
     <div className="mx-auto max-w-6xl px-6 py-14">
       <div className="max-w-2xl">
