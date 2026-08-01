@@ -20,6 +20,7 @@ export const Route = createFileRoute("/exams/")({
 });
 
 function ExamsIndex() {
+  useExamShellRedirect();
   return (
     <div className="mx-auto max-w-6xl px-6 py-14">
       <div className="max-w-2xl">
