@@ -303,33 +303,43 @@ function MockTestsPage() {
               <AnalysisList title="Weaknesses" items={result.analysis?.weaknesses} tone="warn" />
               <AnalysisList title="Recommendations" items={result.analysis?.recommendations} tone="info" />
             </div>
-            <div className="space-y-3">
+            <div className="mx-auto w-full max-w-2xl divide-y divide-border/70">
               {activeTest.questions.map((q, i) => {
                 const chosen = answers[i];
                 const correct = chosen === q.correct_index;
                 return (
-                  <div key={i} className="rounded-lg border p-4 text-sm">
-                    <div className="flex items-start gap-2">
+                  <div key={i} className="py-5 first:pt-0">
+                    <div className="flex items-start gap-3">
                       {correct ? (
-                        <CheckCircle2 className="h-4 w-4 text-green-600 mt-0.5" />
+                        <CheckCircle2 className="mt-1.5 h-4 w-4 shrink-0 text-primary" />
                       ) : (
-                        <XCircle className="h-4 w-4 text-red-600 mt-0.5" />
+                        <XCircle className="mt-1.5 h-4 w-4 shrink-0 text-destructive" />
                       )}
-                      <div className="space-y-1">
-                        <p className="font-medium">Q{i + 1}. {q.question}</p>
-                        <p className="text-muted-foreground">
-                          Your answer: {chosen >= 0 ? q.options[chosen] : "skipped"}
+                      <div className="min-w-0 flex-1 space-y-2">
+                        <p className="text-[1.0625rem] leading-8">
+                          <span className="mr-2 font-semibold text-primary">{i + 1}.</span>
+                          {q.question}
+                        </p>
+                        <p className="text-base leading-7 text-muted-foreground">
+                          Your answer: <span className="text-foreground">{chosen >= 0 ? q.options[chosen] : "skipped"}</span>
                         </p>
                         {!correct && (
-                          <p className="text-muted-foreground">Correct: {q.options[q.correct_index]}</p>
+                          <p className="text-base leading-7 text-muted-foreground">
+                            Correct: <span className="font-medium text-foreground">{q.options[q.correct_index]}</span>
+                          </p>
                         )}
-                        {q.explanation && <p className="text-xs text-muted-foreground">{q.explanation}</p>}
+                        {q.explanation && (
+                          <p className="border-l-2 border-border pl-3 text-[0.9375rem] leading-7 text-muted-foreground">
+                            {q.explanation}
+                          </p>
+                        )}
                       </div>
                     </div>
                   </div>
                 );
               })}
             </div>
+
             <div className="flex gap-2">
               <Button onClick={() => { setActiveTest(null); setResult(null); }}>Done</Button>
             </div>
