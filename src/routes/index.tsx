@@ -49,9 +49,11 @@ function LandingPage() {
           </Link>
           <nav className="hidden md:flex items-center gap-6 text-sm text-muted-foreground">
             <a href="#features" className="hover:text-foreground">Features</a>
+            <Link to="/exams" className="hover:text-foreground">Exams</Link>
             <a href="#reviews" className="hover:text-foreground">Reviews</a>
             <a href="#pricing" className="hover:text-foreground">Pricing</a>
           </nav>
+
           <div className="flex items-center gap-2">
             <Button asChild variant="ghost"><Link to="/auth">Sign in</Link></Button>
             <Button asChild><Link to="/auth" search={{ mode: "signup" }}>Get started</Link></Button>
