@@ -4,6 +4,8 @@ import markAsset from "@/assets/parho-likho-mark.png.asset.json";
 import { BookOpen, Brain, Calendar as CalendarIcon, GraduationCap, Sparkles, Users, LineChart, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { EXAMS } from "@/lib/constants";
+
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -71,10 +73,10 @@ function LandingPage() {
               <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">Score higher.</span>
             </h1>
             <p className="mt-6 max-w-2xl text-lg text-muted-foreground">
-              Built for NED, NUST, GIKI, UET, MDCAT, SAT, FAST and MEHRAN aspirants. Share study materials, take AI-generated mock tests with instant analysis, get personalized study plans, and keep every deadline on track.
+              Built for NED, NUST, GIKI, UET, MDCAT, SAT, FAST, PIEAS, IBA, LUMS, COMSATS and other top Pakistani university entry tests. Share study materials, take AI-generated mock tests with instant analysis, get personalized study plans, and keep every deadline on track.
             </p>
             <div className="mt-6 flex flex-wrap gap-2">
-              {["NED","NUST","GIKI","UET","MDCAT","SAT","FAST","MEHRAN"].map((e) => (
+              {EXAMS.map((e) => (
                 <span key={e} className="rounded-full border border-border bg-card/60 px-3 py-1 text-xs font-medium text-muted-foreground">{e}</span>
               ))}
             </div>
