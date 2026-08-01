@@ -3,6 +3,7 @@ import { GraduationCap, ArrowRight } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { EXAM_DETAILS } from "@/lib/exam-details";
+import { useExamShellRedirect } from "@/hooks/use-exam-shell-redirect";
 
 export const Route = createFileRoute("/exams/")({
   head: () => ({
