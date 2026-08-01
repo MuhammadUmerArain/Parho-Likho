@@ -46,7 +46,7 @@ const fmt = (iso: string) =>
   new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
 
 function ExamDetailPage() {
-  const { detail } = Route.useLoaderData();
+  const { detail } = Route.useLoaderData() as { detail: ExamDetail };
   const dates = getExamDates(detail.exam);
   const others = EXAM_DETAILS.filter((e) => e.slug !== detail.slug).slice(0, 6);
 

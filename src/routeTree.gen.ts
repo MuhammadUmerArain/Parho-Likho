@@ -13,6 +13,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ExamsIndexRouteImport } from './routes/exams.index'
+import { Route as ExamsExamSlugRouteImport } from './routes/exams.$examSlug'
 import { Route as ApiDoubtsRouteImport } from './routes/api/doubts'
 import { Route as AuthenticatedTasksRouteImport } from './routes/_authenticated/tasks'
 import { Route as AuthenticatedStudyPlanRouteImport } from './routes/_authenticated/study-plan'
@@ -45,6 +46,11 @@ const IndexRoute = IndexRouteImport.update({
 const ExamsIndexRoute = ExamsIndexRouteImport.update({
   id: '/exams/',
   path: '/exams/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExamsExamSlugRoute = ExamsExamSlugRouteImport.update({
+  id: '/exams/$examSlug',
+  path: '/exams/$examSlug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiDoubtsRoute = ApiDoubtsRouteImport.update({
@@ -135,6 +141,7 @@ export interface FileRoutesByFullPath {
   '/study-plan': typeof AuthenticatedStudyPlanRoute
   '/tasks': typeof AuthenticatedTasksRoute
   '/api/doubts': typeof ApiDoubtsRoute
+  '/exams/$examSlug': typeof ExamsExamSlugRoute
   '/exams/': typeof ExamsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -154,6 +161,7 @@ export interface FileRoutesByTo {
   '/study-plan': typeof AuthenticatedStudyPlanRoute
   '/tasks': typeof AuthenticatedTasksRoute
   '/api/doubts': typeof ApiDoubtsRoute
+  '/exams/$examSlug': typeof ExamsExamSlugRoute
   '/exams': typeof ExamsIndexRoute
 }
 export interface FileRoutesById {
@@ -175,6 +183,7 @@ export interface FileRoutesById {
   '/_authenticated/study-plan': typeof AuthenticatedStudyPlanRoute
   '/_authenticated/tasks': typeof AuthenticatedTasksRoute
   '/api/doubts': typeof ApiDoubtsRoute
+  '/exams/$examSlug': typeof ExamsExamSlugRoute
   '/exams/': typeof ExamsIndexRoute
 }
 export interface FileRouteTypes {
@@ -196,6 +205,7 @@ export interface FileRouteTypes {
     | '/study-plan'
     | '/tasks'
     | '/api/doubts'
+    | '/exams/$examSlug'
     | '/exams/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -215,6 +225,7 @@ export interface FileRouteTypes {
     | '/study-plan'
     | '/tasks'
     | '/api/doubts'
+    | '/exams/$examSlug'
     | '/exams'
   id:
     | '__root__'
@@ -235,6 +246,7 @@ export interface FileRouteTypes {
     | '/_authenticated/study-plan'
     | '/_authenticated/tasks'
     | '/api/doubts'
+    | '/exams/$examSlug'
     | '/exams/'
   fileRoutesById: FileRoutesById
 }
@@ -243,6 +255,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   ApiDoubtsRoute: typeof ApiDoubtsRoute
+  ExamsExamSlugRoute: typeof ExamsExamSlugRoute
   ExamsIndexRoute: typeof ExamsIndexRoute
 }
 
@@ -274,6 +287,13 @@ declare module '@tanstack/react-router' {
       path: '/exams'
       fullPath: '/exams/'
       preLoaderRoute: typeof ExamsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/exams/$examSlug': {
+      id: '/exams/$examSlug'
+      path: '/exams/$examSlug'
+      fullPath: '/exams/$examSlug'
+      preLoaderRoute: typeof ExamsExamSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/doubts': {
@@ -417,6 +437,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   ApiDoubtsRoute: ApiDoubtsRoute,
+  ExamsExamSlugRoute: ExamsExamSlugRoute,
   ExamsIndexRoute: ExamsIndexRoute,
 }
 export const routeTree = rootRouteImport
