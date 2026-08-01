@@ -48,6 +48,7 @@ const fmt = (iso: string) =>
 
 function ExamDetailPage() {
   const { detail } = Route.useLoaderData() as { detail: ExamDetail };
+  useExamShellRedirect(detail.slug);
   const dates = getExamDates(detail.exam);
   const others = EXAM_DETAILS.filter((e) => e.slug !== detail.slug).slice(0, 6);
 
