@@ -4,6 +4,8 @@ import markAsset from "@/assets/parho-likho-mark.png.asset.json";
 import { BookOpen, Brain, Calendar as CalendarIcon, GraduationCap, Sparkles, Users, LineChart, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { EXAMS } from "@/lib/constants";
+
 
 export const Route = createFileRoute("/")({
   head: () => ({
