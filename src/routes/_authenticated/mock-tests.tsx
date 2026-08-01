@@ -249,30 +249,42 @@ function MockTestsPage() {
             <Button variant="ghost" onClick={() => { setActiveTest(null); setResult(null); }}>Cancel</Button>
           </CardHeader>
           <CardContent className="space-y-6">
-            {activeTest.questions.map((q, i) => (
-              <div key={i} className="space-y-3 rounded-lg border p-4">
-                <p className="font-medium">Q{i + 1}. {q.question}</p>
-                <RadioGroup
-                  value={answers[i] >= 0 ? String(answers[i]) : ""}
-                  onValueChange={(v) => {
-                    const next = [...answers];
-                    next[i] = Number(v);
-                    setAnswers(next);
-                  }}
-                >
-                  {q.options.map((opt, j) => (
-                    <div key={j} className="flex items-center gap-2">
-                      <RadioGroupItem value={String(j)} id={`q${i}-o${j}`} />
-                      <Label htmlFor={`q${i}-o${j}`} className="cursor-pointer font-normal">{opt}</Label>
-                    </div>
-                  ))}
-                </RadioGroup>
-              </div>
-            ))}
+            <div className="mx-auto w-full max-w-2xl divide-y divide-border/70">
+              {activeTest.questions.map((q, i) => (
+                <div key={i} className="space-y-4 py-6 first:pt-0">
+                  <p className="text-[1.0625rem] leading-8 tracking-[0.01em] sm:text-lg sm:leading-9">
+                    <span className="mr-2 font-semibold text-primary">{i + 1}.</span>
+                    {q.question}
+                  </p>
+                  <RadioGroup
+                    className="gap-1"
+                    value={answers[i] >= 0 ? String(answers[i]) : ""}
+                    onValueChange={(v) => {
+                      const next = [...answers];
+                      next[i] = Number(v);
+                      setAnswers(next);
+                    }}
+                  >
+                    {q.options.map((opt, j) => (
+                      <Label
+                        key={j}
+                        htmlFor={`q${i}-o${j}`}
+                        className={`flex cursor-pointer items-start gap-3 rounded-lg px-3 py-2.5 text-base font-normal leading-7 transition-colors hover:bg-muted/60 ${answers[i] === j ? "bg-muted" : ""}`}
+                      >
+                        <RadioGroupItem value={String(j)} id={`q${i}-o${j}`} className="mt-1.5 shrink-0" />
+                        <span className="font-medium text-muted-foreground">{String.fromCharCode(65 + j)}.</span>
+                        <span className="min-w-0 flex-1">{opt}</span>
+                      </Label>
+                    ))}
+                  </RadioGroup>
+                </div>
+              ))}
+            </div>
             <Button onClick={handleSubmit} disabled={submitting} className="w-full md:w-auto">
               {submitting ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Grading…</> : "Submit test"}
             </Button>
           </CardContent>
+
         </Card>
       )}
 
