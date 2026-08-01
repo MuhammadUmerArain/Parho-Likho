@@ -1,9 +1,8 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { CalendarDays, CheckCircle2, ExternalLink, FileText, ListChecks } from "lucide-react";
+import { ArrowLeft, CalendarDays, CheckCircle2, ExternalLink, FileText, ListChecks } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { EXAM_DETAILS, getExamDetail, getExamDates, type ExamDetail } from "@/lib/exam-details";
-import { ExamPageNav } from "@/components/exam-page-nav";
 
 export const Route = createFileRoute("/exams/$examSlug")({
   loader: ({ params }) => {
@@ -53,7 +52,9 @@ function ExamDetailPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-6 py-14">
-      <ExamPageNav backTo="exams" />
+      <Link to="/exams" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+        <ArrowLeft className="size-4" /> All exams
+      </Link>
 
       <header className="mt-6">
         <div className="flex flex-wrap items-center gap-2">

@@ -3,7 +3,6 @@ import { GraduationCap, ArrowRight } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { EXAM_DETAILS } from "@/lib/exam-details";
-import { ExamPageNav } from "@/components/exam-page-nav";
 
 export const Route = createFileRoute("/exams/")({
   head: () => ({
@@ -22,8 +21,6 @@ export const Route = createFileRoute("/exams/")({
 function ExamsIndex() {
   return (
     <div className="mx-auto max-w-6xl px-6 py-14">
-      <ExamPageNav />
-      <div className="h-8" />
       <div className="max-w-2xl">
         <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
           <GraduationCap className="size-3.5 text-accent" /> Entry test directory
