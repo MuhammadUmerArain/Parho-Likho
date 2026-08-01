@@ -2,7 +2,7 @@ import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
 import logoAsset from "@/assets/parho-likho-mark.png.asset.json";
 import {
   Brain, Calendar, LayoutDashboard, LibraryBig,
-  LineChart, ListChecks, LogOut, MessageCircleQuestion, Sparkles, Video, Zap, BookMarked,
+  LineChart, ListChecks, LogOut, MessageCircleQuestion, Sparkles, Video, Zap, BookMarked, GraduationCap,
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
