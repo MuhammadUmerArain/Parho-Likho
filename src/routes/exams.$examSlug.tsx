@@ -52,9 +52,7 @@ function ExamDetailPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-6 py-14">
-      <Link to="/exams" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="size-4" /> All exams
-      </Link>
+      <ExamPageNav backTo="exams" />
 
       <header className="mt-6">
         <div className="flex flex-wrap items-center gap-2">
