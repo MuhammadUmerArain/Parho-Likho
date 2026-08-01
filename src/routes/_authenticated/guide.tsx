@@ -137,17 +137,6 @@ function GuidePage() {
 
       </div>
 
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="flex items-center gap-2 text-base"><CheckCircle2 className="size-4 text-primary" /> Good-citizen checklist</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-2 text-sm">
-          <div className="flex gap-2"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" /> Keep messages academic and respectful.</div>
-          <div className="flex gap-2"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" /> Cite sources when sharing notes.</div>
-          <div className="flex gap-2"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" /> Report anything that looks off using the report button above.</div>
-          <div className="flex gap-2"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" /> Show up prepared — for lectures and tests.</div>
-        </CardContent>
-      </Card>
 
       <ReportDialog
         open={reportOpen}
