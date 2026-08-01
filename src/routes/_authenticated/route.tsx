@@ -5,6 +5,7 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { Separator } from "@/components/ui/separator";
 import { RouteProgress } from "@/components/route-progress";
 import { ThemeSwitcher } from "@/components/theme-switcher";
+import { NotificationBell } from "@/components/notification-bell";
 
 
 export const Route = createFileRoute("/_authenticated")({
