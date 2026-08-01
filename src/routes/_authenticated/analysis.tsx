@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
@@ -188,21 +188,26 @@ function AnalysisPage() {
             </CardHeader>
             <CardContent className="space-y-2">
               {attempts.slice(0, 10).map((a) => (
-                <div key={a.id} className="flex items-center justify-between rounded-md border p-3 text-sm">
+                <Link
+                  key={a.id}
+                  to="/attempts/$attemptId"
+                  params={{ attemptId: a.id }}
+                  className="flex items-center justify-between rounded-md border p-3 text-sm transition-colors hover:bg-muted/60"
+                >
                   <div>
                     <p className="font-medium">
                       {a.mock_tests?.subject ?? "Test"}
                       {a.mock_tests?.topic ? ` · ${a.mock_tests.topic}` : ""}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {a.mock_tests?.difficulty} · {new Date(a.submitted_at).toLocaleDateString()}
+                      {a.mock_tests?.difficulty} · {new Date(a.submitted_at).toLocaleDateString()} · Review answers
                     </p>
                   </div>
                   <Badge variant={Number(a.score) >= 70 ? "default" : "secondary"}>
                     <Target className="mr-1 h-3 w-3" />
                     {Number(a.score).toFixed(0)}%
                   </Badge>
-                </div>
+                </Link>
               ))}
             </CardContent>
           </Card>
