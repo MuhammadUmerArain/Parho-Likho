@@ -109,12 +109,13 @@ function AuthPage() {
     <div className="min-h-screen grid md:grid-cols-2 bg-background">
       {/* Left brand panel */}
       <div className="hidden md:flex flex-col justify-between p-10 text-primary-foreground relative overflow-hidden" style={{ background: "var(--gradient-hero)" }}>
-        <Link to="/" className="flex items-center gap-2 relative z-10">
-          <div className="grid size-9 place-items-center rounded-lg bg-white/15 backdrop-blur">
-            <GraduationCap className="size-5" />
+        <Link to="/" className="flex items-center gap-3 relative z-10">
+          <div className="grid size-11 place-items-center rounded-xl bg-white/95 shadow-sm">
+            <img src={markAsset.url} alt="" className="size-8 object-contain" />
           </div>
           <span className="font-display text-xl font-semibold">Parho Likho</span>
         </Link>
+
         <div className="relative z-10">
           <h2 className="font-display text-4xl font-semibold leading-tight">Every study session, sharper than the last.</h2>
           <p className="mt-4 text-white/80 max-w-md">AI-generated mock tests, personalized plans, and instant doubt solving — the complete prep loop.</p>
