@@ -2,7 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, CalendarDays, CheckCircle2, ExternalLink, FileText, ListChecks } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { EXAM_DETAILS, getExamDetail, getExamDates } from "@/lib/exam-details";
+import { EXAM_DETAILS, getExamDetail, getExamDates, type ExamDetail } from "@/lib/exam-details";
 
 export const Route = createFileRoute("/exams/$examSlug")({
   loader: ({ params }) => {
