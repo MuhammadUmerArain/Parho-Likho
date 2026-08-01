@@ -143,7 +143,8 @@ function LandingPage() {
         <div className="mt-8"><Button asChild size="lg"><Link to="/auth" search={{ mode: "signup" }}>Create your account</Link></Button></div>
       </section>
 
-      <footer className="border-t border-border py-8 text-center text-sm text-muted-foreground">
+      <footer className="border-t border-border py-10 text-center text-sm text-muted-foreground">
+        <img src={logoAsset.url} alt="Parho Likho" className="mx-auto mb-4 h-24 w-auto object-contain" />
         © {new Date().getFullYear()} Parho Likho
       </footer>
     </div>
