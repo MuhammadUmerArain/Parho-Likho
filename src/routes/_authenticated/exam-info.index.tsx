@@ -1,0 +1,54 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { GraduationCap, ArrowRight } from "lucide-react";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { EXAM_DETAILS } from "@/lib/exam-details";
+
+export const Route = createFileRoute("/_authenticated/exam-info/")({
+  head: () => ({
+    meta: [
+      { title: "Exam Info — Eligibility, Syllabus & Deadlines | Parho Likho" },
+      { name: "description", content: "Browse eligibility criteria, paper patterns, syllabus links and application deadlines for every Pakistani university entry test supported by Parho Likho." },
+      { property: "og:title", content: "Exam Info — Parho Likho" },
+      { property: "og:description", content: "Eligibility, syllabus links and deadlines for every major Pakistani entry test." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: ExamInfoIndex,
+});
+
+function ExamInfoIndex() {
+  return (
+    <div className="mx-auto max-w-6xl">
+      <div className="max-w-2xl">
+        <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
+          <GraduationCap className="size-3.5 text-accent" /> Entry test directory
+        </span>
+        <h1 className="mt-5 font-display text-3xl font-semibold tracking-tight">Pakistani entry tests at a glance</h1>
+        <p className="mt-3 text-muted-foreground">
+          Eligibility, paper pattern, syllabus links and typical application deadlines. Always confirm final dates on
+          the official admission page.
+        </p>
+      </div>
+
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {EXAM_DETAILS.map((e) => (
+          <Card key={e.slug} className="flex h-full flex-col p-6">
+            <div className="flex items-center gap-2">
+              <span className="rounded-md bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">{e.exam}</span>
+              <span className="truncate text-xs text-muted-foreground">{e.city}</span>
+            </div>
+            <h2 className="mt-3 font-semibold leading-snug text-foreground">{e.name}</h2>
+            <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{e.summary}</p>
+            <Button asChild variant="outline" className="mt-5 w-full">
+              <Link to="/exam-info/$examSlug" params={{ examSlug: e.slug }}>
+                View details <ArrowRight className="size-4" />
+              </Link>
+            </Button>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}

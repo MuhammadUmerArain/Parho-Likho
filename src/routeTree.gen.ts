@@ -28,6 +28,8 @@ import { Route as AuthenticatedDoubtsRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedCalendarRouteImport } from './routes/_authenticated/calendar'
 import { Route as AuthenticatedAnalysisRouteImport } from './routes/_authenticated/analysis'
+import { Route as AuthenticatedExamInfoIndexRouteImport } from './routes/_authenticated/exam-info.index'
+import { Route as AuthenticatedExamInfoExamSlugRouteImport } from './routes/_authenticated/exam-info.$examSlug'
 
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
@@ -123,6 +125,18 @@ const AuthenticatedAnalysisRoute = AuthenticatedAnalysisRouteImport.update({
   path: '/analysis',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedExamInfoIndexRoute =
+  AuthenticatedExamInfoIndexRouteImport.update({
+    id: '/exam-info/',
+    path: '/exam-info/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedExamInfoExamSlugRoute =
+  AuthenticatedExamInfoExamSlugRouteImport.update({
+    id: '/exam-info/$examSlug',
+    path: '/exam-info/$examSlug',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -143,6 +157,8 @@ export interface FileRoutesByFullPath {
   '/api/doubts': typeof ApiDoubtsRoute
   '/exams/$examSlug': typeof ExamsExamSlugRoute
   '/exams/': typeof ExamsIndexRoute
+  '/exam-info/$examSlug': typeof AuthenticatedExamInfoExamSlugRoute
+  '/exam-info/': typeof AuthenticatedExamInfoIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -163,6 +179,8 @@ export interface FileRoutesByTo {
   '/api/doubts': typeof ApiDoubtsRoute
   '/exams/$examSlug': typeof ExamsExamSlugRoute
   '/exams': typeof ExamsIndexRoute
+  '/exam-info/$examSlug': typeof AuthenticatedExamInfoExamSlugRoute
+  '/exam-info': typeof AuthenticatedExamInfoIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -185,6 +203,8 @@ export interface FileRoutesById {
   '/api/doubts': typeof ApiDoubtsRoute
   '/exams/$examSlug': typeof ExamsExamSlugRoute
   '/exams/': typeof ExamsIndexRoute
+  '/_authenticated/exam-info/$examSlug': typeof AuthenticatedExamInfoExamSlugRoute
+  '/_authenticated/exam-info/': typeof AuthenticatedExamInfoIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -207,6 +227,8 @@ export interface FileRouteTypes {
     | '/api/doubts'
     | '/exams/$examSlug'
     | '/exams/'
+    | '/exam-info/$examSlug'
+    | '/exam-info/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -227,6 +249,8 @@ export interface FileRouteTypes {
     | '/api/doubts'
     | '/exams/$examSlug'
     | '/exams'
+    | '/exam-info/$examSlug'
+    | '/exam-info'
   id:
     | '__root__'
     | '/'
@@ -248,6 +272,8 @@ export interface FileRouteTypes {
     | '/api/doubts'
     | '/exams/$examSlug'
     | '/exams/'
+    | '/_authenticated/exam-info/$examSlug'
+    | '/_authenticated/exam-info/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -394,6 +420,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAnalysisRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/exam-info/': {
+      id: '/_authenticated/exam-info/'
+      path: '/exam-info'
+      fullPath: '/exam-info/'
+      preLoaderRoute: typeof AuthenticatedExamInfoIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/exam-info/$examSlug': {
+      id: '/_authenticated/exam-info/$examSlug'
+      path: '/exam-info/$examSlug'
+      fullPath: '/exam-info/$examSlug'
+      preLoaderRoute: typeof AuthenticatedExamInfoExamSlugRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -411,6 +451,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedStudyPlanRoute: typeof AuthenticatedStudyPlanRoute
   AuthenticatedTasksRoute: typeof AuthenticatedTasksRoute
+  AuthenticatedExamInfoExamSlugRoute: typeof AuthenticatedExamInfoExamSlugRoute
+  AuthenticatedExamInfoIndexRoute: typeof AuthenticatedExamInfoIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -427,6 +469,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedStudyPlanRoute: AuthenticatedStudyPlanRoute,
   AuthenticatedTasksRoute: AuthenticatedTasksRoute,
+  AuthenticatedExamInfoExamSlugRoute: AuthenticatedExamInfoExamSlugRoute,
+  AuthenticatedExamInfoIndexRoute: AuthenticatedExamInfoIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -443,3 +487,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}

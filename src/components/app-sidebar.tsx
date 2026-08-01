@@ -47,7 +47,7 @@ const navGroups = [
   {
     label: "Support",
     items: [
-      { title: "Exam Info", url: "/exams", icon: GraduationCap },
+      { title: "Exam Info", url: "/exam-info", icon: GraduationCap },
       { title: "Guide", url: "/guide", icon: BookMarked },
     ],
   },
