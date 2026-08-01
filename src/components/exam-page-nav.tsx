@@ -1,10 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, LayoutDashboard } from "lucide-react";
-import { useAuth } from "@/hooks/use-auth";
+import { useCurrentUser } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 
 export function ExamPageNav({ backTo }: { backTo?: "exams" }) {
-  const { user } = useAuth();
+  const { data: user } = useCurrentUser();
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
