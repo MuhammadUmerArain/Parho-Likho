@@ -76,10 +76,18 @@ function LandingPage() {
               Built for NED, NUST, GIKI, UET, MDCAT, SAT, FAST, PIEAS, IBA, LUMS, COMSATS and other top Pakistani university entry tests. Share study materials, take AI-generated mock tests with instant analysis, get personalized study plans, and keep every deadline on track.
             </p>
             <div className="mt-6 flex flex-wrap gap-2">
-              {EXAMS.map((e) => (
-                <span key={e} className="rounded-full border border-border bg-card/60 px-3 py-1 text-xs font-medium text-muted-foreground">{e}</span>
+              {EXAM_DETAILS.map((e) => (
+                <Link
+                  key={e.slug}
+                  to="/exams/$examSlug"
+                  params={{ examSlug: e.slug }}
+                  className="rounded-full border border-border bg-card/60 px-3 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
+                >
+                  {e.exam}
+                </Link>
               ))}
             </div>
+
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild size="lg"><Link to="/auth" search={{ mode: "signup" }}>Start free</Link></Button>
               <Button asChild size="lg" variant="outline"><Link to="/auth">I already have an account</Link></Button>
