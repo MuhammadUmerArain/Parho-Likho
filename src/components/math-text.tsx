@@ -21,22 +21,42 @@ function renderFragment(src: string, display: boolean) {
 
 const PATTERN = /\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\$([^$\n]+?)\$|\\\(([\s\S]+?)\\\)/g;
 
+// Bare math written without $ delimiters, e.g. "ax^2 + bx + c = 0", "x_1", "\alpha"
+const BARE_MATH =
+  /(?:[A-Za-z0-9)\]]+\s*[\^_]\s*\{[^{}]+\}|[A-Za-z0-9)\]]+\s*[\^_]\s*-?[A-Za-z0-9]+|\\(?:alpha|beta|gamma|delta|theta|lambda|mu|pi|sigma|phi|omega|times|div|pm|leq|geq|neq|infty|sqrt|frac)\b(?:\{[^{}]*\}){0,2})/g;
+
+type Part = { type: "text" | "math"; value: string; display?: boolean };
+
+function splitBareMath(text: string): Part[] {
+  const out: Part[] = [];
+  let last = 0;
+  for (const m of text.matchAll(BARE_MATH)) {
+    const idx = m.index ?? 0;
+    if (idx > last) out.push({ type: "text", value: text.slice(last, idx) });
+    out.push({ type: "math", value: m[0], display: false });
+    last = idx + m[0].length;
+  }
+  if (last < text.length) out.push({ type: "text", value: text.slice(last) });
+  return out;
+}
+
 export function MathText({ children, className }: { children?: string | null; className?: string }) {
   const parts = useMemo(() => {
     const text = children ?? "";
-    const out: Array<{ type: "text" | "math"; value: string; display?: boolean }> = [];
+    const out: Part[] = [];
     let last = 0;
     for (const m of text.matchAll(PATTERN)) {
       const idx = m.index ?? 0;
-      if (idx > last) out.push({ type: "text", value: text.slice(last, idx) });
+      if (idx > last) out.push(...splitBareMath(text.slice(last, idx)));
       const display = m[1] !== undefined || m[2] !== undefined;
       const body = m[1] ?? m[2] ?? m[3] ?? m[4] ?? "";
       out.push({ type: "math", value: body, display });
       last = idx + m[0].length;
     }
-    if (last < text.length) out.push({ type: "text", value: text.slice(last) });
+    if (last < text.length) out.push(...splitBareMath(text.slice(last)));
     return out;
   }, [children]);
+
 
   return (
     <span className={className}>
