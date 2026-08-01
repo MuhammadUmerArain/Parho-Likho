@@ -74,7 +74,7 @@ function LandingPage() {
               Built for NED, NUST, GIKI, UET, MDCAT, SAT, FAST and MEHRAN aspirants. Share study materials, take AI-generated mock tests with instant analysis, get personalized study plans, and keep every deadline on track.
             </p>
             <div className="mt-6 flex flex-wrap gap-2">
-              {["NED","NUST","GIKI","UET","MDCAT","SAT","FAST","MEHRAN"].map((e) => (
+              {EXAMS.map((e) => (
                 <span key={e} className="rounded-full border border-border bg-card/60 px-3 py-1 text-xs font-medium text-muted-foreground">{e}</span>
               ))}
             </div>
