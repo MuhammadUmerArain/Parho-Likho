@@ -39,9 +39,8 @@ function LandingPage() {
       <header className="border-b border-border/60 backdrop-blur-sm bg-background/80 sticky top-0 z-30">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
           <Link to="/" className="flex items-center gap-2">
-            <div className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground shadow-[var(--shadow-soft)]">
-              <GraduationCap className="size-5" />
-            </div>
+            <img src={logoAsset.url} alt="Parho Likho logo" className="size-9 rounded-lg object-contain" />
+
             <span className="font-display text-lg font-semibold">Parho Likho</span>
           </Link>
           <nav className="hidden md:flex items-center gap-6 text-sm text-muted-foreground">
