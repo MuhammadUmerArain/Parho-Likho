@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { toast } from "sonner";
 import { Loader2, Sparkles, CheckCircle2, XCircle } from "lucide-react";
+import { MathText } from "@/components/math-text";
 
 type Question = {
   question: string;
@@ -254,7 +255,7 @@ function MockTestsPage() {
                 <div key={i} className="space-y-4 py-6 first:pt-0">
                   <p className="text-[1.0625rem] leading-8 tracking-[0.01em] sm:text-lg sm:leading-9">
                     <span className="mr-2 font-semibold text-primary">{i + 1}.</span>
-                    {q.question}
+                    <MathText>{q.question}</MathText>
                   </p>
                   <RadioGroup
                     className="gap-1"
@@ -273,7 +274,7 @@ function MockTestsPage() {
                       >
                         <RadioGroupItem value={String(j)} id={`q${i}-o${j}`} className="mt-1.5 shrink-0" />
                         <span className="font-medium text-muted-foreground">{String.fromCharCode(65 + j)}.</span>
-                        <span className="min-w-0 flex-1">{opt}</span>
+                        <MathText className="min-w-0 flex-1">{opt}</MathText>
                       </Label>
                     ))}
                   </RadioGroup>
@@ -318,19 +319,19 @@ function MockTestsPage() {
                       <div className="min-w-0 flex-1 space-y-2">
                         <p className="text-[1.0625rem] leading-8">
                           <span className="mr-2 font-semibold text-primary">{i + 1}.</span>
-                          {q.question}
+                          <MathText>{q.question}</MathText>
                         </p>
                         <p className="text-base leading-7 text-muted-foreground">
-                          Your answer: <span className="text-foreground">{chosen >= 0 ? q.options[chosen] : "skipped"}</span>
+                          Your answer: <MathText className="text-foreground">{chosen >= 0 ? q.options[chosen] : "skipped"}</MathText>
                         </p>
                         {!correct && (
                           <p className="text-base leading-7 text-muted-foreground">
-                            Correct: <span className="font-medium text-foreground">{q.options[q.correct_index]}</span>
+                            Correct: <MathText className="font-medium text-foreground">{q.options[q.correct_index]}</MathText>
                           </p>
                         )}
                         {q.explanation && (
                           <p className="border-l-2 border-border pl-3 text-[0.9375rem] leading-7 text-muted-foreground">
-                            {q.explanation}
+                            <MathText>{q.explanation}</MathText>
                           </p>
                         )}
                       </div>
