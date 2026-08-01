@@ -1,6 +1,7 @@
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
+import logoAsset from "@/assets/parho-likho-logo.png.asset.json";
 import {
-  Brain, Calendar, GraduationCap, LayoutDashboard, LibraryBig,
+  Brain, Calendar, LayoutDashboard, LibraryBig,
   LineChart, ListChecks, LogOut, MessageCircleQuestion, Sparkles, Video, Zap, BookMarked,
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -69,9 +70,7 @@ export function AppSidebar() {
     <Sidebar collapsible="icon" className="border-r border-sidebar-border">
       <SidebarHeader className="p-3">
         <Link to="/dashboard" className="flex items-center gap-2.5">
-          <div className="relative grid size-9 shrink-0 place-items-center rounded-xl bg-gradient-gold text-sidebar-primary-foreground shadow-gold">
-            <GraduationCap className="size-4.5" />
-          </div>
+          <img src={logoAsset.url} alt="Parho Likho logo" className="size-9 shrink-0 rounded-xl object-contain" />
           <div className="grid group-data-[collapsible=icon]:hidden">
             <span className="font-display text-[15px] font-bold leading-tight tracking-tight">Parho Likho</span>
             <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-sidebar-foreground/60">Student</span>
