@@ -1,5 +1,5 @@
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
-import logoAsset from "@/assets/parho-likho-logo.png.asset.json";
+import logoAsset from "@/assets/parho-likho-mark.png.asset.json";
 import {
   Brain, Calendar, LayoutDashboard, LibraryBig,
   LineChart, ListChecks, LogOut, MessageCircleQuestion, Sparkles, Video, Zap, BookMarked,
