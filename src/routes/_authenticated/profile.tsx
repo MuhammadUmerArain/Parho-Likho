@@ -300,7 +300,7 @@ function IdentityCard(props: {
   onPickAvatar: () => void;
   onEdit: () => void;
   extraBadge?: React.ReactNode;
-  accent?: "student" | "teacher";
+  accent?: "student";
 }) {
   return (
     <Card className="col-span-6 md:col-span-4 relative overflow-hidden p-5 sm:p-7">
