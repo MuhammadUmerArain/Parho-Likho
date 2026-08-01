@@ -7,7 +7,20 @@ export const EXAMS = [
   "SAT",
   "FAST",
   "MEHRAN",
+  "PIEAS",
+  "IBA",
+  "LUMS",
+  "COMSATS",
+  "AIR",
+  "BAHRIA",
+  "ETEA",
+  "AKU",
+  "QAU",
+  "UOK",
+  "SZABIST",
+  "HABIB",
 ] as const;
+
 
 export const SUBJECTS = [
   "Maths",
