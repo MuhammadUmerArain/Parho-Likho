@@ -1,4 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+
 import logoAsset from "@/assets/parho-likho-logo-2.png.asset.json";
 import markAsset from "@/assets/parho-likho-mark.png.asset.json";
 import { BookOpen, Brain, Calendar as CalendarIcon, GraduationCap, Sparkles, Users, LineChart, Star } from "lucide-react";
