@@ -177,8 +177,17 @@ function AuthPage() {
               <Divider />
               <form onSubmit={handleSignIn} className="space-y-4">
                 <div><Label htmlFor="si-email">Email</Label><Input id="si-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></div>
-                <div><Label htmlFor="si-password">Password</Label><Input id="si-password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} /></div>
+                <div>
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="si-password">Password</Label>
+                    <button type="button" onClick={handleForgotPassword} disabled={loading} className="text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">
+                      Forgot password?
+                    </button>
+                  </div>
+                  <Input id="si-password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+                </div>
                 <Button type="submit" className="w-full" disabled={loading}>{loading ? "Signing in…" : "Sign in"}</Button>
+
               </form>
             </TabsContent>
 
