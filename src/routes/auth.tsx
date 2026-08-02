@@ -107,18 +107,32 @@ function AuthPage() {
     }
     setPendingAction(null);
     setLoading(true);
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email, password,
       options: {
-        emailRedirectTo: window.location.origin,
+        emailRedirectTo: `${window.location.origin}/auth`,
         data: { full_name: fullName, role: "student", terms_accepted_at: new Date().toISOString() },
       },
     });
     setLoading(false);
     if (error) { toast.error(error.message); return; }
+    // No session = email confirmation pending, or the address is already
+    // registered (Supabase returns an obfuscated user). Navigating to the
+    // dashboard here would bounce straight back to /auth with no explanation.
+    if (!data.session) {
+      if (data.user && (data.user.identities?.length ?? 0) === 0) {
+        toast.error("That email is already registered — sign in instead.");
+        setTab("signin");
+        return;
+      }
+      toast.success("Check your email to confirm your account, then sign in.");
+      setTab("signin");
+      return;
+    }
     toast.success("Account created — you're in!");
     navigate({ to: "/dashboard", replace: true });
   };
+
 
   if (checking) return null;
 
