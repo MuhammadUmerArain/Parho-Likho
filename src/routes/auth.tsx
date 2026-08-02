@@ -50,11 +50,26 @@ function AuthPage() {
 
   const doGoogle = async () => {
     setLoading(true);
-    const res = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
+    // Return to the public /auth route: its session check bounces to /dashboard
+    // once the session is hydrated. Returning to "/" left users on the landing
+    // page still showing "Sign in", which looked like a failed login.
+    const res = await lovable.auth.signInWithOAuth("google", { redirect_uri: `${window.location.origin}/auth` });
     if (res.error) { toast.error(res.error.message || "Google sign-in failed"); setLoading(false); return; }
     if (res.redirected) return;
     navigate({ to: "/dashboard", replace: true });
   };
+
+  const handleForgotPassword = async () => {
+    if (!email) { toast.error("Enter your email above first"); return; }
+    setLoading(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    setLoading(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Password reset link sent — check your inbox.");
+  };
+
 
   const handleGoogle = async () => {
     setTermsAccepted(false);
