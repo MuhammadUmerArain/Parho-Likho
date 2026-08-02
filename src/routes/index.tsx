@@ -36,7 +36,38 @@ const reviews = [
   { name: "Usman Tariq", role: "GIKI ki tayyari karne wala, Peshawar", rating: 4, body: "Calendar aur tasks ek jagah par hain to kabhi deadline miss nahi hoti. Simple hai lekin meri prep bilkul organize ho gayi hai." },
 ];
 
+function HeaderAuthActions() {
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    supabase.auth.getSession().then(({ data }) => {
+      if (!cancelled) setSignedIn(!!data.session);
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => setSignedIn(!!session));
+    return () => { cancelled = true; sub.subscription.unsubscribe(); };
+  }, []);
+
+  if (signedIn === null) return <div className="h-9 w-40" aria-hidden />;
+
+  if (signedIn) {
+    return (
+      <div className="flex items-center gap-2">
+        <Button asChild><Link to="/dashboard">Go to dashboard</Link></Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex items-center gap-2">
+      <Button asChild variant="ghost"><Link to="/auth">Sign in</Link></Button>
+      <Button asChild><Link to="/auth" search={{ mode: "signup" }}>Get started</Link></Button>
+    </div>
+  );
+}
+
 function LandingPage() {
+
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
@@ -54,10 +85,8 @@ function LandingPage() {
             <a href="#pricing" className="hover:text-foreground">Pricing</a>
           </nav>
 
-          <div className="flex items-center gap-2">
-            <Button asChild variant="ghost"><Link to="/auth">Sign in</Link></Button>
-            <Button asChild><Link to="/auth" search={{ mode: "signup" }}>Get started</Link></Button>
-          </div>
+          <HeaderAuthActions />
+
         </div>
       </header>
 
