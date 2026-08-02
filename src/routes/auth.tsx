@@ -50,11 +50,26 @@ function AuthPage() {
 
   const doGoogle = async () => {
     setLoading(true);
-    const res = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
+    // Return to the public /auth route: its session check bounces to /dashboard
+    // once the session is hydrated. Returning to "/" left users on the landing
+    // page still showing "Sign in", which looked like a failed login.
+    const res = await lovable.auth.signInWithOAuth("google", { redirect_uri: `${window.location.origin}/auth` });
     if (res.error) { toast.error(res.error.message || "Google sign-in failed"); setLoading(false); return; }
     if (res.redirected) return;
     navigate({ to: "/dashboard", replace: true });
   };
+
+  const handleForgotPassword = async () => {
+    if (!email) { toast.error("Enter your email above first"); return; }
+    setLoading(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    setLoading(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success("Password reset link sent — check your inbox.");
+  };
+
 
   const handleGoogle = async () => {
     setTermsAccepted(false);
@@ -92,18 +107,32 @@ function AuthPage() {
     }
     setPendingAction(null);
     setLoading(true);
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email, password,
       options: {
-        emailRedirectTo: window.location.origin,
+        emailRedirectTo: `${window.location.origin}/auth`,
         data: { full_name: fullName, role: "student", terms_accepted_at: new Date().toISOString() },
       },
     });
     setLoading(false);
     if (error) { toast.error(error.message); return; }
+    // No session = email confirmation pending, or the address is already
+    // registered (Supabase returns an obfuscated user). Navigating to the
+    // dashboard here would bounce straight back to /auth with no explanation.
+    if (!data.session) {
+      if (data.user && (data.user.identities?.length ?? 0) === 0) {
+        toast.error("That email is already registered — sign in instead.");
+        setTab("signin");
+        return;
+      }
+      toast.success("Check your email to confirm your account, then sign in.");
+      setTab("signin");
+      return;
+    }
     toast.success("Account created — you're in!");
     navigate({ to: "/dashboard", replace: true });
   };
+
 
   if (checking) return null;
 
@@ -148,8 +177,17 @@ function AuthPage() {
               <Divider />
               <form onSubmit={handleSignIn} className="space-y-4">
                 <div><Label htmlFor="si-email">Email</Label><Input id="si-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></div>
-                <div><Label htmlFor="si-password">Password</Label><Input id="si-password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} /></div>
+                <div>
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="si-password">Password</Label>
+                    <button type="button" onClick={handleForgotPassword} disabled={loading} className="text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline">
+                      Forgot password?
+                    </button>
+                  </div>
+                  <Input id="si-password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+                </div>
                 <Button type="submit" className="w-full" disabled={loading}>{loading ? "Signing in…" : "Sign in"}</Button>
+
               </form>
             </TabsContent>
 
