@@ -51,7 +51,14 @@ function MaterialsPage() {
       if (type !== ANY) query = query.eq("type", type);
       const { data, error } = await query.order("created_at", { ascending: false });
       if (error) throw error;
-      return data;
+      return (data ?? []).map((m) => ({
+        ...m,
+        id: m.id as string,
+        title: m.title ?? "",
+        type: m.type ?? "notes",
+        uploader_id: m.uploader_id as string,
+        verification_status: m.verification_status ?? "unverified",
+      }));
     },
   });
 
