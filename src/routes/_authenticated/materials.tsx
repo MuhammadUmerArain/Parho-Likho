@@ -46,12 +46,19 @@ function MaterialsPage() {
   const { data: materials, isLoading } = useQuery({
     queryKey: ["materials", subject, type],
     queryFn: async () => {
-      let query = supabase.from("materials").select("*");
+      let query = supabase.from("materials_shared").select("*");
       if (subject !== ANY) query = query.eq("subject", subject);
       if (type !== ANY) query = query.eq("type", type);
       const { data, error } = await query.order("created_at", { ascending: false });
       if (error) throw error;
-      return data;
+      return (data ?? []).map((m) => ({
+        ...m,
+        id: m.id as string,
+        title: m.title ?? "",
+        type: m.type ?? "notes",
+        uploader_id: m.uploader_id as string,
+        verification_status: m.verification_status ?? "unverified",
+      }));
     },
   });
 
@@ -242,18 +249,14 @@ function UploadDialog({ userId, onDone }: { userId: string | undefined; onDone: 
         .map((b) => b.toString(16).padStart(2, "0"))
         .join("");
 
-      const dup = await supabase
-        .from("materials")
-        .select("id, title, uploader_id")
-        .eq("file_hash", fileHash)
-        .maybeSingle();
+      const dup = await supabase.rpc("find_material_by_hash", { _hash: fileHash });
       if (dup.error) throw dup.error;
-      if (dup.data) {
+      const existing = dup.data?.[0];
+      if (existing) {
         toast.error("This file has already been uploaded", {
-          description:
-            dup.data.uploader_id === userId
-              ? `You already uploaded this as "${dup.data.title}".`
-              : `Someone already shared this exact file as "${dup.data.title}".`,
+          description: existing.is_mine
+            ? `You already uploaded this as "${existing.title}".`
+            : `Someone already shared this exact file as "${existing.title}".`,
         });
         return;
       }
