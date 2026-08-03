@@ -360,9 +360,61 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      materials_shared: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          file_path: string | null
+          file_url: string | null
+          id: string | null
+          subject: string | null
+          title: string | null
+          type: string | null
+          uploader_id: string | null
+          verification_confidence: number | null
+          verification_note: string | null
+          verification_status: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          file_path?: string | null
+          file_url?: string | null
+          id?: string | null
+          subject?: string | null
+          title?: string | null
+          type?: string | null
+          uploader_id?: string | null
+          verification_confidence?: number | null
+          verification_note?: string | null
+          verification_status?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          file_path?: string | null
+          file_url?: string | null
+          id?: string | null
+          subject?: string | null
+          title?: string | null
+          type?: string | null
+          uploader_id?: string | null
+          verification_confidence?: number | null
+          verification_note?: string | null
+          verification_status?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
+      find_material_by_hash: {
+        Args: { _hash: string }
+        Returns: {
+          id: string
+          is_mine: boolean
+          title: string
+        }[]
+      }
       get_activity_dates: {
         Args: { p_days?: number }
         Returns: {
