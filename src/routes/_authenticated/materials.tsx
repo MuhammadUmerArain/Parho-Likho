@@ -46,7 +46,7 @@ function MaterialsPage() {
   const { data: materials, isLoading } = useQuery({
     queryKey: ["materials", subject, type],
     queryFn: async () => {
-      let query = supabase.from("materials").select("*");
+      let query = supabase.from("materials_shared").select("*");
       if (subject !== ANY) query = query.eq("subject", subject);
       if (type !== ANY) query = query.eq("type", type);
       const { data, error } = await query.order("created_at", { ascending: false });
