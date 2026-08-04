@@ -1,11 +1,19 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { ArrowLeft, CalendarDays, CheckCircle2, ExternalLink, FileText, ListChecks } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
 import { EXAM_DETAILS, getExamDetail, getExamDates, type ExamDetail } from "@/lib/exam-details";
-import { useExamShellRedirect } from "@/hooks/use-exam-shell-redirect";
 
 export const Route = createFileRoute("/exams/$examSlug")({
+  ssr: false,
+  beforeLoad: async ({ params }) => {
+    const { data } = await supabase.auth.getSession();
+    if (data.session) {
+      throw redirect({ to: "/exam-info/$examSlug", params: { examSlug: params.examSlug }, replace: true });
+    }
+    throw redirect({ to: "/auth", replace: true });
+  },
   loader: ({ params }) => {
     const detail = getExamDetail(params.examSlug);
     if (!detail) throw notFound();
