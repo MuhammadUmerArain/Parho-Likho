@@ -4,9 +4,14 @@ import { GraduationCap, ArrowRight } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { EXAM_DETAILS } from "@/lib/exam-details";
-import { useExamShellRedirect } from "@/hooks/use-exam-shell-redirect";
 
 export const Route = createFileRoute("/exams/")({
+  ssr: false,
+  beforeLoad: async () => {
+    const { data } = await supabase.auth.getSession();
+    if (data.session) throw redirect({ to: "/exam-info", replace: true });
+    throw redirect({ to: "/auth", replace: true });
+  },
   head: () => ({
     meta: [
       { title: "Pakistani Entry Test Guide — Exams, Eligibility & Deadlines" },
@@ -15,13 +20,13 @@ export const Route = createFileRoute("/exams/")({
       { property: "og:description", content: "Eligibility, syllabus links and application deadlines for every major Pakistani university entry test." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "robots", content: "noindex" },
     ],
   }),
   component: ExamsIndex,
 });
 
 function ExamsIndex() {
-  useExamShellRedirect();
   return (
     <div className="mx-auto max-w-6xl px-6 py-14">
       <div className="max-w-2xl">
