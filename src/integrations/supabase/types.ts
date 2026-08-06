@@ -170,6 +170,57 @@ export type Database = {
         }
         Relationships: []
       }
+      payment_submissions: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          method: string
+          plan: Database["public"]["Enums"]["sub_plan"]
+          review_note: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          screenshot_path: string | null
+          sender_name: string
+          sender_number: string
+          status: Database["public"]["Enums"]["payment_status"]
+          transaction_id: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          method: string
+          plan: Database["public"]["Enums"]["sub_plan"]
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          screenshot_path?: string | null
+          sender_name: string
+          sender_number: string
+          status?: Database["public"]["Enums"]["payment_status"]
+          transaction_id: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          method?: string
+          plan?: Database["public"]["Enums"]["sub_plan"]
+          review_note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          screenshot_path?: string | null
+          sender_name?: string
+          sender_number?: string
+          status?: Database["public"]["Enums"]["payment_status"]
+          transaction_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -260,6 +311,39 @@ export type Database = {
           id?: string
           plan?: Json
           student_id?: string
+        }
+        Relationships: []
+      }
+      subscriptions: {
+        Row: {
+          created_at: string
+          expires_at: string
+          id: string
+          plan: Database["public"]["Enums"]["sub_plan"]
+          starts_at: string
+          status: Database["public"]["Enums"]["sub_status"]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          expires_at: string
+          id?: string
+          plan: Database["public"]["Enums"]["sub_plan"]
+          starts_at?: string
+          status?: Database["public"]["Enums"]["sub_status"]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          plan?: Database["public"]["Enums"]["sub_plan"]
+          starts_at?: string
+          status?: Database["public"]["Enums"]["sub_status"]
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -444,6 +528,7 @@ export type Database = {
           user_id: string
         }[]
       }
+      has_active_pro: { Args: { _user_id: string }; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -454,6 +539,9 @@ export type Database = {
     }
     Enums: {
       app_role: "student" | "admin"
+      payment_status: "pending" | "approved" | "rejected"
+      sub_plan: "monthly" | "yearly"
+      sub_status: "active" | "expired" | "cancelled"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -582,6 +670,9 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["student", "admin"],
+      payment_status: ["pending", "approved", "rejected"],
+      sub_plan: ["monthly", "yearly"],
+      sub_status: ["active", "expired", "cancelled"],
     },
   },
 } as const
