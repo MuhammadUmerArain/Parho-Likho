@@ -2,7 +2,7 @@ import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
 import logoAsset from "@/assets/parho-likho-mark.png.asset.json";
 import {
   Brain, Calendar, LayoutDashboard, LibraryBig,
-  LineChart, ListChecks, LogOut, MessageCircleQuestion, Sparkles, Video, Zap, BookMarked, GraduationCap,
+  LineChart, ListChecks, LogOut, MessageCircleQuestion, Sparkles, Video, Zap, BookMarked, GraduationCap, Crown,
 } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -48,6 +48,7 @@ const navGroups = [
     label: "Support",
     items: [
       { title: "Exam Info", url: "/exam-info", icon: GraduationCap },
+      { title: "Subscription", url: "/billing", icon: Crown },
       { title: "Guide", url: "/guide", icon: BookMarked },
     ],
   },

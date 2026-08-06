@@ -49,6 +49,20 @@ export const generateMockTest = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: unknown) => GenerateInput.parse(data))
   .handler(async ({ data, context }) => {
+    const FREE_LIMIT = 3;
+    const { data: isPro } = await context.supabase.rpc("has_active_pro", { _user_id: context.userId });
+    if (!isPro) {
+      const { count } = await context.supabase
+        .from("mock_tests")
+        .select("id", { count: "exact", head: true })
+        .eq("student_id", context.userId);
+      if ((count ?? 0) >= FREE_LIMIT) {
+        throw new Error(
+          `Free plan limit reached (${FREE_LIMIT} AI mock tests). Upgrade to Pro from the Subscription page to keep going.`,
+        );
+      }
+    }
+
     const key = process.env.LOVABLE_API_KEY;
     if (!key) throw new Error("Missing LOVABLE_API_KEY");
 
