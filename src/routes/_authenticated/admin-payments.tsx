@@ -16,7 +16,7 @@ export const Route = createFileRoute("/_authenticated/admin-payments")({
   head: () => ({
     meta: [
       { title: "Payment Approvals — Parho Likho" },
-      { name: "description", content: "Review and approve Easypaisa and JazzCash payments for Parho Likho Pro." },
+      { name: "description", content: "Review and approve Easypaisa payments for Parho Likho Pro." },
       { property: "og:title", content: "Payment Approvals — Parho Likho" },
       { property: "og:description", content: "Review manual wallet payments and activate Pro access." },
       { property: "og:type", content: "website" },

@@ -18,9 +18,9 @@ export const Route = createFileRoute("/_authenticated/billing")({
   head: () => ({
     meta: [
       { title: "Pro Subscription — Parho Likho" },
-      { name: "description", content: "Upgrade to Parho Likho Pro with Easypaisa or JazzCash and unlock unlimited AI mock tests." },
+      { name: "description", content: "Upgrade to Parho Likho Pro with Easypaisa and unlock unlimited AI mock tests." },
       { property: "og:title", content: "Pro Subscription — Parho Likho" },
-      { property: "og:description", content: "Upgrade to Parho Likho Pro with Easypaisa or JazzCash." },
+      { property: "og:description", content: "Upgrade to Parho Likho Pro with Easypaisa." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -95,7 +95,7 @@ function BillingPage() {
       <header className="space-y-2">
         <h1 className="font-display text-2xl font-semibold tracking-tight">Parho Likho Pro</h1>
         <p className="text-muted-foreground">
-          Pay with Easypaisa or JazzCash, send us the receipt, and we activate your Pro access.
+          Pay with Easypaisa, send us the receipt, and we activate your Pro access.
         </p>
       </header>
 
