@@ -18,7 +18,7 @@ export const Route = createFileRoute("/_authenticated/billing")({
   head: () => ({
     meta: [
       { title: "Pro Subscription — Parho Likho" },
-      { name: "description", content: "Upgrade to Parho Likho Pro with Easypaisa or JazzCash and unlock unlimited AI mock tests." },
+      { name: "description", content: "Upgrade to Parho Likho Pro with Easypaisa and unlock unlimited AI mock tests." },
       { property: "og:title", content: "Pro Subscription — Parho Likho" },
       { property: "og:description", content: "Upgrade to Parho Likho Pro with Easypaisa or JazzCash." },
       { property: "og:type", content: "website" },
