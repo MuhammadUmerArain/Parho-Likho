@@ -141,7 +141,7 @@ function AuthPage() {
       {/* Left brand panel */}
       <div className="hidden md:flex flex-col justify-between p-10 text-primary-foreground relative overflow-hidden" style={{ background: "var(--gradient-hero)" }}>
         <Link to="/" className="flex items-center gap-3 relative z-10">
-          <div className="grid size-11 place-items-center rounded-xl bg-white/95 shadow-sm">
+          <div className="grid size-11 place-items-center logo-badge">
             <img src={markAsset.url} alt="" className="size-8 object-contain" />
           </div>
           <span className="font-display text-xl font-semibold">Parho Likho</span>
@@ -158,7 +158,7 @@ function AuthPage() {
       <div className="flex items-center justify-center p-6 md:p-10">
         <Card className="w-full max-w-md p-6 md:p-8">
           <div className="md:hidden mb-6 flex justify-center">
-            <img src={logoAsset.url} alt="Parho Likho" className="h-20 w-auto object-contain" />
+            <div className="logo-badge rounded-2xl p-3"><img src={logoAsset.url} alt="Parho Likho" className="h-20 w-auto object-contain" /></div>
           </div>
 
           <h1 className="font-display text-2xl font-semibold">{tab === "signin" ? "Welcome back" : "Create your account"}</h1>

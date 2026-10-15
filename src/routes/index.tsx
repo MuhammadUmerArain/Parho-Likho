@@ -77,7 +77,7 @@ function LandingPage() {
       <header className="border-b border-border/60 backdrop-blur-sm bg-background/80 sticky top-0 z-30">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
           <Link to="/" className="flex items-center gap-2">
-            <img src={markAsset.url} alt="Parho Likho logo" className="size-10 object-contain" />
+            <span className="logo-badge grid size-10 shrink-0 place-items-center p-1"><img src={markAsset.url} alt="Parho Likho logo" className="size-full object-contain" /></span>
 
             <span className="font-display text-lg font-semibold tracking-tight">Parho Likho</span>
           </Link>
@@ -188,7 +188,7 @@ function LandingPage() {
       </section>
 
       <footer className="border-t border-border py-10 text-center text-sm text-muted-foreground">
-        <img src={logoAsset.url} alt="Parho Likho" className="mx-auto mb-4 h-24 w-auto object-contain" />
+        <div className="logo-badge mx-auto mb-4 w-fit rounded-2xl p-3"><img src={logoAsset.url} alt="Parho Likho" className="h-24 w-auto object-contain" /></div>
         © {new Date().getFullYear()} Parho Likho
       </footer>
     </div>
