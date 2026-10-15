@@ -18,6 +18,6 @@ export const FREE_MOCK_TEST_LIMIT = 3;
 
 /** Wallet accounts students send money to. Update these with your real numbers. */
 export const PAYMENT_ACCOUNTS = [
-  { method: "Easypaisa", accountName: "Parho Likho", accountNumber: "0300-0000000" },
+  { method: "Easypaisa", accountName: "Parho Likho", accountNumber: "0334-9833043" },
   { method: "JazzCash", accountName: "Parho Likho", accountNumber: "0300-0000000" },
 ];
