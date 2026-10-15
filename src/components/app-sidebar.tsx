@@ -77,7 +77,7 @@ export function AppSidebar() {
     <Sidebar collapsible="icon" className="border-r border-sidebar-border">
       <SidebarHeader className="p-3">
         <Link to="/dashboard" className="flex items-center gap-2.5">
-          <img src={logoAsset.url} alt="Parho Likho logo" className="size-9 shrink-0 object-contain" />
+          <span className="logo-badge grid size-9 shrink-0 place-items-center p-1"><img src={logoAsset.url} alt="Parho Likho logo" className="size-full object-contain" /></span>
           <div className="grid group-data-[collapsible=icon]:hidden">
             <span className="font-display text-[15px] font-bold leading-tight tracking-tight">Parho Likho</span>
             <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-sidebar-foreground/60">Student</span>

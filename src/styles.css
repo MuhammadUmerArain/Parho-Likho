@@ -63,6 +63,7 @@
 }
 
 :root {
+  --logo-surface: oklch(0.99 0.005 260);
   --radius: 0.875rem;
   --background: oklch(0.985 0.005 275);
   --foreground: oklch(0.18 0.05 275);
@@ -357,4 +358,10 @@
 @keyframes route-progress {
   0% { transform: translateX(-100%); }
   100% { transform: translateX(400%); }
+}
+
+@utility logo-badge {
+  background-color: var(--logo-surface);
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 2px oklch(0 0 0 / 0.12), 0 0 0 1px oklch(0 0 0 / 0.06);
 }
