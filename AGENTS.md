@@ -8,3 +8,6 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Resolve lecture recommendations through the server-only YouTube Data API helper; never accept AI-invented video IDs or expose the API key, so students receive real playable videos.
+- Keep browser-safe video parsing and URL validation in `src/lib/youtube.ts`, with tests alongside it, so embedded players only receive validated YouTube IDs.

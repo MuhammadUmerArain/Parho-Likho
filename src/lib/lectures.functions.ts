@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { generateText, NoObjectGeneratedError } from "ai";
+import { searchYouTubeLectures } from "./youtube.server";
 
 function safeParseJson(text: string): unknown {
   const trimmed = text.trim().replace(/^```json\s*/i, "").replace(/```\s*$/, "");
@@ -24,6 +25,7 @@ export type VideoSuggestion = {
   title: string;
   channel: string;
   query: string;
+  videoId?: string;
 };
 
 export type TopicRecommendation = {
@@ -32,6 +34,8 @@ export type TopicRecommendation = {
   reason: string;
   priority: "high" | "medium" | "low";
   videos: VideoSuggestion[];
+  searchQuery?: string;
+  videoError?: string | null;
 };
 
 export type LectureRecommendations = {
@@ -124,8 +128,9 @@ ${JSON.stringify(summarized, null, 2)}`;
       }
     }
 
-    const topics = Array.isArray(parsed?.topics)
-      ? parsed!.topics.slice(0, 6).map((t) => ({
+    const parsedTopics = parsed?.topics;
+    const topics: TopicRecommendation[] = Array.isArray(parsedTopics)
+      ? parsedTopics.slice(0, 6).map((t) => ({
           topic: String(t?.topic ?? "Topic"),
           subject: String(t?.subject ?? "General"),
           reason: String(t?.reason ?? ""),
@@ -143,9 +148,24 @@ ${JSON.stringify(summarized, null, 2)}`;
         }))
       : [];
 
+    const youtubeKey = process.env.YOUTUBE_API_KEY;
+    const resolvedTopics = await Promise.all(topics.map(async (topic) => {
+      // Search by the observed weak concept, not AI-invented titles or channels.
+      const searchQuery = `${topic.subject} ${topic.topic} lecture Urdu English`.slice(0, 250);
+      const result = youtubeKey
+        ? await searchYouTubeLectures(searchQuery, youtubeKey)
+        : { videos: [], error: "YouTube video search is not connected. Search this topic on YouTube instead." };
+      return {
+        ...topic,
+        searchQuery,
+        videoError: result.error,
+        videos: result.videos.map((video) => ({ ...video, query: searchQuery })),
+      };
+    }));
+
     return {
       hasData: true,
       summary: parsed?.summary ?? "Focus on your weakest topics below.",
-      topics,
+      topics: resolvedTopics,
     };
   });
