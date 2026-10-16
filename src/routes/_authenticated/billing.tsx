@@ -130,9 +130,17 @@ function BillingPage() {
               >
                 <div className="flex items-center justify-between">
                   <span className="font-medium">{p.name}</span>
-                  {p.id === "yearly" && <Badge variant="secondary">Best value</Badge>}
+                  {p.discountPct && <Badge variant="secondary">{p.discountPct}% off</Badge>}
+                  {p.id === "yearly" && !p.discountPct && <Badge variant="secondary">Best value</Badge>}
                 </div>
-                <p className="mt-2 text-2xl font-semibold">PKR {p.price.toLocaleString()}</p>
+                <p className="mt-2 text-2xl font-semibold">
+                  PKR {p.price.toLocaleString()}
+                  {p.originalPrice && (
+                    <span className="ml-2 align-middle text-sm font-normal text-muted-foreground line-through">
+                      PKR {p.originalPrice.toLocaleString()}
+                    </span>
+                  )}
+                </p>
                 <p className="text-xs text-muted-foreground">{p.period} · {p.note}</p>
               </button>
             ))}
