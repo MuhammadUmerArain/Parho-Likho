@@ -15,6 +15,10 @@ export const Route = createFileRoute("/")({
     meta: [
       { title: "Parho Likho — AI-powered exam prep for students" },
       { name: "description", content: "Share study materials, take AI-generated mock tests with personalized analysis and study plans, join live lectures, and stay on track with a smart calendar." },
+      { property: "og:title", content: "Parho Likho — AI-powered exam prep for students" },
+      { property: "og:description", content: "Prepare for Pakistani exams with study materials, AI mock tests, personalized analysis and recommended YouTube lectures." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: LandingPage,

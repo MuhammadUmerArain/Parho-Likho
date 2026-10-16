@@ -2,14 +2,17 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@tanstack/react-router";
-import { Video, PlayCircle, Sparkles, Loader2, Youtube } from "lucide-react";
+import { Video, PlayCircle, Sparkles, Loader2, Youtube, ExternalLink } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { youtubeEmbedUrl, youtubeSearchUrl } from "@/lib/youtube";
 import { toast } from "sonner";
 import {
   getRecommendedLectures,
   type LectureRecommendations,
+  type VideoSuggestion,
 } from "@/lib/lectures.functions";
 
 export const Route = createFileRoute("/_authenticated/lectures")({
@@ -33,13 +36,12 @@ export const Route = createFileRoute("/_authenticated/lectures")({
   component: LecturesPage,
 });
 
-const youtubeSearch = (q: string) =>
-  `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
-
 function LecturesPage() {
   const run = useServerFn(getRecommendedLectures);
   const [data, setData] = useState<LectureRecommendations | null>(null);
   const [loading, setLoading] = useState(false);
+  const [selectedVideo, setSelectedVideo] = useState<VideoSuggestion | null>(null);
+  const embedUrl = selectedVideo?.videoId ? youtubeEmbedUrl(selectedVideo.videoId) : null;
 
   const handleGenerate = async () => {
     setLoading(true);
@@ -65,16 +67,14 @@ function LecturesPage() {
         </p>
       </div>
 
-      <Card>
-        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <section className="border-b pb-6">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <CardTitle className="flex items-center gap-2">
               <Sparkles className="size-5 text-primary" />
               Personalise my lectures
             </CardTitle>
-            <CardDescription>
-              We scan your recent mock tests, find your weak topics, and suggest the best videos.
-            </CardDescription>
+            <p className="mt-2 text-sm text-muted-foreground">YouTube lectures for your weakest topics.</p>
           </div>
           <Button onClick={handleGenerate} disabled={loading} className="w-full sm:w-auto">
             {loading ? (
@@ -87,16 +87,14 @@ function LecturesPage() {
               "Find my lectures"
             )}
           </Button>
-        </CardHeader>
+        </div>
         {data?.summary && (
-          <CardContent>
-            <p className="rounded-md bg-muted p-4 text-sm">{data.summary}</p>
-          </CardContent>
+          <p className="mt-4 text-sm text-muted-foreground">{data.summary}</p>
         )}
-      </Card>
+      </section>
 
       {data && !data.hasData && (
-        <Card className="p-10 text-center">
+        <div className="py-10 text-center">
           <Video className="mx-auto size-8 text-muted-foreground" />
           <p className="mt-3 text-sm text-muted-foreground">
             No mock test attempts yet.
@@ -104,22 +102,21 @@ function LecturesPage() {
           <Button asChild variant="outline" size="sm" className="mx-auto mt-4">
             <Link to="/mock-tests">Take a mock test</Link>
           </Button>
-        </Card>
+        </div>
       )}
 
       {!data && !loading && (
-        <Card className="p-10 text-center">
+        <div className="py-10 text-center">
           <PlayCircle className="mx-auto size-8 text-muted-foreground" />
           <p className="mt-3 text-sm text-muted-foreground">
             Tap “Find my lectures” to get videos matched to your weaknesses.
           </p>
-        </Card>
+        </div>
       )}
 
       <div className="grid gap-4">
         {data?.topics.map((t) => (
-          <Card key={`${t.subject}-${t.topic}`}>
-            <CardContent className="space-y-3 p-4">
+          <section key={`${t.subject}-${t.topic}`} className="space-y-3 border-b py-4">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-medium">{t.topic}</span>
                 <Badge variant="outline">{t.subject}</Badge>
@@ -130,27 +127,52 @@ function LecturesPage() {
                 </Badge>
               </div>
               {t.reason && <p className="text-xs text-muted-foreground">{t.reason}</p>}
-              <div className="grid gap-2">
+              {t.videoError && <p role="status" className="text-sm text-muted-foreground">{t.videoError}</p>}
+              {!t.videos.length && !t.videoError && <p className="text-sm text-muted-foreground">No matching videos found for this topic.</p>}
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {t.videos.map((v) => (
-                  <a
-                    key={v.title}
-                    href={youtubeSearch(v.query)}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex items-start gap-3 rounded-md border p-3 transition-colors hover:bg-accent"
-                  >
-                    <Youtube className="mt-0.5 size-4 shrink-0 text-red-600" />
-                    <span className="min-w-0">
-                      <span className="block truncate text-sm font-medium">{v.title}</span>
-                      <span className="block text-xs text-muted-foreground">{v.channel}</span>
-                    </span>
-                  </a>
+                  <Card key={v.videoId ?? v.title} className="overflow-hidden">
+                    <CardContent className="flex h-full flex-col gap-3 p-4">
+                      <Youtube className="size-5 text-primary" />
+                      <h3 className="break-words text-sm font-medium leading-6">{v.title}</h3>
+                      <p className="text-xs text-muted-foreground">{v.channel}</p>
+                      <Button className="mt-auto w-full" variant="outline" onClick={() => setSelectedVideo(v)} disabled={!v.videoId}>
+                        <PlayCircle className="size-4" /> Watch lecture
+                      </Button>
+                    </CardContent>
+                  </Card>
                 ))}
               </div>
-            </CardContent>
-          </Card>
+              <Button asChild variant="ghost" size="sm">
+                <a href={youtubeSearchUrl(t.searchQuery ?? `${t.subject} ${t.topic} lecture`)} target="_blank" rel="noopener noreferrer">
+                  <ExternalLink className="size-4" /> More on YouTube
+                </a>
+              </Button>
+          </section>
         ))}
       </div>
+      <Dialog open={Boolean(selectedVideo)} onOpenChange={(open) => { if (!open) setSelectedVideo(null); }}>
+        <DialogContent className="w-[calc(100%-2rem)] max-w-4xl max-h-[90dvh] overflow-y-auto">
+          <DialogHeader className="pr-6">
+            <DialogTitle className="break-words leading-6">{selectedVideo?.title}</DialogTitle>
+            <DialogDescription>{selectedVideo?.channel}</DialogDescription>
+          </DialogHeader>
+          {embedUrl && <iframe
+            key={embedUrl}
+            src={embedUrl}
+            title={selectedVideo?.title ?? "YouTube lecture"}
+            className="aspect-video w-full rounded-md border-0 bg-muted"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allowFullScreen
+          />}
+          {selectedVideo?.videoId && <Button asChild variant="outline" className="justify-self-start">
+            <a href={`https://www.youtube.com/watch?v=${selectedVideo.videoId}`} target="_blank" rel="noopener noreferrer">
+              <ExternalLink className="size-4" /> Open on YouTube
+            </a>
+          </Button>}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
