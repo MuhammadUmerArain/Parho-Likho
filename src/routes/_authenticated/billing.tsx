@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useCurrentUser } from "@/hooks/use-auth";
 import { useSubscription, useMyPaymentSubmissions } from "@/hooks/use-subscription";
 import { PLANS, PRO_FEATURES, PAYMENT_ACCOUNTS, FREE_MOCK_TEST_LIMIT, type PlanId } from "@/lib/billing";
+import { notifyAdminOfPayment } from "@/lib/billing.functions";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -68,7 +69,7 @@ function BillingPage() {
         screenshotPath = path;
       }
 
-      const { error } = await supabase.from("payment_submissions").insert({
+      const { data: inserted, error } = await supabase.from("payment_submissions").insert({
         user_id: user.id,
         plan,
         method,
@@ -77,8 +78,11 @@ function BillingPage() {
         sender_number: senderNumber.trim(),
         transaction_id: txnId.trim(),
         screenshot_path: screenshotPath,
-      });
+      }).select("id").single();
       if (error) throw error;
+      notifyAdminOfPayment({ data: { submissionId: inserted.id } }).catch((e) =>
+        console.error("Admin email failed", e),
+      );
 
       toast.success("Payment submitted — we'll verify it shortly");
       setSenderName(""); setSenderNumber(""); setTxnId(""); setFile(null);
