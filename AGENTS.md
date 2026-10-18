@@ -11,3 +11,5 @@
 
 - Resolve lecture recommendations through the server-only YouTube Data API helper; never accept AI-invented video IDs or expose the API key, so students receive real playable videos.
 - Keep browser-safe video parsing and URL validation in `src/lib/youtube.ts`, with tests alongside it, so embedded players only receive validated YouTube IDs.
+- Generate lecture notes only from student-provided lecture transcripts through an authenticated server function; video titles and URLs are context, never a substitute for lecture content.
+- Keep lecture-note schemas and export formatting in a browser-safe module shared with the notes maker, so validation and downloads agree.
