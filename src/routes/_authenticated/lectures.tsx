@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { youtubeEmbedUrl, youtubeSearchUrl } from "@/lib/youtube";
 import { toast } from "sonner";
+import { LectureNotesMaker } from "@/components/lecture-notes-maker";
 import {
   getRecommendedLectures,
   type LectureRecommendations,
@@ -151,6 +152,7 @@ function LecturesPage() {
           </section>
         ))}
       </div>
+      <LectureNotesMaker />
       <Dialog open={Boolean(selectedVideo)} onOpenChange={(open) => { if (!open) setSelectedVideo(null); }}>
         <DialogContent className="w-[calc(100%-2rem)] max-w-4xl max-h-[90dvh] overflow-y-auto">
           <DialogHeader className="pr-6">
@@ -171,6 +173,7 @@ function LecturesPage() {
               <ExternalLink className="size-4" /> Open on YouTube
             </a>
           </Button>}
+          {selectedVideo && <LectureNotesMaker key={selectedVideo.videoId ?? selectedVideo.title} lectureTitle={selectedVideo.title} />}
         </DialogContent>
       </Dialog>
     </div>
