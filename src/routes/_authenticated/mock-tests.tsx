@@ -50,7 +50,7 @@ type Attempt = {
 };
 
 export const Route = createFileRoute("/_authenticated/mock-tests")({
-  head: () => ({ meta: [{ title: "AI Mock Tests — Parho Likho" }] }),
+  head: () => ({ meta: [{ title: "AI Mock Tests \u2014 Parho Likho" }, { name: "description", content: "Practice personalised mock tests for Pakistani competitive exams." }, { property: "og:title", content: "AI Mock Tests \u2014 Parho Likho" }, { property: "og:description", content: "Practice personalised mock tests for Pakistani competitive exams." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: MockTestsPage,
 });
 

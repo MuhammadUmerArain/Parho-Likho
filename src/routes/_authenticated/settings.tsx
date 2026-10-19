@@ -13,7 +13,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { EXAMS } from "@/lib/constants";
 
 export const Route = createFileRoute("/_authenticated/settings")({
-  head: () => ({ meta: [{ title: "Settings — Parho Likho" }] }),
+  head: () => ({ meta: [{ title: "Settings \u2014 Parho Likho" }, { name: "description", content: "Update your Parho Likho account preferences." }, { property: "og:title", content: "Settings \u2014 Parho Likho" }, { property: "og:description", content: "Update your Parho Likho account preferences." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: SettingsPage,
 });
 

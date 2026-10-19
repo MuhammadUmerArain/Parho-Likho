@@ -13,6 +13,10 @@ export const Route = createFileRoute("/_authenticated/guide")({
     meta: [
       { title: "Guide · Parho Likho" },
       { name: "description", content: "How to use Parho Likho effectively." },
+      { property: "og:title", content: "Guide — Parho Likho" },
+      { property: "og:description", content: "How to use Parho Likho effectively." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
 });

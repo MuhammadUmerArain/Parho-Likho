@@ -12,6 +12,10 @@ export const Route = createFileRoute("/_authenticated/attempts/$attemptId")({
     meta: [
       { title: "Attempt Review — Parho Likho" },
       { name: "description", content: "Review every question, your answer and the explanation." },
+      { property: "og:title", content: "Attempt Review — Parho Likho" },
+      { property: "og:description", content: "Review every question, your answer and the explanation." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: AttemptReviewPage,
