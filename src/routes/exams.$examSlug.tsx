@@ -21,7 +21,7 @@ export const Route = createFileRoute("/exams/$examSlug")({
   },
   head: ({ loaderData }) => {
     if (!loaderData) {
-      return { meta: [{ title: "Exam not found — Parho Likho" }, { name: "robots", content: "noindex" }] };
+      return { meta: [{ title: "Entry test not found — Parho Likho" }, { name: "description", content: "This entry test could not be found in the Parho Likho exam guide." }, { property: "og:title", content: "Entry test not found — Parho Likho" }, { property: "og:description", content: "Browse the Parho Likho guide for Pakistani entry tests." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] };
     }
     const d = loaderData.detail;
     const title = `${d.name} — Eligibility, Syllabus & Deadlines`;

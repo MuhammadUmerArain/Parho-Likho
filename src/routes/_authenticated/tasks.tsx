@@ -16,7 +16,7 @@ import { format, isPast, isToday, isTomorrow, parseISO, startOfDay, addDays } fr
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/tasks")({
-  head: () => ({ meta: [{ title: "Tasks — Parho Likho" }] }),
+  head: () => ({ meta: [{ title: "Tasks \u2014 Parho Likho" }, { name: "description", content: "Manage your study tasks and reminders." }, { property: "og:title", content: "Tasks \u2014 Parho Likho" }, { property: "og:description", content: "Manage your study tasks and reminders." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: TasksPage,
 });
 

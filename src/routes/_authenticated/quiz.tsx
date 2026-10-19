@@ -19,6 +19,7 @@ import { toast } from "sonner";
 import { Loader2, Trophy, Zap, Flame, CheckCircle2, XCircle, Timer, RotateCcw, Sparkles, Globe2, Medal, Crown } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/quiz")({
+  head: () => ({ meta: [{ title: "Quiz Game \u2014 Parho Likho" }, { name: "description", content: "Test your exam knowledge with subject quizzes." }, { property: "og:title", content: "Quiz Game \u2014 Parho Likho" }, { property: "og:description", content: "Test your exam knowledge with subject quizzes." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: QuizGame,
 });
 

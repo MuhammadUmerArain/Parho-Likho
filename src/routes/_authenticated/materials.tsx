@@ -22,7 +22,7 @@ import { OWNERSHIP_CONFIRMATION_TEXT } from "@/lib/ownership-confirmation";
 
 
 export const Route = createFileRoute("/_authenticated/materials")({
-  head: () => ({ meta: [{ title: "Study Materials — Parho Likho" }] }),
+  head: () => ({ meta: [{ title: "Study Materials \u2014 Parho Likho" }, { name: "description", content: "Browse and share exam notes and past papers." }, { property: "og:title", content: "Study Materials \u2014 Parho Likho" }, { property: "og:description", content: "Browse and share exam notes and past papers." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: MaterialsPage,
 });
 

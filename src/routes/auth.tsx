@@ -22,7 +22,7 @@ const search = z.object({
 
 export const Route = createFileRoute("/auth")({
   validateSearch: search,
-  head: () => ({ meta: [{ title: "Sign in — Parho Likho" }, { name: "description", content: "Sign in to Parho Likho to access AI-powered exam prep." }] }),
+  head: () => ({ meta: [{ title: "Sign in \u2014 Parho Likho" }, { name: "description", content: "Sign in to Parho Likho to access AI-powered exam prep." }, { property: "og:title", content: "Sign in \u2014 Parho Likho" }, { property: "og:description", content: "Sign in to Parho Likho to access AI-powered exam prep." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: AuthPage,
 });
 

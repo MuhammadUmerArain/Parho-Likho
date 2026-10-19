@@ -4,5 +4,5 @@
 - [x] In-app video playback (embedded player dialog) and search fallback
 - [x] Verify video search and signed-in lecture flow end-to-end
 - [x] Admin account for payment approvals
-- [ ] Add transcript-based lecture notes with in-player access, copy and download
-- [ ] Verify lecture notes generation while signed in and fix preview errors
+- [x] Add transcript-based lecture notes with in-player access, copy and download
+- [x] Verify lecture notes generation while signed in and fix preview errors

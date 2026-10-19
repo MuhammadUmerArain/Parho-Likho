@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
 import { PUBLIC_EXAMS, type PublicExam } from "@/lib/constants";
 
 export const Route = createFileRoute("/_authenticated/calendar")({
-  head: () => ({ meta: [{ title: "Calendar — Parho Likho" }] }),
+  head: () => ({ meta: [{ title: "Calendar \u2014 Parho Likho" }, { name: "description", content: "Track your study events and Pakistani exam dates." }, { property: "og:title", content: "Calendar \u2014 Parho Likho" }, { property: "og:description", content: "Track your study events and Pakistani exam dates." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: CalendarPage,
 });
 

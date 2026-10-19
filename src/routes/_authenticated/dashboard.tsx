@@ -16,7 +16,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useProfile, useCurrentUser } from "@/hooks/use-auth";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
-  head: () => ({ meta: [{ title: "Dashboard — Parho Likho" }] }),
+  head: () => ({ meta: [{ title: "Dashboard \u2014 Parho Likho" }, { name: "description", content: "Your exam preparation progress and study activity." }, { property: "og:title", content: "Dashboard \u2014 Parho Likho" }, { property: "og:description", content: "Your exam preparation progress and study activity." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Dashboard,
 });
 

@@ -10,7 +10,7 @@ import { Sparkles, Clock, Target, Lightbulb, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/study-plan")({
-  head: () => ({ meta: [{ title: "Study Plan — Parho Likho" }] }),
+  head: () => ({ meta: [{ title: "Study Plan \u2014 Parho Likho" }, { name: "description", content: "Create a personalised plan for your exam preparation." }, { property: "og:title", content: "Study Plan \u2014 Parho Likho" }, { property: "og:description", content: "Create a personalised plan for your exam preparation." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: StudyPlanPage,
 });
 

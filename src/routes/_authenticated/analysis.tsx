@@ -36,7 +36,7 @@ type Overall = {
 };
 
 export const Route = createFileRoute("/_authenticated/analysis")({
-  head: () => ({ meta: [{ title: "Performance Analysis — Parho Likho" }] }),
+  head: () => ({ meta: [{ title: "Performance Analysis \u2014 Parho Likho" }, { name: "description", content: "Review mock-test strengths, weaknesses and progress." }, { property: "og:title", content: "Performance Analysis \u2014 Parho Likho" }, { property: "og:description", content: "Review mock-test strengths, weaknesses and progress." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: AnalysisPage,
 });
 

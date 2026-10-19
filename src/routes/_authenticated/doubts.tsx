@@ -13,6 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/doubts")({
+  head: () => ({ meta: [{ title: "Doubt Solver \u2014 Parho Likho" }, { name: "description", content: "Get help understanding exam questions and study concepts." }, { property: "og:title", content: "Doubt Solver \u2014 Parho Likho" }, { property: "og:description", content: "Get help understanding exam questions and study concepts." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: DoubtsPage,
 });
 

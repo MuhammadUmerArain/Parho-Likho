@@ -42,7 +42,7 @@ import { useProfile, useCurrentUser } from "@/hooks/use-auth";
 import { EXAMS } from "@/lib/constants";
 
 export const Route = createFileRoute("/_authenticated/profile")({
-  head: () => ({ meta: [{ title: "Profile — Parho Likho" }] }),
+  head: () => ({ meta: [{ title: "Profile \u2014 Parho Likho" }, { name: "description", content: "Manage your student profile and exam goals." }, { property: "og:title", content: "Profile \u2014 Parho Likho" }, { property: "og:description", content: "Manage your student profile and exam goals." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: ProfilePage,
 });
 
