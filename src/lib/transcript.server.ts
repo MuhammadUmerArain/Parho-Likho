@@ -1,0 +1,49 @@
+import { z } from "zod";
+
+const transcriptResponseSchema = z.object({
+  content: z.string(),
+  lang: z.string().optional(),
+});
+
+export type FetchedTranscript = { content: string; lang: string };
+
+export async function fetchYouTubeTranscript(
+  videoId: string,
+  key: string,
+): Promise<{ transcript: FetchedTranscript | null; error: string | null }> {
+  if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) {
+    return { transcript: null, error: "This video link is not valid." };
+  }
+  const url = new URL("https://api.supadata.ai/v1/youtube/transcript");
+  url.search = new URLSearchParams({ videoId }).toString();
+  try {
+    const response = await fetch(url, {
+      headers: { "x-api-key": key },
+      signal: AbortSignal.timeout(20000),
+    });
+    if (!response.ok) {
+      // Never log the URL or headers: the request carries the private API key.
+      console.error("Supadata transcript request failed", { status: response.status });
+      if (response.status === 404) {
+        return {
+          transcript: null,
+          error: "This video has no captions available, so automatic notes are not possible. You can paste the transcript instead.",
+        };
+      }
+      if (response.status === 401 || response.status === 403 || response.status === 429) {
+        return { transcript: null, error: "Automatic notes are temporarily unavailable. Try again in a little while." };
+      }
+      return { transcript: null, error: "Notes could not be fetched for this video. Try again in a moment." };
+    }
+    const parsed = transcriptResponseSchema.safeParse(await response.json());
+    if (!parsed.success || !parsed.data.content.trim()) {
+      return {
+        transcript: null,
+        error: "This video has no usable captions. You can paste the transcript instead.",
+      };
+    }
+    return { transcript: { content: parsed.data.content, lang: parsed.data.lang ?? "unknown" }, error: null };
+  } catch {
+    return { transcript: null, error: "The transcript service did not respond. Try again in a moment." };
+  }
+}
