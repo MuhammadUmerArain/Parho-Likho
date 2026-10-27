@@ -1,11 +1,17 @@
 import { z } from "zod";
 
+// Supadata returns either plain text or a list of timestamped caption cues.
 const transcriptResponseSchema = z.object({
-  content: z.string(),
+  content: z.union([z.string(), z.array(z.object({ text: z.string() }))]),
   lang: z.string().optional(),
 });
 
 export type FetchedTranscript = { content: string; lang: string };
+
+function normalizeTranscriptContent(content: string | Array<{ text: string }>): string {
+  if (typeof content === "string") return content;
+  return content.map((cue) => cue.text.trim()).filter(Boolean).join(" ");
+}
 
 export async function fetchYouTubeTranscript(
   videoId: string,
