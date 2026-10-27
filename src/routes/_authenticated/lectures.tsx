@@ -173,7 +173,7 @@ function LecturesPage() {
               <ExternalLink className="size-4" /> Open on YouTube
             </a>
           </Button>}
-          {selectedVideo && <LectureNotesMaker key={selectedVideo.videoId ?? selectedVideo.title} lectureTitle={selectedVideo.title} />}
+          {selectedVideo && <LectureNotesMaker key={selectedVideo.videoId ?? selectedVideo.title} lectureTitle={selectedVideo.title} videoId={selectedVideo.videoId} />}
         </DialogContent>
       </Dialog>
     </div>

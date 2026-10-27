@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { BookOpen, Copy, Download, Loader2, Sparkles } from "lucide-react";
+import { BookOpen, Copy, Download, Loader2, Sparkles, Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,7 +11,14 @@ import { generateLectureNotes } from "@/lib/lecture-notes.functions";
 import { formatLectureNotes, lectureNotesInputSchema, type LectureNotes } from "@/lib/lecture-notes";
 import { toast } from "sonner";
 
-export function LectureNotesMaker({ lectureTitle = "" }: { lectureTitle?: string }) {
+export function LectureNotesMaker({
+  lectureTitle = "",
+  videoId,
+}: {
+  lectureTitle?: string;
+  videoId?: string;
+}) {
+  const automatic = Boolean(videoId);
   const generate = useServerFn(generateLectureNotes);
   const [title, setTitle] = useState(lectureTitle);
   const [transcript, setTranscript] = useState("");
@@ -21,7 +28,12 @@ export function LectureNotesMaker({ lectureTitle = "" }: { lectureTitle?: string
   const [error, setError] = useState<string | null>(null);
 
   async function handleGenerate() {
-    const parsed = lectureNotesInputSchema.safeParse({ title, transcript, language });
+    const parsed = lectureNotesInputSchema.safeParse({
+      title,
+      transcript,
+      language,
+      ...(videoId ? { videoId } : {}),
+    });
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? "Add the lecture transcript first.");
       return;
@@ -53,9 +65,17 @@ export function LectureNotesMaker({ lectureTitle = "" }: { lectureTitle?: string
       <div className="space-y-2"><Label htmlFor="notes-title">Lecture title</Label><Input id="notes-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={300} disabled={loading} /></div>
       <div className="space-y-2"><Label htmlFor="notes-language">Notes language</Label><Select value={language} onValueChange={(value) => { if (value === "English" || value === "Roman Urdu") setLanguage(value); }} disabled={loading}><SelectTrigger id="notes-language"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="English">English</SelectItem><SelectItem value="Roman Urdu">Roman Urdu</SelectItem></SelectContent></Select></div>
     </div>
-    <div className="space-y-2"><Label htmlFor="notes-transcript">Lecture transcript</Label><Textarea id="notes-transcript" value={transcript} onChange={(e) => setTranscript(e.target.value)} placeholder="Paste the lecture transcript or captions…" className="min-h-44 leading-7" maxLength={60000} disabled={loading} /><p className="text-xs text-muted-foreground">Source: pasted transcript · {transcript.length.toLocaleString()} / 60,000 characters</p></div>
+    {automatic ? (
+      <div className="space-y-2">
+        <Label htmlFor="notes-transcript">Transcript (optional)</Label>
+        <Textarea id="notes-transcript" value={transcript} onChange={(e) => setTranscript(e.target.value)} placeholder="Nothing to paste — notes are made automatically from this video's captions. Add text here only if the video has no captions." className="min-h-24 leading-7" maxLength={60000} disabled={loading} />
+        <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><Wand2 className="size-3.5" /> Automatic mode: notes are generated from the video's real captions.</p>
+      </div>
+    ) : (
+      <div className="space-y-2"><Label htmlFor="notes-transcript">Lecture transcript</Label><Textarea id="notes-transcript" value={transcript} onChange={(e) => setTranscript(e.target.value)} placeholder="Paste the lecture transcript or captions…" className="min-h-44 leading-7" maxLength={60000} disabled={loading} /><p className="text-xs text-muted-foreground">Source: pasted transcript · {transcript.length.toLocaleString()} / 60,000 characters</p></div>
+    )}
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-    <Button onClick={handleGenerate} disabled={loading || !transcript.trim()}>{loading ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}{loading ? "Making notes…" : notes ? "Regenerate notes" : "Make notes"}</Button>
+    <Button onClick={handleGenerate} disabled={loading || (!automatic && !transcript.trim())}>{loading ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}{loading ? "Making notes…" : notes ? "Regenerate notes" : automatic ? "Make notes from this lecture" : "Make notes"}</Button>
     {notes && <article aria-label="Generated lecture notes" className="mx-auto max-w-3xl space-y-6 border-t pt-6">
       <div className="flex flex-wrap items-start justify-between gap-3"><h3 className="font-display text-2xl font-semibold">{notes.title}</h3><div className="flex gap-2"><Button variant="outline" size="sm" onClick={async () => { try { await navigator.clipboard.writeText(formatLectureNotes(notes)); toast.success("Notes copied"); } catch { toast.error("Could not copy. Download the notes instead."); } }}><Copy className="size-4" /> Copy</Button><Button variant="outline" size="sm" onClick={downloadNotes}><Download className="size-4" /> Download</Button></div></div>
       <p className="text-base leading-8"><MathText>{notes.summary}</MathText></p>

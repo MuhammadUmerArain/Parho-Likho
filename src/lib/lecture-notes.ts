@@ -1,10 +1,18 @@
 import { z } from "zod";
 
-export const lectureNotesInputSchema = z.object({
-  title: z.string().trim().max(300),
-  transcript: z.string().trim().min(80, "Add at least 80 characters of lecture transcript.").max(60000, "Please split this lecture into smaller parts (up to 60,000 characters)."),
-  language: z.enum(["English", "Roman Urdu"]),
-});
+export const youtubeIdSchema = z.string().regex(/^[A-Za-z0-9_-]{11}$/, "Invalid video id.");
+
+export const lectureNotesInputSchema = z
+  .object({
+    title: z.string().trim().max(300),
+    transcript: z.string().trim().max(60000, "Please split this lecture into smaller parts (up to 60,000 characters).").optional(),
+    videoId: youtubeIdSchema.optional(),
+    language: z.enum(["English", "Roman Urdu"]),
+  })
+  .refine((input) => Boolean(input.videoId) || (input.transcript?.length ?? 0) >= 80, {
+    message: "Add at least 80 characters of lecture transcript.",
+    path: ["transcript"],
+  });
 
 export const lectureNotesSchema = z.object({
   title: z.string(),
