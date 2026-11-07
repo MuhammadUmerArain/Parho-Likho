@@ -42,13 +42,14 @@ export async function fetchYouTubeTranscript(
       return { transcript: null, error: "Notes could not be fetched for this video. Try again in a moment." };
     }
     const parsed = transcriptResponseSchema.safeParse(await response.json());
-    if (!parsed.success || !parsed.data.content.trim()) {
+    const content = parsed.success ? normalizeTranscriptContent(parsed.data.content).slice(0, 60000) : "";
+    if (!parsed.success || content.trim().length < 80) {
       return {
         transcript: null,
         error: "This video has no usable captions. You can paste the transcript instead.",
       };
     }
-    return { transcript: { content: parsed.data.content, lang: parsed.data.lang ?? "unknown" }, error: null };
+    return { transcript: { content, lang: parsed.data.lang ?? "unknown" }, error: null };
   } catch {
     return { transcript: null, error: "The transcript service did not respond. Try again in a moment." };
   }
