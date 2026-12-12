@@ -36,3 +36,6 @@ Currently in active development—iterating on database schema, study content st
 | Home / Landing Page 
 | :---: 
 | <img width="1900" height="907" alt="image" src="https://github.com/user-attachments/assets/432466cd-a1a8-493c-80dc-373f0e6a73ce" />
+https://github.com/user-attachments/assets/657cc6ca-6f55-4335-b473-c171a13cc5d9
+
+
